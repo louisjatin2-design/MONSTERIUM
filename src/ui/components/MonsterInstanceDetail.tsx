@@ -20,6 +20,7 @@ import {
 import type { MoveDef } from '@gtypes/game';
 import { ARMOR_DEFS, MATERIALS, getArmorBonus } from '@data/armor';
 import { HelpButton } from './HelpButton';
+import { Monster3DViewer } from './Monster3DViewer';
 import '../styles/global.css';
 
 interface Props {
@@ -479,8 +480,11 @@ export function MonsterInstanceDetail({ instanceId, onClose }: Props) {
 
         {/* ── ARTWORK (rechts) ──────────────────────────────────────── */}
         <div className="dossier-art">
-          {/* TODO(assets): echtes Monster-Artwork laden; bis dahin Emoji-Platzhalter. */}
-          <div className="dossier-portrait">👾</div>
+          {/* Drehbares 3D-Modell des Monsters (ziehen = drehen, tippen = Pose). */}
+          <div className="dossier-portrait dossier-portrait--3d">
+            <Monster3DViewer defId={monster.defId} instanceId={instanceId} stage={monster.stage} accent={accent} />
+          </div>
+          <div className="dossier-portrait-hint">↔ Ziehen zum Drehen · Tippen für eine Pose</div>
         </div>
       </div>{/* dossier-main */}
 

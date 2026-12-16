@@ -641,6 +641,14 @@ html, body, button, input, select, textarea { font-family: var(--ui-font); }
   box-shadow: inset 0 0 200px 40px rgba(0,0,0,0.85);
 }
 .dossier > * { position: relative; z-index: 1; }
+/* The generic rule above must not pull the floating help button into the
+   flow — keep it absolute, right next to the back button. */
+.dossier > .help-btn {
+  position: absolute; z-index: 6;
+  top: calc(13px + env(safe-area-inset-top, 0px));
+  left: calc(58px + env(safe-area-inset-left, 0px));
+  right: auto !important;
+}
 
 /* Kopfzeile */
 .dossier-top {
@@ -885,3 +893,19 @@ html, body, button, input, select, textarea { font-family: var(--ui-font); }
 }
 @keyframes hudMenuIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
 .hud-menu button:hover { background: rgba(255,255,255,0.08) !important; }
+
+/* ── 3D monster turntable (detail screen) ─────────────────────────────── */
+.dossier-portrait--3d { position: relative; overflow: visible; }
+.monster3d-viewer {
+  position: absolute; left: -14%; top: -32%; width: 128%; height: 146%;
+  cursor: grab; touch-action: none;
+}
+.monster3d-viewer:active { cursor: grabbing; }
+.dossier-art { flex-direction: column; }
+/* Leave room for the floating back + help buttons in the top-left corner. */
+.dossier-org { margin-left: 96px; }
+.dossier-portrait-hint {
+  margin-top: 14px; font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.55); text-transform: uppercase;
+}
+@media (max-height: 520px) { .dossier-portrait-hint { display: none; } }
