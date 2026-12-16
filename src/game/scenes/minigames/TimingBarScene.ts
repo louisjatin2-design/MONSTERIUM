@@ -76,7 +76,7 @@ export class TimingBarScene extends Phaser.Scene {
     this.speed = 260 + this.rarityRank * 55; // pixels per second (scaled for the wider bar)
 
     // Instruction text
-    const spaceText = this.add.text(width / 2, this.barY + 90, 'SPACE / Tippen', {
+    const spaceText = this.add.text(width / 2, this.barY + 90, 'LEERTASTE / Tippen', {
       fontSize: `${MG_HINT_SIZE}px`, color: '#ffffff', fontStyle: 'bold',
       stroke: '#000000', strokeThickness: 4,
     }).setOrigin(0.5);
@@ -126,7 +126,7 @@ export class TimingBarScene extends Phaser.Scene {
     }
 
     const scoreColor = score >= 80 ? '#5dff5d' : score >= 50 ? '#ffc23d' : '#ff5a5a';
-    const label = score >= 90 ? 'PERFECT!' : score >= 70 ? 'GREAT!' : score >= 40 ? 'OK' : 'MISS!';
+    const label = score >= 90 ? 'PERFEKT!' : score >= 70 ? 'SUPER!' : score >= 40 ? 'OK' : 'DANEBEN!';
     addResultBanner(this, width / 2, height / 2 + 150, `${label} (${Math.floor(score)}%)`, scoreColor);
 
     this.time.delayedCall(700, () => {

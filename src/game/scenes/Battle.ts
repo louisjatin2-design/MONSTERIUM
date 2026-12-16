@@ -7,6 +7,7 @@ import { RARITY_RANK, RARITY_HATCH_TIME_SEC } from '@data/rarities';
 import { ELEMENT_CSS_COLORS, ELEMENT_COLORS, getElementBonus } from '@data/elements';
 import { MONSTER_EMOJI } from '@data/monsterEmoji';
 import { TRAITS } from '@data/traits';
+import { elementLabel, elementsLabel, rarityLabel } from '@data/labels';
 import { STATUS_EFFECTS } from '@data/statusEffects';
 import { getMonsterFaction, mixedTeamPenalty, pureTeamBonus, type Faction } from '@data/factions';
 import {
@@ -663,15 +664,15 @@ export class Battle extends Phaser.Scene {
       fontSize: '20px', color: '#ffd700', fontStyle: 'bold',
     }).setOrigin(0.5, 0));
     yy += 28;
-    items.push(this.add.text(cx, yy, `Level ${c.level}  ·  ${def.elements.join(' / ')}  ·  ${def.rarity}`, {
+    items.push(this.add.text(cx, yy, `Level ${c.level}  ·  ${elementsLabel(def.elements)}  ·  ${rarityLabel(def.rarity)}`, {
       fontSize: '12px', color: '#bbbbbb',
     }).setOrigin(0.5, 0));
     yy += 26;
 
     // Stats at this level
     const statLines: Array<[string, number]> = [
-      ['HP', c.maxHp], ['ATK', c.attackStat],
-      ['DEF', c.defenseStat], ['SPD', c.speedStat],
+      ['Leben', c.maxHp], ['Stärke', c.attackStat],
+      ['Abwehr', c.defenseStat], ['Tempo', c.speedStat],
     ];
     items.push(this.add.text(cx - panelW / 2 + 18, yy, 'Werte (auf diesem Level):', {
       fontSize: '12px', color: '#ffd700', fontStyle: 'bold',
@@ -699,7 +700,7 @@ export class Battle extends Phaser.Scene {
       items.push(this.add.text(cx - panelW / 2 + 24, yy, move.name, {
         fontSize: '12px', color: '#ffffff',
       }).setOrigin(0, 0));
-      items.push(this.add.text(cx + panelW / 2 - 24, yy, `${move.element} · ${move.power}x`, {
+      items.push(this.add.text(cx + panelW / 2 - 24, yy, `${elementLabel(move.element)} · ${move.power}×`, {
         fontSize: '11px', color: '#aaccff',
       }).setOrigin(1, 0));
       yy += 18;
@@ -1050,7 +1051,7 @@ export class Battle extends Phaser.Scene {
     if (attacker.ultCharge >= ultChargeCostFor(attacker.attackStat)) {
       const ux = width / 2, uy = height - 122;
       const ubtn = new GameButton(this, ux, uy, 400, 52, { fill: 0xf0a020, edge: 0xfff0a0, radius: 26 });
-      const utxt = this.add.text(ux, uy - 2, '⚡  ULTIMA  ⚡  (2 Minigames!)', {
+      const utxt = this.add.text(ux, uy - 2, '⚡  ULTIMA  ⚡  (2 Minispiele!)', {
         fontSize: '22px', color: '#fff6c8', fontStyle: '900',
         stroke: '#6a3200', strokeThickness: 5,
       }).setOrigin(0.5);
@@ -1189,7 +1190,7 @@ export class Battle extends Phaser.Scene {
   // A compact descriptor for a support move shown on its attack button.
   private supportShortLabel(move: MoveDef): string {
     const s = move.support;
-    if (!s) return 'Support';
+    if (!s) return 'Unterstützung';
     switch (s.kind) {
       case 'heal':     return `+${Math.round((s.amount ?? 0.3) * 100)}% HP`;
       case 'cleanse':  return 'Reinigung';
@@ -1460,7 +1461,7 @@ export class Battle extends Phaser.Scene {
   private createSpeedButton(width: number) {
     const x = width - 70, y = 30;
     const bg = new GameButton(this, x, y, 120, 32, { fill: 0x2f7be0, radius: 16 }).setDepth(200);
-    const label = this.add.text(x, y - 2, '⏩ SPEED-UP', {
+    const label = this.add.text(x, y - 2, '⏩ TURBO', {
       fontSize: '13px', color: '#ffffff', fontStyle: '900', stroke: '#0e2a5a', strokeThickness: 3,
     }).setOrigin(0.5).setDepth(201);
     this.speedBtnBg = bg;
@@ -1504,7 +1505,7 @@ export class Battle extends Phaser.Scene {
     this.autoBattle = !this.autoBattle;
     if (this.speedBtnBg && this.speedBtnLabel) {
       this.speedBtnBg.setStyle({ fill: this.autoBattle ? 0x3aa62a : 0x2f7be0 });
-      this.speedBtnLabel.setText(this.autoBattle ? '⏩ AUTO: AN' : '⏩ SPEED-UP');
+      this.speedBtnLabel.setText(this.autoBattle ? '⏩ AUTO: AN' : '⏩ TURBO');
     }
     // If we just switched on while the player is being asked to pick a move,
     // resolve that pending turn immediately.
@@ -2462,7 +2463,7 @@ export class Battle extends Phaser.Scene {
     const title = this.add.text(width / 2, panelY - 20, `✨ ${pick.learnerName} kann lernen:`, {
       fontSize: '13px', color: '#88aaff', fontStyle: 'bold',
     }).setOrigin(0.5).setDepth(1101);
-    const moveTxt = this.add.text(width / 2, panelY - 1, `${move.name}  (${move.element} · ${move.power}×)`, {
+    const moveTxt = this.add.text(width / 2, panelY - 1, `${move.name}  (${elementLabel(move.element)} · ${move.power}×)`, {
       fontSize: '14px', color: '#ffffff', fontStyle: 'bold',
     }).setOrigin(0.5).setDepth(1101);
 

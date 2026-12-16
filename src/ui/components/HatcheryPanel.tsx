@@ -6,6 +6,7 @@ import { RARITY_COLORS } from '@data/rarities';
 import { EventBus, GameEvents } from '@game/EventBus';
 import { HelpButton } from './HelpButton';
 import '../styles/global.css';
+import { rarityLabel } from '@data/labels';
 
 interface HatcheryPanelProps { onClose: () => void; }
 
@@ -44,7 +45,7 @@ export function HatcheryPanel({ onClose }: HatcheryPanelProps) {
           'Höhere Brutplatz-Level bieten mehr Ei-Slots gleichzeitig.',
         ]}
       />
-      <div className="panel-title">🥚 Hatchery</div>
+      <div className="panel-title">🥚 Brutplatz</div>
 
       {/* Egg storage shortcut */}
       <button className="btn btn-gold" style={{ width: '100%', marginBottom: 12, fontSize: 13 }}
@@ -113,7 +114,7 @@ export function HatcheryPanel({ onClose }: HatcheryPanelProps) {
                     {def.name} Egg
                   </span>
                   <span className="rarity-badge" style={{ background: RARITY_COLORS[def.rarity], color: '#000' }}>
-                    {def.rarity}
+                    {rarityLabel(def.rarity)}
                   </span>
                 </div>
                 {!isReady ? (

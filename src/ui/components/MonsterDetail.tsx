@@ -10,6 +10,7 @@ import { getMonsterRoles, ROLE_COLORS, ROLE_ICONS } from '@data/monsterRoles';
 import { getBestiaryEntries, getBestiaryProgress } from '@data/bestiary';
 import { HelpButton } from './HelpButton';
 import '../styles/global.css';
+import { elementLabel, rarityLabel, minigameLabel, roleLabel, stageLabel, STAT_LABELS } from '@data/labels';
 
 interface MonsterDetailProps {
   defId: string;
@@ -56,7 +57,7 @@ export function MonsterDetail({ defId, isUnlocked, onClose }: MonsterDetailProps
           <div style={{ fontSize: 22, fontWeight: 'bold' }}>
             {isUnlocked ? def.name : '???'}
             <span className="rarity-badge" style={{ background: RARITY_COLORS[def.rarity], color: '#000', marginLeft: 8 }}>
-              {def.rarity}
+              {rarityLabel(def.rarity)}
             </span>
           </div>
           <div style={{ fontSize: 13, color: RARITY_COLORS[def.rarity], letterSpacing: '-1px', marginTop: 2 }}>
@@ -69,7 +70,7 @@ export function MonsterDetail({ defId, isUnlocked, onClose }: MonsterDetailProps
                 background: ELEMENT_CSS_COLORS[el] + '33',
                 border: `1px solid ${ELEMENT_CSS_COLORS[el]}`,
                 color: ELEMENT_CSS_COLORS[el],
-              }}>{el}</span>
+              }}>{elementLabel(el)}</span>
             ))}
           </div>
           {/* Role badges */}
@@ -80,7 +81,7 @@ export function MonsterDetail({ defId, isUnlocked, onClose }: MonsterDetailProps
                 background: ROLE_COLORS[role] + '22',
                 border: `1px solid ${ROLE_COLORS[role]}`,
                 color: ROLE_COLORS[role],
-              }}>{ROLE_ICONS[role]} {role}</span>
+              }}>{ROLE_ICONS[role]} {roleLabel(role)}</span>
             ))}
           </div>
         </div>
@@ -115,15 +116,15 @@ export function MonsterDetail({ defId, isUnlocked, onClose }: MonsterDetailProps
           </div>
 
           {/* Stats */}
-          <div className="panel-title" style={{ fontSize: 15 }}>Base Stats</div>
+          <div className="panel-title" style={{ fontSize: 15 }}>Basiswerte</div>
           {Object.entries(def.baseStats).map(([stat, val]) => (
-            <StatBar key={stat} name={stat.toUpperCase()} value={val} max={700} />
+            <StatBar key={stat} name={STAT_LABELS[stat] ?? stat.toUpperCase()} value={val} max={700} />
           ))}
 
           {/* Trait */}
           <div style={{ marginTop: 12, marginBottom: 12 }}>
             <span style={{ fontWeight: 'bold', color: '#ffd700' }}>Trait: </span>
-            <span style={{ color: '#fff' }}>{def.trait}</span>
+            <span style={{ color: '#fff' }}>{TRAITS[def.trait]?.name ?? def.trait}</span>
             {def.trait !== 'None' && (
               <span style={{ color: '#aaa', fontSize: 12, marginLeft: 8 }}>
                 — {TRAITS[def.trait]?.description}
@@ -135,12 +136,12 @@ export function MonsterDetail({ defId, isUnlocked, onClose }: MonsterDetailProps
           <div style={{ marginBottom: 12 }}>
             <div style={{ fontWeight: 'bold', color: '#ffd700', marginBottom: 4 }}>Entwicklungsstufen:</div>
             <div style={{ display: 'flex', gap: 6 }}>
-              {[...def.evolutionStages, def.evolutionStages[2] + ' Elder'].map((s, i) => (
+              {[...def.evolutionStages, `Ur-${def.evolutionStages[2]}`].map((s, i) => (
                 <div key={i} style={{
                   flex: 1, textAlign: 'center', padding: '6px 4px',
                   background: 'rgba(255,255,255,0.07)', borderRadius: 6, fontSize: 11,
                 }}>
-                  <div style={{ color: '#aaa' }}>{['Baby', 'Juvenile', 'Adult', 'Elder'][i]}</div>
+                  <div style={{ color: '#aaa' }}>{stageLabel((['Baby', 'Juvenile', 'Adult', 'Elder'] as const)[i])}</div>
                   <div style={{ color: '#ffd700', fontWeight: 'bold', marginTop: 2, fontSize: 10 }}>{s}</div>
                   <div style={{ color: '#888', fontSize: 10 }}>{['Lv 1', 'Lv 25', 'Lv 50', 'Lv 75'][i]}</div>
                   <div style={{ color: '#66aaff', fontSize: 9, marginTop: 2 }}>{[2, 3, 4, 5][i]} Slots</div>
@@ -150,7 +151,7 @@ export function MonsterDetail({ defId, isUnlocked, onClose }: MonsterDetailProps
           </div>
 
           {/* Moves */}
-          <div className="panel-title" style={{ fontSize: 15 }}>Move Pool</div>
+          <div className="panel-title" style={{ fontSize: 15 }}>Attacken</div>
           {def.availableMoveIds.map((moveId, i) => {
             const move = ATTACKS[moveId];
             if (!move) return null;
@@ -162,11 +163,11 @@ export function MonsterDetail({ defId, isUnlocked, onClose }: MonsterDetailProps
               }}>
                 <div>
                   <span style={{ fontWeight: 'bold', fontSize: 13 }}>{move.name}</span>
-                  <span style={{ color: '#888', fontSize: 11, marginLeft: 6 }}>Unlocked at Lv {i * 5}</span>
+                  <span style={{ color: '#888', fontSize: 11, marginLeft: 6 }}>Ab Lv {i * 5}</span>
                 </div>
                 <div style={{ fontSize: 11, color: '#aaa', textAlign: 'right' }}>
-                  <div>{move.element} · {move.power}x power</div>
-                  <div>{move.minigameType}</div>
+                  <div>{elementLabel(move.element)} · {move.power}× Stärke</div>
+                  <div>{minigameLabel(move.minigameType)}</div>
                 </div>
               </div>
             );
@@ -175,7 +176,7 @@ export function MonsterDetail({ defId, isUnlocked, onClose }: MonsterDetailProps
           {/* Breed compatibility */}
           {def.breedCompatibility.length > 0 && (
             <div style={{ marginTop: 10 }}>
-              <div style={{ fontWeight: 'bold', color: '#ffd700', marginBottom: 4 }}>Breed Partners:</div>
+              <div style={{ fontWeight: 'bold', color: '#ffd700', marginBottom: 4 }}>Zuchtpartner:</div>
               <div style={{ fontSize: 12, color: '#aaa' }}>
                 {def.breedCompatibility.map(id => MONSTER_DEFS[id]?.name ?? id).join(', ')}
               </div>
@@ -184,7 +185,7 @@ export function MonsterDetail({ defId, isUnlocked, onClose }: MonsterDetailProps
         </>
       ) : (
         <div style={{ textAlign: 'center', padding: 20, color: '#666' }}>
-          Discover this monster to see its details!
+          Entdecke dieses Monster, um seine Details zu sehen!
         </div>
       )}
     </div>

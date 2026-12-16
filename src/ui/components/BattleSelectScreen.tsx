@@ -20,7 +20,7 @@ export function BattleSelectScreen({ onClose, onStory }: Props) {
         title="Kämpfen"
         tips={[
           'Story: kämpfe dich durch die Abenteuer-Karte mit Cutscenes und Belohnungen.',
-          'Multiplayer: tritt in der PvP-Arena gegen die Teams anderer Spieler an und steige im Rating.',
+          'Multiplayer: tritt in der PvP-Arena gegen die Teams anderer Spieler an und steige in der Wertung auf.',
           'Dungeons befinden sich noch in Arbeit (WIP).',
         ]}
       />
@@ -35,7 +35,7 @@ export function BattleSelectScreen({ onClose, onStory }: Props) {
         />
         <ModeCard
           icon="🌐" title="Multiplayer"
-          desc="PvP-Arena: fordere die Verteidigungs-Teams anderer Spieler heraus und klettere im Rating."
+          desc="PvP-Arena: fordere die Verteidigungs-Teams anderer Spieler heraus und klettere in der Wertung nach oben."
           from="#3f8fd0" to="#1f4f96"
           onClick={() => EventBus.emit(GameEvents.OPEN_PVP_ARENA, {})}
         />
@@ -74,7 +74,7 @@ function ModeCard({ icon, title, desc, from, to, wip, onClick }: {
               marginLeft: 8, fontSize: 10, fontWeight: 900, padding: '2px 6px',
               borderRadius: 5, background: 'rgba(0,0,0,0.4)', color: '#ffd34d',
               verticalAlign: 'middle',
-            }}>WIP</span>
+            }}>BALD</span>
           )}
         </div>
         <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.85)', marginTop: 2 }}>{desc}</div>

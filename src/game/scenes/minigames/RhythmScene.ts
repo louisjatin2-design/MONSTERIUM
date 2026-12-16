@@ -130,7 +130,7 @@ export class RhythmScene extends Phaser.Scene {
     const avg = this.scores.length ? this.scores.reduce((a, b) => a + b, 0) / this.scores.length : 0;
     const score = Math.floor(avg);
     const color = score >= 80 ? '#5dff5d' : score >= 50 ? '#ffc23d' : '#ff5a5a';
-    const label = score >= 90 ? 'PERFEKT!' : score >= 70 ? 'GROSSARTIG!' : score >= 40 ? 'OK' : 'DANEBEN!';
+    const label = score >= 90 ? 'PERFEKT!' : score >= 70 ? 'SUPER!' : score >= 40 ? 'OK' : 'DANEBEN!';
     addResultBanner(this, DESIGN_W / 2, DESIGN_H / 2 + 150, `${label} (${score}%)`, color);
     this.time.delayedCall(700, () => {
       EventBus.emit(GameEvents.MINIGAME_COMPLETE, { score });

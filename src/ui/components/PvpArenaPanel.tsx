@@ -10,6 +10,7 @@ import { EventBus, GameEvents } from '@game/EventBus';
 import type { BattlePayload } from './TeamSelectPanel';
 import { HelpButton } from './HelpButton';
 import '../styles/global.css';
+import { rarityLabel } from '@data/labels';
 
 interface Props { onClose: () => void; }
 
@@ -88,8 +89,8 @@ export function PvpArenaPanel({ onClose }: Props) {
         title="PvP-Arena"
         tips={[
           'Hinterlege ein Verteidigungs-Team — andere Spieler kämpfen gegen diesen Snapshot.',
-          'Suche einen Gegner mit ähnlichem Rating und greife sein Team an.',
-          'Siege erhöhen dein Elo-Rating und bringen Trophäen; Niederlagen kosten Rating.',
+          'Suche einen Gegner mit ähnlicher Wertung und greife sein Team an.',
+          'Siege erhöhen deine Elo-Wertung und bringen Trophäen; Niederlagen kosten Wertungspunkte.',
           'Gegner werden aus echten Spieler-Teams gewählt; gibt es keine, tritt ein simulierter Rivale an.',
         ]}
       />
@@ -104,7 +105,7 @@ export function PvpArenaPanel({ onClose }: Props) {
         {state && (
           <div style={{ display: 'flex', gap: 16, alignItems: 'center', fontSize: 13 }}>
             <span style={{ fontWeight: 900, color: '#ffd700', fontSize: 18 }}>
-              {state.rating} <span style={{ fontSize: 11, color: '#c79fe0', fontWeight: 600 }}>Rating</span>
+              {state.rating} <span style={{ fontSize: 11, color: '#c79fe0', fontWeight: 600 }}>Wertung</span>
             </span>
             <span style={{ color: '#7fe07f' }}>🏆 {state.wins} S</span>
             <span style={{ color: '#ff8888' }}>💀 {state.losses} N</span>
@@ -131,7 +132,7 @@ export function PvpArenaPanel({ onClose }: Props) {
                 <span style={{ fontSize: 12, color: '#889' }}>Noch kein Team hinterlegt.</span>
               )}
               {(state?.defenseTeam ?? []).map((m, i) => (
-                <MonsterChip key={i} defId={m.defId} name={m.name} level={m.level} rarity={m.rarity} rankStars={m.rankStars} />
+                <MonsterChip key={i} defId={m.defId} name={m.name} level={m.level} rarity={rarityLabel(m.rarity)} rankStars={m.rankStars} />
               ))}
             </div>
           )}
@@ -161,7 +162,7 @@ export function PvpArenaPanel({ onClose }: Props) {
                         <span style={{ fontWeight: 800, fontSize: 13 }}>{m.name ?? def.name}</span>
                         <span style={{ fontSize: 11, color: '#9aa', marginLeft: 8 }}>Lv {m.level}</span>
                       </div>
-                      <span className="rarity-badge" style={{ background: RARITY_COLORS[def.rarity], color: '#000' }}>{def.rarity}</span>
+                      <span className="rarity-badge" style={{ background: RARITY_COLORS[def.rarity], color: '#000' }}>{rarityLabel(def.rarity)}</span>
                       <div style={{
                         width: 22, height: 22, borderRadius: '50%',
                         background: isSel ? '#a05ad0' : 'rgba(255,255,255,0.08)',
@@ -199,7 +200,7 @@ export function PvpArenaPanel({ onClose }: Props) {
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
               {opponent.team.map((m, i) => (
-                <MonsterChip key={i} defId={m.defId} name={m.name} level={m.level} rarity={m.rarity} rankStars={m.rankStars} />
+                <MonsterChip key={i} defId={m.defId} name={m.name} level={m.level} rarity={rarityLabel(m.rarity)} rankStars={m.rankStars} />
               ))}
             </div>
             <div style={{ display: 'flex', gap: 8 }}>

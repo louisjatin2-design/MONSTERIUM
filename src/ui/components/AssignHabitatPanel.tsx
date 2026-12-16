@@ -6,6 +6,7 @@ import { RARITY_COLORS } from '@data/rarities';
 import { ELEMENT_CSS_COLORS } from '@data/elements';
 import { HelpButton } from './HelpButton';
 import '../styles/global.css';
+import { elementsLabel, rarityLabel } from '@data/labels';
 
 interface Props {
   eggId: string;
@@ -57,7 +58,7 @@ export function AssignHabitatPanel({ eggId, onClose }: Props) {
         <div style={{ fontSize: 13, color: '#ccc' }}>
           Wähle einen Lebensraum für dein neues Monster.
           <span className="rarity-badge" style={{ background: RARITY_COLORS[def.rarity], color: '#000', marginLeft: 6 }}>
-            {def.rarity}
+            {rarityLabel(def.rarity)}
           </span>
         </div>
       </div>
@@ -84,7 +85,7 @@ export function AssignHabitatPanel({ eggId, onClose }: Props) {
           padding: 14, borderRadius: 10, background: 'rgba(255,80,80,0.1)',
           border: '1px solid rgba(255,80,80,0.3)', fontSize: 13, color: '#ffaaaa', lineHeight: 1.5,
         }}>
-          ⚠️ Kein passender Lebensraum frei! Baue einen {def.elements.join('/')}-Lebensraum
+          ⚠️ Kein passender Lebensraum frei! Baue einen {elementsLabel(def.elements, '/')}-Lebensraum
           (oder einen Legendären) bzw. mach Platz, dann kann dieses Monster schlüpfen.
           Das Ei bleibt so lange in der Brutstation.
         </div>

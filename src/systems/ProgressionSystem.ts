@@ -28,7 +28,7 @@ export function getEvolutionStageName(defId: string, stage: EvolutionStage): str
   if (stage === 'Baby') return names[0];
   if (stage === 'Juvenile') return names[1];
   if (stage === 'Adult') return names[2];
-  return names[2] + ' Elder'; // 4th stage derived
+  return `Ur-${names[2]}`; // 4. Stufe (Uralt) abgeleitet
 }
 
 export function isEvolutionReady(instance: MonsterInstance): boolean {

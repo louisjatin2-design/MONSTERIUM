@@ -612,8 +612,8 @@ html, body, button, input, select, textarea { font-family: var(--ui-font); }
 }
 
 /* ═══════════════════════════════════════════════════════
-   GRUPPE 13 — MBCC „CLASSIFIED DOSSIER" Monster-Detail-Screen
-   Vorbild: Minos-Bureau-Akte (Path to Nowhere). Dunkel, cinematisch,
+   GRUPPE 13 — „GEHEIMAKTE“ Monster-Detail-Screen
+   Stil: dunkle Geheimakte. Dunkel, cinematisch,
    scharfe Hairlines, Serifen-Name, Element-/Rollen-Chips, Barcode, UID.
    Accent-Farbe kommt pro Monster über die CSS-Variable --accent (Element).
    TODO(assets): echte Monster-Artworks statt Emoji-Platzhalter.

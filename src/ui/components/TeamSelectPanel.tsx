@@ -7,6 +7,7 @@ import { getMonsterFaction, mixedTeamPenalty, pureTeamBonus, FACTION_ICONS, type
 import { EventBus, GameEvents } from '@game/EventBus';
 import { HelpButton } from './HelpButton';
 import '../styles/global.css';
+import { rarityLabel } from '@data/labels';
 
 export interface BattlePayload {
   enemyTeam: string[];
@@ -198,7 +199,7 @@ export function TeamSelectPanel({ battlePayload, onClose }: Props) {
                     {m.name ?? def.name}
                   </span>
                   <span className="rarity-badge" style={{ background: RARITY_COLORS[def.rarity], color: '#000', flexShrink: 0 }}>
-                    {def.rarity}
+                    {rarityLabel(def.rarity)}
                   </span>
                 </div>
                 <div style={{ fontSize: 11, color: '#aaa', display: 'flex', gap: 10 }}>

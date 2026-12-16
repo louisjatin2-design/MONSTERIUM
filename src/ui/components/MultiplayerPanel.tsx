@@ -11,6 +11,7 @@ import { EventBus, GameEvents } from '@game/EventBus';
 import { getSelfId } from '../../net/profile';
 import { HelpButton } from './HelpButton';
 import '../styles/global.css';
+import { rarityLabel } from '@data/labels';
 
 interface Props { onClose: () => void; }
 
@@ -359,7 +360,7 @@ function ProfileModal({ profileId, onClose }: { profileId: string; onClose: () =
             {profile.topMonsters.map((m, i) => (
               <div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#ddd', padding: '3px 0' }}>
                 <span>{m.name}</span>
-                <span style={{ color: '#9aa' }}>Lv {m.level} · {m.rarity}</span>
+                <span style={{ color: '#9aa' }}>Lv {m.level} · {rarityLabel(m.rarity)}</span>
               </div>
             ))}
           </>
@@ -503,7 +504,7 @@ function AuctionTab() {
           <div key={a.id} className="monster-card" style={{ marginBottom: 6, display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontWeight: 800, fontSize: 13 }}>
-                {a.monsterName} <span style={{ color: col, fontSize: 11 }}>· {a.rarity}</span>
+                {a.monsterName} <span style={{ color: col, fontSize: 11 }}>· {rarityLabel(a.rarity)}</span>
               </div>
               <div style={{ fontSize: 11, color: '#9aa' }}>
                 Lv {a.level}{a.rankStars > 0 ? ` · ${'★'.repeat(a.rankStars)}` : ''} · Verkäufer: {isOwn ? 'Du' : a.sellerName}

@@ -46,7 +46,7 @@ export class MainMenu extends Phaser.Scene {
       strokeThickness: 8,
     }).setOrigin(0.5).setShadow(0, 5, '#00000044', 6);
 
-    this.add.text(width / 2, height * 0.33, '✨ Breed · Battle · Conquer ✨', {
+    this.add.text(width / 2, height * 0.33, '✨ Züchten · Kämpfen · Erobern ✨', {
       fontSize: '20px',
       color: '#3a5a2a',
       fontStyle: 'bold',
@@ -60,7 +60,7 @@ export class MainMenu extends Phaser.Scene {
     });
 
     // Rounded cartoon buttons.
-    this.makeButton(width / 2, height * 0.75, '▶  Play', 0x4caf50, () => {
+    this.makeButton(width / 2, height * 0.75, '▶  Spielen', 0x4caf50, () => {
       this.scene.start('Island');
     });
     this.makeButton(width / 2, height * 0.85, '📖  Pokédex', 0x3f8fd6, () => {

@@ -17,6 +17,7 @@ import type { MonsterInstance } from '@gtypes/game';
 import { EventBus, GameEvents } from '@game/EventBus';
 import { HelpButton } from './HelpButton';
 import '../styles/global.css';
+import { elementLabel, elementsLabel, rarityLabel } from '@data/labels';
 
 interface HabitatPanelProps {
   instanceId: string;
@@ -189,7 +190,7 @@ export function HabitatPanel({ instanceId, onClose }: HabitatPanelProps) {
               <span style={{ fontWeight: 'bold' }}>
                 {m.name}
                 <span className="rarity-badge" style={{ background: RARITY_COLORS[mDef.rarity], color: '#000', marginLeft: 6 }}>
-                  {mDef.rarity}
+                  {rarityLabel(mDef.rarity)}
                 </span>
               </span>
               <span style={{ fontSize: 12, color: '#aaccff' }}>Lv {m.level} · Details ›</span>
@@ -210,7 +211,7 @@ export function HabitatPanel({ instanceId, onClose }: HabitatPanelProps) {
                   onClick={() => assignToHabitat(m.instanceId, instanceId)}>
                   <span style={{ fontWeight: 'bold', fontSize: 13 }}>{m.name}</span>
                   <span style={{ fontSize: 11, color: '#888', marginLeft: 6 }}>
-                    Lv {m.level} — {mDef?.elements.join('/')}
+                    Lv {m.level} — {elementsLabel(mDef?.elements, '/')}
                   </span>
                 </div>
               );
@@ -272,7 +273,7 @@ function AttackSubPanel({ monster, gold, diamonds, onEquip, onUnequip, onTrain }
           <div key={id} style={{ ...rowStyle, background: '#162030' }}>
             <span>
               <b>{mv.name}</b>
-              <span style={{ color: ELEMENT_CSS_COLORS[mv.element] ?? '#aaa', marginLeft: 5 }}>{mv.element}</span>
+              <span style={{ color: ELEMENT_CSS_COLORS[mv.element] ?? '#aaa', marginLeft: 5 }}>{elementLabel(mv.element)}</span>
               <span style={{ color: '#888', marginLeft: 5 }}>{mv.power}×</span>
               {getMoveCooldown(mv) > 0 && (
                 <span style={{ color: '#cc8844', marginLeft: 5 }}>⏳{getMoveCooldown(mv)}</span>
@@ -314,7 +315,7 @@ function AttackSubPanel({ monster, gold, diamonds, onEquip, onUnequip, onTrain }
               <div key={id} style={{ ...rowStyle, background: '#131b10' }}>
                 <span>
                   <b>{mv.name}</b>
-                  <span style={{ color: ELEMENT_CSS_COLORS[mv.element] ?? '#aaa', marginLeft: 5 }}>{mv.element}</span>
+                  <span style={{ color: ELEMENT_CSS_COLORS[mv.element] ?? '#aaa', marginLeft: 5 }}>{elementLabel(mv.element)}</span>
                   <span style={{ color: '#888', marginLeft: 5 }}>{mv.power}×</span>
                   {getMoveCooldown(mv) > 0 && (
                     <span style={{ color: '#cc8844', marginLeft: 5 }}>⏳{getMoveCooldown(mv)}</span>
@@ -353,7 +354,7 @@ function AttackSubPanel({ monster, gold, diamonds, onEquip, onUnequip, onTrain }
               <div key={id} style={{ ...rowStyle, background: '#1a1500' }}>
                 <span>
                   <b>{mv.name}</b>
-                  <span style={{ color: ELEMENT_CSS_COLORS[mv.element] ?? '#aaa', marginLeft: 5 }}>{mv.element}</span>
+                  <span style={{ color: ELEMENT_CSS_COLORS[mv.element] ?? '#aaa', marginLeft: 5 }}>{elementLabel(mv.element)}</span>
                   <span style={{ color: '#888', marginLeft: 5 }}>{mv.power}×</span>
                   {getMoveCooldown(mv) > 0 && (
                     <span style={{ color: '#cc8844', marginLeft: 5 }}>⏳{getMoveCooldown(mv)}</span>

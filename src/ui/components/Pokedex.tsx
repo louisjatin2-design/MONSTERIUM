@@ -11,6 +11,7 @@ import { MonsterDetail } from './MonsterDetail';
 import { HelpButton } from './HelpButton';
 import { CompendiumContent } from './CompendiumPanel';
 import '../styles/global.css';
+import { elementLabel, rarityLabel, roleLabel } from '@data/labels';
 
 interface PokedexProps { onClose: () => void; }
 
@@ -53,7 +54,7 @@ export function Pokedex({ onClose }: PokedexProps) {
         if (ownedOnly && !ownedDefIds.has(id)) return false;
         if (!q) return true;
         return def.name.toLowerCase().includes(q)
-          || def.elements.some(e => e.toLowerCase().includes(q))
+          || def.elements.some(e => e.toLowerCase().includes(q) || elementLabel(e).toLowerCase().includes(q))
           || def.rarity.toLowerCase().includes(q);
       })
       .sort((a, b) => {
@@ -129,7 +130,7 @@ export function Pokedex({ onClose }: PokedexProps) {
         <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', alignItems: 'center' }}>
           <Chip label="Alle" active={rarityFilter === 'All'} color="#bb88ff" onClick={() => setRarityFilter('All')} />
           {RARITY_ORDER.map(r => (
-            <Chip key={r} label={`${RARITY_SYMBOLS[r]}`} title={r}
+            <Chip key={r} label={`${RARITY_SYMBOLS[r]}`} title={rarityLabel(r)}
               active={rarityFilter === r} color={RARITY_COLORS[r]}
               onClick={() => setRarityFilter(rarityFilter === r ? 'All' : r)} />
           ))}
@@ -153,7 +154,7 @@ export function Pokedex({ onClose }: PokedexProps) {
         <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
           <Chip label="Alle Elemente" active={elementFilter === 'All'} color="#bb88ff" onClick={() => setElementFilter('All')} />
           {ELEMENT_ORDER.map(el => (
-            <Chip key={el} label={el}
+            <Chip key={el} label={elementLabel(el)}
               active={elementFilter === el} color={ELEMENT_CSS_COLORS[el]}
               onClick={() => setElementFilter(elementFilter === el ? 'All' : el)} />
           ))}
@@ -221,7 +222,7 @@ export function Pokedex({ onClose }: PokedexProps) {
                       background: ROLE_COLORS[role] + '22',
                       border: `1px solid ${ROLE_COLORS[role]}60`,
                       color: ROLE_COLORS[role],
-                    }}>{role}</span>
+                    }}>{roleLabel(role)}</span>
                   ))}
                 </div>
               )}
