@@ -25,6 +25,7 @@ export function HUD(_props: HUDProps) {
   const redeemCheatCode = useGameStore(s => s.redeemCheatCode);
   const currentUser = useAuthStore(s => s.currentUser);
   const logout      = useAuthStore(s => s.logout);
+  const isGuest     = useAuthStore(s => s.isGuest);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [timeMode, setTimeModeState] = useState<TimeMode>(getTimeMode);
@@ -47,7 +48,10 @@ export function HUD(_props: HUDProps) {
 
   const handleLogout = () => {
     setMenuOpen(false);
-    if (window.confirm('Möchtest du dich wirklich abmelden? Dein Fortschritt ist gespeichert.')) {
+    const msg = isGuest
+      ? 'Gast-Modus beenden? Dein Gast-Spielstand bleibt auf diesem Gerät gespeichert.'
+      : 'Möchtest du dich wirklich abmelden? Dein Fortschritt ist gespeichert.';
+    if (window.confirm(msg)) {
       logout();
     }
   };
@@ -215,7 +219,7 @@ export function HUD(_props: HUDProps) {
               <button
                 onClick={handleLogout}
                 style={{ ...menuItemStyle, color: '#ff9b8b' }}
-              >🚪 Abmelden</button>
+              >{isGuest ? '🚪 Gast-Modus beenden' : '🚪 Abmelden'}</button>
             </div>
           </>
         )}

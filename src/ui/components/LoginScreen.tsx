@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuthStore, isSupabaseConfigured } from '@store/authStore';
 import '../styles/global.css';
 
@@ -10,6 +10,14 @@ const ONLINE = isSupabaseConfigured();
 export function LoginScreen() {
   const register = useAuthStore(s => s.register);
   const login    = useAuthStore(s => s.login);
+  const loginAsGuest = useAuthStore(s => s.loginAsGuest);
+
+  // Test-Link: „…/MONSTERIUM/?gast“ startet direkt im Gast-Modus.
+  useEffect(() => {
+    try {
+      if (new URLSearchParams(window.location.search).has('gast')) loginAsGuest();
+    } catch { /* ignore */ }
+  }, [loginAsGuest]);
 
   const [mode, setMode]         = useState<'login' | 'register'>('login');
   const [username, setUsername] = useState('');
@@ -55,6 +63,9 @@ export function LoginScreen() {
         setConfirm('');
       }
       // Sonst: authStore setzt currentUser → App wechselt ins Spiel.
+    } catch {
+      // Netzwerkfehler (z. B. Datenbank/Server nicht erreichbar).
+      setError('Server nicht erreichbar. Du kannst trotzdem als Gast spielen.');
     } finally {
       setBusy(false);
     }
@@ -102,7 +113,7 @@ export function LoginScreen() {
           <button
             type="button"
             className={mode === 'login' ? 'btn btn-purple' : 'btn'}
-            style={{ flex: 1, background: mode === 'login' ? undefined : 'rgba(255,255,255,0.08)' }}
+            style={{ flex: 1, background: mode === 'login' ? undefined : 'rgba(255,255,255,0.08)', color: mode === 'login' ? undefined : '#d9ccff' }}
             onClick={() => switchMode('login')}
           >
             Anmelden
@@ -110,7 +121,7 @@ export function LoginScreen() {
           <button
             type="button"
             className={mode === 'register' ? 'btn btn-purple' : 'btn'}
-            style={{ flex: 1, background: mode === 'register' ? undefined : 'rgba(255,255,255,0.08)' }}
+            style={{ flex: 1, background: mode === 'register' ? undefined : 'rgba(255,255,255,0.08)', color: mode === 'register' ? undefined : '#d9ccff' }}
             onClick={() => switchMode('register')}
           >
             Registrieren
@@ -180,6 +191,25 @@ export function LoginScreen() {
             {busy ? 'Bitte warten…' : isRegister ? 'Konto erstellen' : 'Einloggen'}
           </button>
         </form>
+
+        {/* Gast-Zugang: ohne Konto und ohne Datenbank spielen */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '16px 0 12px', color: '#8a7db8', fontSize: 12 }}>
+          <span style={{ flex: 1, height: 1, background: 'rgba(186,169,230,0.25)' }} />
+          oder
+          <span style={{ flex: 1, height: 1, background: 'rgba(186,169,230,0.25)' }} />
+        </div>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => loginAsGuest()}
+          disabled={busy}
+          style={{ width: '100%', padding: '11px', fontSize: 15, color: '#fff', background: 'rgba(255,255,255,0.1)', border: '1.5px solid rgba(186,169,230,0.45)' }}
+        >
+          👤 Als Gast spielen
+        </button>
+        <div style={{ marginTop: 6, fontSize: 11, color: '#8a7db8', textAlign: 'center' }}>
+          Ohne Konto · Spielstand nur auf diesem Gerät · Multiplayer im Offline-Modus
+        </div>
 
         <div style={{ marginTop: 16, fontSize: 11, color: '#8a7db8', textAlign: 'center', lineHeight: 1.5 }}>
           {ONLINE ? (

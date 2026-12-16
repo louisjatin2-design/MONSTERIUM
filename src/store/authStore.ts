@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { activateSaveFor } from '@store/gameStore';
+import { activateSaveFor, GUEST_SAVE_ID } from '@store/gameStore';
 import {
   isSupabaseConfigured, signUp as supaSignUp, signIn as supaSignIn,
   signOut as supaSignOut, refreshSession, usernameToEmail, USERNAME_RE,
@@ -40,6 +40,9 @@ interface AuthState {
   // Alt-Konto noch eine E-Mail als Namen hatte → Spieler wählt einen Username).
   // Ändert NICHT den Spielstand-Namespace (der bleibt currentUser).
   displayName: string | null;
+  // Gast-Zugang: spielt ohne Konto und ohne Datenbank. Der Spielstand liegt
+  // nur lokal auf diesem Gerät; Online-Funktionen laufen im Offline-Modus.
+  isGuest: boolean;
 }
 
 export interface AuthResult {
@@ -53,6 +56,8 @@ interface AuthActions {
   register: (identifier: string, password: string) => Promise<AuthResult>;
   login: (identifier: string, password: string) => Promise<AuthResult>;
   logout: () => void;
+  // Ohne Konto spielen (z. B. zum Testen, wenn die Datenbank nicht läuft).
+  loginAsGuest: () => void;
   // Beim App-Start: abgelaufene Supabase-Session erneuern.
   restoreSession: () => Promise<void>;
   // Anzeigenamen (Username) für das aktuelle Konto setzen.
@@ -74,6 +79,14 @@ export function needsUsername(): boolean {
   const name = s.displayName ?? s.currentUser;
   return name.includes('@') || name.trim().length === 0;
 }
+
+/** True, wenn ohne Konto als Gast gespielt wird. */
+export function isGuestSession(): boolean {
+  return useAuthStore.getState().isGuest;
+}
+
+/** Name, unter dem der Gast angezeigt wird. */
+export const GUEST_NAME = 'Gast';
 
 /** Online-Identität (Supabase-User-ID) bzw. null im lokalen Modus. */
 export function getAuthUserId(): string | null {
@@ -112,7 +125,7 @@ const MIN_PASSWORD = 4;
 // die Online-Identität (Profile/Auktionen).
 function loginWithSession(set: (p: Partial<AuthStore>) => void, session: AuthSession, name: string): void {
   // currentUser ist der saubere Username → kein separater displayName nötig.
-  set({ currentUser: name, session, displayName: null });
+  set({ currentUser: name, session, displayName: null, isGuest: false });
   activateSaveFor(name);
 }
 
@@ -123,6 +136,7 @@ export const useAuthStore = create<AuthStore>()(
       currentUser: null,
       session: null,
       displayName: null,
+      isGuest: false,
 
       register: async (identifier, password) => {
         const id = identifier.trim();
@@ -154,6 +168,9 @@ export const useAuthStore = create<AuthStore>()(
         if (name.length < MIN_USERNAME) {
           return { ok: false, error: `Der Benutzername muss mindestens ${MIN_USERNAME} Zeichen haben.` };
         }
+        if (key === GUEST_NAME.toLowerCase() || key.startsWith('#')) {
+          return { ok: false, error: 'Dieser Benutzername ist reserviert.' };
+        }
         if (get().accounts[key]) {
           return { ok: false, error: 'Diesen Benutzernamen gibt es bereits.' };
         }
@@ -161,7 +178,7 @@ export const useAuthStore = create<AuthStore>()(
         const hash = await hashPassword(password, salt);
         set((s) => ({
           accounts: { ...s.accounts, [key]: { username: name, salt, hash, createdAt: Date.now() } },
-          currentUser: name, session: null,
+          currentUser: name, session: null, isGuest: false,
         }));
         activateSaveFor(name);
         return { ok: true };
@@ -190,7 +207,7 @@ export const useAuthStore = create<AuthStore>()(
         if (hash !== account.hash) {
           return { ok: false, error: 'Falsches Passwort.' };
         }
-        set({ currentUser: account.username, session: null });
+        set({ currentUser: account.username, session: null, isGuest: false });
         activateSaveFor(account.username);
         return { ok: true };
       },
@@ -198,8 +215,13 @@ export const useAuthStore = create<AuthStore>()(
       logout: () => {
         const sess = get().session;
         if (sess) void supaSignOut(sess.accessToken);
-        set({ currentUser: null, session: null, displayName: null });
+        set({ currentUser: null, session: null, displayName: null, isGuest: false });
         activateSaveFor(null);
+      },
+
+      loginAsGuest: () => {
+        set({ currentUser: GUEST_NAME, session: null, displayName: null, isGuest: true });
+        activateSaveFor(GUEST_SAVE_ID);
       },
 
       setDisplayName: (name) => {
@@ -210,6 +232,8 @@ export const useAuthStore = create<AuthStore>()(
 
       restoreSession: async () => {
         if (!isSupabaseConfigured()) return;
+        // Gäste haben bewusst keine Session → nicht ausloggen.
+        if (get().isGuest) return;
         const sess = get().session;
         // Echte Accounts erzwingen: wer (noch) ohne Supabase-Session „eingeloggt"
         // ist (z. B. alter lokaler Login), muss sich jetzt richtig anmelden.
@@ -228,7 +252,7 @@ export const useAuthStore = create<AuthStore>()(
     {
       name: 'monsterium-auth',
       // Konten-Tabelle (lokal), aktueller Nutzer, Supabase-Session, Anzeigename.
-      partialize: (s) => ({ accounts: s.accounts, currentUser: s.currentUser, session: s.session, displayName: s.displayName }),
+      partialize: (s) => ({ accounts: s.accounts, currentUser: s.currentUser, session: s.session, displayName: s.displayName, isGuest: s.isGuest }),
     },
   ),
 );
