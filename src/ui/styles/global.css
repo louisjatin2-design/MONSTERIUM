@@ -9,7 +9,7 @@
   border: 2px solid #8a5cd8;
   border-radius: 18px;
   color: #ffffff;
-  font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+  font-family: 'Nunito', 'Segoe UI', 'Helvetica Neue', sans-serif;
   pointer-events: auto;
   overflow: auto;
   box-shadow:
@@ -152,7 +152,7 @@
   display: flex;
   pointer-events: auto;
   color: #fff;
-  font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+  font-family: 'Nunito', 'Segoe UI', 'Helvetica Neue', sans-serif;
   background:
     radial-gradient(70% 55% at 24% 42%, rgba(150,110,255,0.20), transparent 72%),
     linear-gradient(160deg, #241046 0%, #160826 55%, #0b0418 100%);
@@ -469,58 +469,121 @@ button, .btn, .monster-card, .close-btn {
 }
 
 /* ═══════════════════════════════════════════════════════
-   GRUPPE 1 — Path-to-Nowhere-Ästhetik + Screen-Transitions
-
-   Dunklere, detailreichere Panels mit schärferen Kanten und kühler,
-   cinematischer Atmosphäre. Bewusst als ergänzende Schicht ans Ende
-   gestellt, damit sie die bestehenden Panel-Regeln gezielt überschreibt,
-   ohne die responsiven/strukturellen Regeln oben anzutasten.
-   TODO(assets): finale Texturen/Vignetten-PNGs für noch mehr Tiefe.
+   Theme layer + screen transitions (overrides the base rules above).
    ═══════════════════════════════════════════════════════ */
 
+/* ═══════════════════════════════════════════════════════
+   THEME v3 — "Monster-Arena": bright fantasy-game UI
+   Rich indigo panels with a glossy rim, chunky gold titles (Lilita One),
+   rounded Nunito text and tactile 3D buttons with a pressed state.
+   ═══════════════════════════════════════════════════════ */
 :root {
-  --ptn-ink:    #05060a;   /* fast schwarzes Grundgrau-blau   */
-  --ptn-panel:  #0c1018;   /* Panel-Korpus                    */
-  --ptn-edge:   #2a3346;   /* kühle, scharfe Kante            */
-  --ptn-accent: #d9b15a;   /* gedämpftes Gold (Akzent)        */
-  --ptn-text:   #e7ecf4;   /* heller, leicht kühler Text      */
+  --ui-font: 'Nunito', 'Segoe UI', 'Helvetica Neue', sans-serif;
+  --ui-title-font: 'Lilita One', 'Nunito', 'Segoe UI', sans-serif;
+  --ui-gold: #ffd25a;
+  --ui-text: #f4f2ff;
+  --ui-edge: #8b7bff;
+  /* Legacy tokens (used by a few components) mapped onto the new palette. */
+  --ptn-ink:    #120d36;
+  --ptn-panel:  #211a58;
+  --ptn-edge:   #5a4bc4;
+  --ptn-accent: #ffd25a;
+  --ptn-text:   #f4f2ff;
 }
 
-/* Panels: dunkler, schärfere Kanten, kühlere Tiefe, cinematische Vignette. */
+html, body, button, input, select, textarea { font-family: var(--ui-font); }
+
 .panel,
 .help-card {
   background:
-    radial-gradient(120% 80% at 50% -10%, rgba(90,120,180,0.10), transparent 62%),
-    linear-gradient(165deg, #121826 0%, #0a0e16 58%, var(--ptn-ink) 100%) !important;
-  border: 1px solid var(--ptn-edge) !important;
-  border-radius: 8px !important;
-  color: var(--ptn-text);
+    radial-gradient(120% 55% at 50% -6%, rgba(150,130,255,0.38), transparent 62%),
+    linear-gradient(180deg, #30277a 0%, #231c5e 42%, #18124a 100%) !important;
+  border: 2px solid var(--ui-edge) !important;
+  border-radius: 20px !important;
+  color: var(--ui-text);
+  font-family: var(--ui-font) !important;
   box-shadow:
-    0 24px 60px rgba(0,0,0,0.92),
-    0 0 0 1px rgba(0,0,0,0.7),
-    inset 0 0 0 1px rgba(217,177,90,0.10),
-    inset 0 1px 0 rgba(255,255,255,0.06),
-    inset 0 -40px 70px rgba(0,0,0,0.55) !important;
+    0 0 0 3px rgba(16,10,48,0.92),
+    0 24px 54px rgba(0,0,0,0.6),
+    inset 0 2px 0 rgba(255,255,255,0.2),
+    inset 0 -26px 44px rgba(0,0,0,0.22) !important;
 }
 
 .mdetail {
   background:
-    radial-gradient(70% 55% at 24% 42%, rgba(90,120,180,0.14), transparent 74%),
-    linear-gradient(165deg, #121826 0%, #0a0e16 58%, var(--ptn-ink) 100%) !important;
+    radial-gradient(70% 55% at 24% 42%, rgba(150,130,255,0.28), transparent 74%),
+    linear-gradient(180deg, #2a2270 0%, #1c1650 55%, #120d36 100%) !important;
+  font-family: var(--ui-font) !important;
 }
 
 .panel-title {
-  color: var(--ptn-accent);
-  border-bottom: 1px solid rgba(217,177,90,0.22);
-  text-shadow: 0 1px 8px rgba(0,0,0,0.8);
+  font-family: var(--ui-title-font);
+  font-weight: 400;
+  font-size: 24px;
+  color: var(--ui-gold);
+  border-bottom: 2px solid rgba(255,210,90,0.22);
+  text-shadow: 0 2px 0 #6a3200, 0 3px 10px rgba(0,0,0,0.45);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
 }
 
-/* Schärfere Kanten auf den Standard-Controls (weniger "weich/cartoonig"). */
-.btn { border-radius: 6px; }
-.monster-card { border-radius: 6px; border-color: var(--ptn-edge); background: rgba(20,28,42,0.55); }
-.monster-card:hover { border-color: var(--ptn-accent); background: rgba(30,40,58,0.7); }
+/* Tactile game buttons: glossy gradient + a darker "base" that sinks when pressed. */
+.btn {
+  font-family: var(--ui-font);
+  font-weight: 900;
+  border: none !important;
+  border-radius: 12px;
+  padding: 10px 18px;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.3);
+  box-shadow: 0 4px 0 var(--btn-base, #1d1650), 0 7px 14px rgba(0,0,0,0.35), inset 0 2px 0 rgba(255,255,255,0.35);
+  transition: transform 0.06s, box-shadow 0.06s, filter 0.12s;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--btn-base, #1d1650), 0 3px 6px rgba(0,0,0,0.3), inset 0 2px 0 rgba(255,255,255,0.3);
+  filter: brightness(0.96);
+}
+.btn:disabled { box-shadow: 0 2px 0 rgba(0,0,0,0.3); }
+.btn-primary { --btn-base: #23701a; background: linear-gradient(180deg, #8be866 0%, #4cbf35 55%, #3aa62a 100%); color: #fff; }
+.btn-danger  { --btn-base: #8e1a14; background: linear-gradient(180deg, #ff8a78 0%, #f0473a 55%, #d8322a 100%); color: #fff; }
+.btn-info    { --btn-base: #1a4ea0; background: linear-gradient(180deg, #74c4ff 0%, #3b8ff0 55%, #2f7be0 100%); color: #fff; }
+.btn-gold    { --btn-base: #a05a00; background: linear-gradient(180deg, #ffe991 0%, #ffc43a 55%, #f5a91f 100%); color: #5a2a00; text-shadow: 0 1px 0 rgba(255,255,255,0.45); }
+.btn-purple  { --btn-base: #4e2096; background: linear-gradient(180deg, #d092ff 0%, #9a55f0 55%, #8644e0 100%); color: #fff; }
+
+.close-btn {
+  top: 12px; right: 12px;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ff8a78, #e0382e) !important;
+  border: 2px solid #ffd6cf !important;
+  color: #fff; font-weight: 900; font-size: 17px;
+  box-shadow: 0 3px 0 #8e1a14, 0 5px 10px rgba(0,0,0,0.4);
+  text-shadow: 0 1px 0 rgba(0,0,0,0.35);
+}
+.close-btn:hover { filter: brightness(1.08); }
+.close-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #8e1a14; }
+
+.help-btn {
+  top: 12px;
+  width: 34px; height: 34px;
+  background: linear-gradient(180deg, #74c4ff, #2f7be0);
+  border: 2px solid #d4ecff;
+  box-shadow: 0 3px 0 #1a4ea0, 0 5px 10px rgba(0,0,0,0.4);
+}
+.help-card-title { font-family: var(--ui-title-font); font-weight: 400; font-size: 21px; color: #9fd0ff; }
+
+.monster-card {
+  border-radius: 14px;
+  border: 2px solid rgba(255,255,255,0.12);
+  background: linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.monster-card:hover { border-color: var(--ui-gold); background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.05)); }
+
+.rarity-badge { font-family: var(--ui-font); border-radius: 999px; padding: 2px 8px; }
+
+::-webkit-scrollbar-thumb { background: rgba(139,123,255,0.7); }
+::-webkit-scrollbar-thumb:hover { background: rgba(180,168,255,0.9); }
 
 /* ── Screen-/Panel-Transitions: alle Wechsel animieren ─────────────────
    Floating-Side-Panels gleiten von rechts herein, Modals/Vollbild-Screens
@@ -555,7 +618,7 @@ button, .btn, .monster-card, .close-btn {
   display: flex; flex-direction: column;
   inset: 0; position: absolute; overflow: hidden;
   color: #dfe6f0;
-  font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+  font-family: 'Nunito', 'Segoe UI', 'Helvetica Neue', sans-serif;
   background:
     linear-gradient(160deg, #0b0d12 0%, #070809 62%, #040506 100%) !important;
   padding: clamp(14px, 2.4vw, 26px);
@@ -754,3 +817,66 @@ button, .btn, .monster-card, .close-btn {
 .world-prompt-actions .btn { padding: 8px 12px; font-size: 13px; }
 .world-prompt-warn { margin-top: 8px; font-size: 12px; color: #ff9a9a; font-weight: 700; }
 @keyframes worldPromptIn { from { opacity: 0; transform: translate(-50%, -90%) scale(0.85); } to { opacity: 1; transform: translate(-50%, -100%) scale(1); } }
+
+/* ── Top HUD: glossy resource pills + settings ──────────────────────── */
+.hud-pill {
+  position: relative;
+  display: flex; align-items: center;
+  height: 32px; flex: 1; min-width: 74px; max-width: 168px;
+  margin-left: 10px;
+  padding: 0 30px 0 32px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(40,30,104,0.94), rgba(20,14,60,0.92));
+  border: 2px solid rgba(255,255,255,0.24);
+  box-shadow: 0 3px 0 rgba(8,5,28,0.85), 0 6px 14px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+.hud-pill-icon {
+  position: absolute; left: -12px; top: 50%; transform: translateY(-50%);
+  width: 38px; height: 38px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 21px; line-height: 1;
+  background: radial-gradient(circle at 34% 28%, rgba(255,255,255,0.95) 0%, var(--pill) 45%, rgba(0,0,0,0.35) 100%);
+  border: 2px solid rgba(255,255,255,0.85);
+  box-shadow: 0 2px 0 rgba(0,0,0,0.35), 0 0 12px -2px var(--pill);
+  filter: saturate(1.1);
+}
+.hud-pill-value {
+  font-family: var(--ui-title-font);
+  font-size: 17px; color: #fff; letter-spacing: 0.03em;
+  text-shadow: 0 2px 0 rgba(0,0,0,0.45), 0 0 10px color-mix(in srgb, var(--pill) 45%, transparent);
+  white-space: nowrap;
+}
+.hud-pill-value--bump { animation: hudBump 0.4s cubic-bezier(.2,1.6,.4,1); display: inline-block; }
+@keyframes hudBump { 0% { transform: scale(1); } 40% { transform: scale(1.3); color: var(--pill); } 100% { transform: scale(1); } }
+.hud-pill-plus {
+  position: absolute; right: 3px; top: 50%; transform: translateY(-50%);
+  width: 23px; height: 23px; border-radius: 50%; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, #8be866, #3aa62a);
+  border: 2px solid #e4ffd6;
+  color: #fff; font-size: 16px; font-weight: 900; line-height: 1;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.3);
+  box-shadow: 0 2px 0 #23701a;
+  cursor: pointer;
+}
+.hud-pill-plus:active { transform: translateY(calc(-50% + 1px)); box-shadow: 0 1px 0 #23701a; }
+.hud-gear {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; cursor: pointer; color: #fff;
+  background: linear-gradient(180deg, #8f7bff, #5a44d6);
+  border: 2px solid rgba(255,255,255,0.85);
+  box-shadow: 0 3px 0 #2c1f86, 0 6px 12px rgba(0,0,0,0.35), inset 0 2px 0 rgba(255,255,255,0.3);
+}
+.hud-gear:active { transform: translateY(2px); box-shadow: 0 1px 0 #2c1f86; }
+.hud-menu {
+  position: absolute; top: 48px; right: 0; z-index: 201;
+  min-width: 230px; padding: 8px;
+  background: linear-gradient(180deg, #30277a, #1b1550);
+  border: 2px solid var(--ui-edge); border-radius: 16px;
+  box-shadow: 0 0 0 3px rgba(16,10,48,0.9), 0 14px 30px rgba(0,0,0,0.55);
+  transform-origin: top right;
+  animation: hudMenuIn 0.16s cubic-bezier(.2,1.4,.4,1) both;
+}
+@keyframes hudMenuIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+.hud-menu button:hover { background: rgba(255,255,255,0.08) !important; }

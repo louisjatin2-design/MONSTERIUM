@@ -14,7 +14,7 @@ interface Props {
 // alten direkten „Abenteuer"-Button.
 export function BattleSelectScreen({ onClose, onStory }: Props) {
   return (
-    <div className="panel panel-modal panel-w-md" style={{ display: 'flex', flexDirection: 'column' }}>
+    <div className="panel panel-modal panel-w-md" style={{ display: 'flex', flexDirection: 'column', padding: '16px 18px 20px' }}>
       <button className="close-btn" onClick={onClose}>✕</button>
       <HelpButton
         title="Kämpfen"
@@ -24,7 +24,7 @@ export function BattleSelectScreen({ onClose, onStory }: Props) {
           'Dungeons befinden sich noch in Arbeit (WIP).',
         ]}
       />
-      <div className="panel-title">⚔️ Kämpfen</div>
+      <div className="panel-title" style={{ paddingRight: 90 }}>⚔️ Kämpfen</div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 8 }}>
         <ModeCard

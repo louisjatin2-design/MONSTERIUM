@@ -35,7 +35,7 @@ export function UsernamePrompt() {
       padding: 20, zIndex: 9000, overflowY: 'auto',
       background: 'radial-gradient(80% 60% at 50% -10%, rgba(150,110,255,0.25), transparent 60%),'
         + 'linear-gradient(180deg, #1a0c33 0%, #160826 55%, #0b0418 100%)',
-      fontFamily: "'Segoe UI', 'Helvetica Neue', sans-serif",
+      fontFamily: "'Nunito', 'Segoe UI', 'Helvetica Neue', sans-serif",
     }}>
       <div className="panel" style={{ position: 'relative', boxSizing: 'border-box', width: 'min(400px, calc(100vw - 32px))', padding: 24, overflow: 'visible' }}>
         <div style={{ textAlign: 'center', marginBottom: 16 }}>

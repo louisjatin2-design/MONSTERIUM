@@ -1,9 +1,8 @@
 import Phaser from 'phaser';
 import { GameConfig } from './GameConfig';
 
-/** Default font for every Phaser text that doesn't name its own. */
-export const GAME_FONT = '"Nunito", "Segoe UI", "Helvetica Neue", sans-serif';
-export const TITLE_FONT = '"Lilita One", "Nunito", "Segoe UI", sans-serif';
+import { GAME_FONT } from './fonts';
+export { GAME_FONT, TITLE_FONT } from './fonts';
 
 let patched = false;
 function patchTextFactory() {

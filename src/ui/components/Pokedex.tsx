@@ -85,7 +85,7 @@ export function Pokedex({ onClose }: PokedexProps) {
       />
 
       {/* Tabs: Monster | Kompendium */}
-      <div style={{ display: 'flex', gap: 8, padding: '12px 14px 0', background: 'linear-gradient(135deg, #2a1148, #160828)' }}>
+      <div style={{ display: 'flex', gap: 8, padding: '12px 102px 0 14px', background: 'linear-gradient(135deg, #2a1148, #160828)' }}>
         <PdxTab label="📖 Monster" active={tab === 'monster'} onClick={() => setTab('monster')} />
         <PdxTab label="📚 Kompendium" active={tab === 'kompendium'} onClick={() => setTab('kompendium')} />
       </div>

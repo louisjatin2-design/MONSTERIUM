@@ -444,7 +444,14 @@ export function Battle3DStage({ active }: { active: boolean }) {
       addFx({ obj: ring, life: 0.7, max: 0.7, update: (k) => { ring.scale.setScalar(u.scale * (0.8 + k * 1.6)); (ring.material as THREE.MeshBasicMaterial).opacity = 1 - k; }, dispose: () => (ring.material as THREE.Material).dispose() });
     }
 
+    // Floats that arrive close together for the same unit (damage number +
+    // "super effective" label, …) stack upwards instead of overlapping.
+    const floatStacks = new WeakMap<Unit, { at: number; n: number }>();
     function floatText(u: Unit, text: string, color: string, size: 'sm' | 'md' | 'lg' = 'md') {
+      const now = performance.now();
+      const prevStack = floatStacks.get(u);
+      const stackN = prevStack && now - prevStack.at < 450 ? prevStack.n + 1 : 0;
+      floatStacks.set(u, { at: now, n: stackN });
       const c = document.createElement('canvas');
       c.width = 512; c.height = 128;
       const ctx = c.getContext('2d')!;
@@ -461,7 +468,7 @@ export function Battle3DStage({ active }: { active: boolean }) {
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, fog: false }));
       const w = size === 'lg' ? 3.6 : size === 'md' ? 3.0 : 2.6;
       sp.renderOrder = 40;
-      const start = u.group.position.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.6, u.top + 0.9, 0.3));
+      const start = u.group.position.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.6, u.top + 0.9 + stackN * 0.75, 0.3));
       sp.position.copy(start);
       const max = size === 'sm' ? 1.2 : 1.1;
       addFx({ obj: sp, life: max, max, update: (k) => {

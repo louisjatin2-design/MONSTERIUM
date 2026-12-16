@@ -12,22 +12,8 @@
 // ---------------------------------------------------------------------------
 import * as THREE from 'three';
 
-// ── Time-of-day mode (persisted per device, not in the save game) ──────────
-export type TimeMode = 'auto' | 'day' | 'night';
-const TIME_MODE_KEY = 'monsterium.timeMode';
-export const TIME_MODE_EVENT = 'monsterium-time-mode';
-
-export function getTimeMode(): TimeMode {
-  try {
-    const v = localStorage.getItem(TIME_MODE_KEY);
-    if (v === 'auto' || v === 'day' || v === 'night') return v;
-  } catch { /* storage blocked → default */ }
-  return 'auto';
-}
-export function setTimeMode(mode: TimeMode): void {
-  try { localStorage.setItem(TIME_MODE_KEY, mode); } catch { /* ignore */ }
-  window.dispatchEvent(new CustomEvent(TIME_MODE_EVENT, { detail: mode }));
-}
+import { getTimeMode, type TimeMode } from './timeMode';
+export { getTimeMode, setTimeMode, TIME_MODE_EVENT, type TimeMode } from './timeMode';
 
 // ── Day/night state ─────────────────────────────────────────────────────────
 export interface DayNightState {
