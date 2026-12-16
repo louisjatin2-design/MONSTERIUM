@@ -12,13 +12,16 @@ export const PhaserGame = forwardRef<Phaser.Game | null>((_, ref) => {
     // Dynamic import keeps Phaser out of React's static bundle.
     // React now initialises before Phaser loads, preventing the iOS Safari
     // cross-chunk dependency that caused error #185.
-    import('@game/PhaserInit').then(({ startPhaser }) => {
-      if (!gameRef.current) {
-        gameRef.current = startPhaser('game-container');
-      }
+    let cancelled = false;
+    import('@game/PhaserInit').then(async ({ startPhaser, fontsReady }) => {
+      // Let the bundled fonts arrive first — Phaser bakes text into canvases.
+      await fontsReady();
+      if (cancelled || gameRef.current) return;
+      gameRef.current = startPhaser('game-container');
     });
 
     return () => {
+      cancelled = true;
       gameRef.current?.destroy(true);
       gameRef.current = null;
     };

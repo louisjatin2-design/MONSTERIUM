@@ -3,6 +3,13 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import { installResponsiveScaling } from '@ui/responsiveScale';
 import { installForceFullscreen } from '@ui/fullscreen';
+// Bundled game fonts (no network needed): Nunito for UI text, Lilita One for
+// chunky titles and numbers.
+import '@fontsource/nunito/latin-600.css';
+import '@fontsource/nunito/latin-700.css';
+import '@fontsource/nunito/latin-800.css';
+import '@fontsource/nunito/latin-900.css';
+import '@fontsource/lilita-one/latin-400.css';
 
 // Start the unified responsive display system before the first render so the
 // HUD and action rails are already fitted to the screen on the opening frame.

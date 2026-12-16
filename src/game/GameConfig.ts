@@ -19,6 +19,10 @@ export const GameConfig: Phaser.Types.Core.GameConfig = {
   // Sky-blue base so any letterbox margin blends with the habitat's sky
   // instead of showing as black bars.
   backgroundColor: '#5ab4e0',
+  // Transparent canvas: the Three.js battle arena renders BEHIND Phaser and
+  // shows through the battle scene. Scenes that need a solid backdrop set
+  // their own camera background (Island, MainMenu, 2D battle fallback).
+  transparent: true,
   parent: 'game-container',
   scene: [Boot, Preload, MainMenu, Island, Battle, TimingBarScene, AimClickScene, ButtonSequenceScene, MashButtonScene, SwipePathScene, RhythmScene],
   scale: {

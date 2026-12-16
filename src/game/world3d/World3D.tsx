@@ -1,128 +1,39 @@
 // ---------------------------------------------------------------------------
-// World3D — a real 3D (Three.js) overworld for MONSTERIUM.
+// World3D — the 3D (Three.js) overworld of MONSTERIUM.
 //
-// Renders the current island, its placed buildings, assigned monsters and
-// uncleared obstacles in 3D using the low-poly generators. It reads everything
-// from the game store and routes pointer clicks through the SAME EventBus
-// events the 2D island used, so every existing React panel keeps working:
+// Renders the current island as a tropical island in an animated ocean, with
+// its placed buildings, resident monsters and uncleared obstacles. It reads
+// everything from the game store and routes pointer clicks through the SAME
+// EventBus events the 2D island used, so every React panel keeps working:
 //   building → its panel · empty buildable tile → build menu · monster → detail
+//   coin/food bubble → collect · obstacle → clear (after a confirmation)
 //
-// Mounted behind the ?world3d=1 flag so the live Phaser game stays the default.
-// Battles still run in Phaser (this view hides while a battle is active).
+// Sky, ocean, clouds and the day/night lighting come from ./environment (the
+// battle arena shares them). Rendering pauses while the view is hidden.
 // ---------------------------------------------------------------------------
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { EventBus, GameEvents } from '@game/EventBus';
 import { useGameStore } from '@store/gameStore';
-import { ELEMENT_COLORS } from '@data/elements';
-import { RARITY_COLORS, RARITY_RANK } from '@data/rarities';
+import { RARITY_RANK } from '@data/rarities';
 import { MONSTER_DEFS } from '@data/monsters';
 import { BUILDING_DEFS } from '@data/buildings';
 import { ISLAND_DEFS } from '@data/islands';
-import { getMonsterFaction } from '@data/factions';
+import { OBSTACLE_DEFS } from '@data/obstacles';
 import type { BuildingInstance } from '@gtypes/game';
-import { buildLowPolyMonster, type MonsterVisualSpec } from '../../proto3d/lowpolyMonster';
+import {
+  buildLowPolyMonster, animateMonster, monsterTopY,
+  type MonsterAction,
+} from '../../proto3d/lowpolyMonster';
 import { attachMonsterModel } from './monsterModels';
 import { buildLowPolyBuilding } from '../../proto3d/lowpolyBuilding';
-import { buildLowPolyIsland, buildObstacle, gridToWorld, worldToGrid, islandGrid, TOP_Y } from '../../proto3d/lowpolyIsland';
-
-function monsterSpec(defId: string, id: string, stage?: MonsterVisualSpec['stage']): MonsterVisualSpec {
-  const def = MONSTER_DEFS[defId];
-  const el = def?.elements[0] ?? 'Fire';
-  return {
-    id,
-    element: el,
-    elementColor: (ELEMENT_COLORS as Record<string, number>)[el] ?? 0x888888,
-    accentColor: parseInt((RARITY_COLORS[def?.rarity ?? 'Common']).replace('#', ''), 16),
-    rarityRank: RARITY_RANK[def?.rarity ?? 'Common'],
-    // Gruppe 2: Fraktion treibt die sichtbaren Gut/Böse-Designmerkmale.
-    faction: def ? getMonsterFaction(def) : 'Neutral',
-    // Evolutionsstufe → eigenes Modell pro Alter (Baby/Juvenile/Adult/Elder).
-    stage,
-  };
-}
-
-// ── Gruppe 1: Day/Night-Cycle nach Geräteuhrzeit ───────────────────────────
-// Zentrale Funktion, die aus einem Date den kompletten Beleuchtungs-/Himmel-
-// Zustand ableitet: Sonnenstand, Lichtfarbe/-stärke, Ambient, Fog- und
-// Himmelsfarben sowie ein Nacht-/Lampenlicht-Faktor. Alles smooth über die
-// Sonnenhöhe interpoliert, damit Übergänge (Dämmerung etc.) fließend sind.
-export interface DayNightState {
-  sun: THREE.Vector3;       // Richtung zur Sonne (normalisiert × Radius)
-  altitude: number;         // -1 (tiefe Nacht) … +1 (Zenit)
-  light: number;            // 0 = Nacht, 1 = Tag (smooth)
-  night: number;            // 1 - light, für Lampen/Mond
-  lightColor: THREE.Color;  // Farbe des Richtungslichts (Sonne/Mond)
-  lightIntensity: number;
-  ambientColor: THREE.Color;
-  ambientIntensity: number;
-  skyTop: THREE.Color;
-  skyHorizon: THREE.Color;
-  fog: THREE.Color;
-  moonVisible: boolean;
-}
-
-function smoothstep(a: number, b: number, x: number): number {
-  const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1);
-  return t * t * (3 - 2 * t);
-}
-
-// Schlüsselfarben (HEX) für Tag / Nacht / Dämmerung.
-const SKY = {
-  dayTop: 0x2b6fd6, dayHorizon: 0xbfe3ff,
-  nightTop: 0x070518, nightHorizon: 0x191240,
-  sunset: 0xff8c42, sunColor: 0xfff2cc, moonColor: 0x9fb4ff,
-};
-
-export function getDayNightState(date: Date): DayNightState {
-  const hours = date.getHours() + date.getMinutes() / 60 + date.getSeconds() / 3600;
-  // 6:00 = Sonnenaufgang (Horizont), 12:00 = Zenit, 18:00 = Untergang, 0:00 = tiefe Nacht.
-  const dayT = ((hours - 6) / 24) * Math.PI * 2;
-  const altitude = Math.sin(dayT);
-  const R = 120;
-  const sun = new THREE.Vector3(-Math.cos(dayT) * R, altitude * R, -38);
-
-  const light = smoothstep(-0.18, 0.22, altitude);     // Nacht → Tag
-  const night = 1 - light;
-  // Dämmerungs-Glut, wenn die Sonne nahe am Horizont steht.
-  const twilight = THREE.MathUtils.clamp(1 - Math.abs(altitude) / 0.28, 0, 1)
-    * (altitude > -0.32 ? 1 : 0);
-
-  const lerpC = (a: number, b: number, t: number) => new THREE.Color(a).lerp(new THREE.Color(b), t);
-  const skyTop = lerpC(SKY.nightTop, SKY.dayTop, light);
-  const skyHorizon = lerpC(SKY.nightHorizon, SKY.dayHorizon, light)
-    .lerp(new THREE.Color(SKY.sunset), twilight * 0.7);
-  const lightColor = lerpC(SKY.moonColor, SKY.sunColor, light)
-    .lerp(new THREE.Color(SKY.sunset), twilight * 0.55);
-  const ambientColor = skyTop.clone().lerp(new THREE.Color(0xffffff), 0.25);
-
-  return {
-    sun, altitude, light, night, lightColor,
-    lightIntensity: 0.18 + light * 1.35,
-    ambientColor,
-    ambientIntensity: 0.35 + light * 0.7,
-    skyTop, skyHorizon,
-    fog: skyHorizon.clone(),
-    moonVisible: altitude < 0.12,
-  };
-}
-
-// Weiche Wolken-Textur (radialer Alpha-Verlauf) — einmal erzeugt, geteilt.
-function makeCloudTexture(): THREE.Texture {
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const ctx = c.getContext('2d')!;
-  const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 62);
-  g.addColorStop(0, 'rgba(255,255,255,0.95)');
-  g.addColorStop(0.5, 'rgba(255,255,255,0.55)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 128, 128);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
+import {
+  buildLowPolyIsland, buildGridOverlay, buildObstacle, gridToWorld, worldToGrid, islandGrid, TOP_Y,
+} from '../../proto3d/lowpolyIsland';
+import { createEnvironment, TIME_MODE_EVENT } from './environment';
+import { seededRng } from '../../proto3d/ll';
+import { monsterSpec } from './monsterSpec';
 
 function panelForBuilding(b: BuildingInstance) {
   const def = BUILDING_DEFS[b.defId];
@@ -136,232 +47,277 @@ function panelForBuilding(b: BuildingInstance) {
   }
 }
 
+// ── Canvas-baked sprite textures ────────────────────────────────────────────
+function bubbleTexture(icon: string, ring: string): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const ctx = c.getContext('2d')!;
+  // Speech-bubble: round body + small tail.
+  ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(64, 56, 44, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(52, 92); ctx.lineTo(64, 118); ctx.lineTo(76, 92); ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.lineWidth = 6; ctx.strokeStyle = ring;
+  ctx.beginPath(); ctx.arc(64, 56, 40, 0, Math.PI * 2); ctx.stroke();
+  ctx.font = '52px "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(icon, 64, 60);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function textSprite(text: string, color: string): THREE.Sprite {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 80;
+  const ctx = c.getContext('2d')!;
+  ctx.font = '900 44px "Lilita One", "Trebuchet MS", "Noto Color Emoji", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(20,10,40,0.9)';
+  ctx.strokeText(text, 128, 42);
+  ctx.fillStyle = color;
+  ctx.fillText(text, 128, 42);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, fog: false }));
+  sp.scale.set(2.6, 0.81, 1);
+  sp.renderOrder = 20;
+  return sp;
+}
+
+function glowTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const ctx = c.getContext('2d')!;
+  const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 31);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.35, 'rgba(255,255,255,0.45)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// Shared resources are flagged so clearWorld() never disposes them.
+function shared<T extends THREE.Material | THREE.BufferGeometry>(x: T): T { x.userData.shared = true; return x; }
+
+interface ObstaclePrompt { islandId: string; tileX: number; tileY: number; defId: string; x: number; y: number; }
+
+type Wander = { cx: number; cz: number; r: number; tx: number; tz: number; speed: number; pause: number; moving: number };
+type Fun = { cd: number; action: MonsterAction | 'spin' | null; t: number; dur: number };
+
 export function World3D({ hidden }: { hidden: boolean }) {
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const hiddenRef = useRef(hidden);
+  const [prompt, setPrompt] = useState<ObstaclePrompt | null>(null);
+  const promptRef = useRef<((p: ObstaclePrompt | null) => void) | null>(null);
+  promptRef.current = setPrompt;
+  const clearFxRef = useRef<((p: ObstaclePrompt, ok: boolean) => void) | null>(null);
+
+  useEffect(() => { hiddenRef.current = hidden; if (hidden) setPrompt(null); }, [hidden]);
 
   useEffect(() => {
     const mount = mountRef.current!;
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
     const size = () => ({ w: mount.clientWidth || window.innerWidth, h: mount.clientHeight || window.innerHeight });
     const { w, h } = size();
     renderer.setSize(w, h);
     mount.appendChild(renderer.domElement);
     renderer.domElement.style.display = 'block';
+    renderer.domElement.style.touchAction = 'none';
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0x141033, 38, 95);
+    scene.fog = new THREE.Fog(0xc8ecff, 70, 210);
 
-    const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 400);
-    camera.position.set(0, 16, 22);
-
+    const camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 700);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.target.set(0, 0, 0);
-    controls.maxPolarAngle = Math.PI * 0.49;
-    controls.minDistance = 8;
-    controls.maxDistance = 48;
+    controls.dampingFactor = 0.08;
+    controls.maxPolarAngle = 1.12;
+    controls.minDistance = 7;
+    controls.maxDistance = 46;
+    controls.zoomSpeed = 0.9;
+    controls.rotateSpeed = 0.6;
+    controls.screenSpacePanning = false;
+    controls.minPolarAngle = 0.32;
 
-    // ── Gruppe 1: Lichter (vom Day/Night-Cycle pro Frame angesteuert) ───────
-    const hemi = new THREE.HemisphereLight(0xbfd4ff, 0x402a55, 0.95);
-    scene.add(hemi);
-    const key = new THREE.DirectionalLight(0xffffff, 1.4);   // Sonne/Mond
-    key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
-    const sc = key.shadow.camera as THREE.OrthographicCamera;
-    sc.near = 1; sc.far = 200; sc.left = -28; sc.right = 28; sc.top = 28; sc.bottom = -28;
-    scene.add(key);
-    // Sanftes Fülllicht (wird nachts zu kühlem Mondlicht).
-    const fill = new THREE.DirectionalLight(0x9fb4ff, 0.25);
-    fill.position.set(-12, 10, -16);
-    scene.add(fill);
+    const env = createEnvironment(scene, { shadowExtent: 18, cloudCount: 14, cloudRadius: [34, 110], cloudHeight: [11, 26] });
+    const onTimeMode = () => env.applyDayNight();
+    window.addEventListener(TIME_MODE_EVENT, onTimeMode);
 
-    // ── Gruppe 1: layerbasierter Parallax-Himmel (bricht beim Zoomen nicht) ──
-    // Großer nach innen gerichteter Sky-Dome mit Vertikal-Gradient via Shader.
-    // Keine Overlays — der Verlauf ist Teil der 3D-Szene und skaliert sauber.
-    const skyUniforms = {
-      topColor: { value: new THREE.Color(SKY.nightTop) },
-      bottomColor: { value: new THREE.Color(SKY.nightHorizon) },
-      offset: { value: 20 },
-      exponent: { value: 0.7 },
-    };
-    const sky = new THREE.Mesh(
-      new THREE.SphereGeometry(200, 32, 16),
-      new THREE.ShaderMaterial({
-        uniforms: skyUniforms,
-        side: THREE.BackSide,
-        depthWrite: false,
-        vertexShader: `varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position,1.0); vW = wp.xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-        fragmentShader: `uniform vec3 topColor; uniform vec3 bottomColor; uniform float offset; uniform float exponent; varying vec3 vW; void main(){ float hgt = normalize(vW + vec3(0.0, offset, 0.0)).y; gl_FragColor = vec4(mix(bottomColor, topColor, pow(max(hgt,0.0), exponent)), 1.0); }`,
-      }),
-    );
-    scene.add(sky);
-
-    // Sonne + Mond (emissive Scheiben mit Halo) — Position folgt der Uhrzeit.
-    const makeOrb = (color: number, r: number, haloColor: number) => {
-      const grp = new THREE.Group();
-      grp.add(new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), new THREE.MeshBasicMaterial({ color })));
-      const halo = new THREE.Mesh(new THREE.SphereGeometry(r * 2.4, 16, 12), new THREE.MeshBasicMaterial({ color: haloColor, transparent: true, opacity: 0.25, depthWrite: false }));
-      grp.add(halo);
-      return grp;
-    };
-    const sunOrb = makeOrb(0xfff2cc, 7, 0xffcf6a);
-    const moonOrb = makeOrb(0xeaf0ff, 5, 0x8fa6ff);
-    scene.add(sunOrb, moonOrb);
-
-    // Mehrere unabhängige Wolken-Layer (Tiefe durch verschiedene Höhe, Größe,
-    // Geschwindigkeit, Opazität). Sprites stehen immer zur Kamera → Fernwolken.
-    const cloudTex = makeCloudTexture();
-    const cloudLayers: { sprites: THREE.Sprite[]; speed: number; baseOpacity: number; spanX: number }[] = [];
-    const CLOUD_DEFS = [
-      { count: 7, y: 42, radius: 95, scale: 30, speed: 0.6, opacity: 0.75 },
-      { count: 6, y: 55, radius: 120, scale: 46, speed: 0.35, opacity: 0.55 },
-      { count: 5, y: 70, radius: 150, scale: 64, speed: 0.18, opacity: 0.4 },
-    ];
-    for (const cd of CLOUD_DEFS) {
-      const sprites: THREE.Sprite[] = [];
-      const spanX = cd.radius * 2;
-      for (let i = 0; i < cd.count; i++) {
-        const spMat = new THREE.SpriteMaterial({ map: cloudTex, transparent: true, opacity: cd.opacity, depthWrite: false, fog: false });
-        const sp = new THREE.Sprite(spMat);
-        const s = cd.scale * (0.7 + Math.random() * 0.6);
-        sp.scale.set(s * 1.7, s, 1);
-        sp.position.set((Math.random() - 0.5) * spanX, cd.y + (Math.random() - 0.5) * 10, -cd.radius * (0.5 + Math.random() * 0.5));
-        scene.add(sp);
-        sprites.push(sp);
+    // ── Shared resources ────────────────────────────────────────────────────
+    const glowTex = glowTexture();
+    const bulbMat = shared(new THREE.MeshStandardMaterial({ color: 0xfff1c4, emissive: 0xffc860, emissiveIntensity: 0.2, roughness: 0.4 }));
+    const postMat = shared(new THREE.MeshStandardMaterial({ color: 0x4a3a5a, roughness: 0.6, metalness: 0.3 }));
+    const glowMat = shared(new THREE.SpriteMaterial({ map: glowTex, color: 0xffc56a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    const postGeo = shared(new THREE.CylinderGeometry(0.035, 0.05, 0.85, 6));
+    const bulbGeo = shared(new THREE.SphereGeometry(0.09, 10, 8));
+    const capGeo = shared(new THREE.ConeGeometry(0.11, 0.08, 6));
+    const coinTex = bubbleTexture('🪙', '#ffc83a');
+    const foodTex = bubbleTexture('🍎', '#ff7a5c');
+    const coinMat = shared(new THREE.SpriteMaterial({ map: coinTex, transparent: true, depthWrite: false, fog: false }));
+    const foodMat = shared(new THREE.SpriteMaterial({ map: foodTex, transparent: true, depthWrite: false, fog: false }));
+    // Grass tufts & flowers (instanced on free tiles).
+    const tuftGeo = shared((() => {
+      const parts: THREE.BufferGeometry[] = [];
+      for (let i = 0; i < 3; i++) {
+        const g = new THREE.ConeGeometry(0.035, 0.2 + i * 0.03, 3, 1);
+        g.translate(0, 0.1, 0);
+        g.rotateZ((i - 1) * 0.35);
+        g.translate((i - 1) * 0.04, 0, (i % 2) * 0.03);
+        parts.push(g.toNonIndexed());
       }
-      cloudLayers.push({ sprites, speed: cd.speed, baseOpacity: cd.opacity, spanX });
-    }
+      const pos: number[] = [];
+      for (const p of parts) pos.push(...(p.getAttribute('position').array as Float32Array));
+      const merged = new THREE.BufferGeometry();
+      merged.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      merged.computeVertexNormals();
+      return merged;
+    })());
+    const tuftMat = shared(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true }));
+    const flowerGeo = shared(new THREE.IcosahedronGeometry(0.055, 0));
+    const flowerMat = shared(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, emissive: 0x222222 }));
 
-    // Day/Night auf Lichter, Himmel, Fog, Sonne/Mond & Wolken anwenden.
-    const applyDayNight = () => {
-      const st = getDayNightState(new Date());
-      key.position.copy(st.sun);
-      key.intensity = st.lightIntensity;
-      key.color.copy(st.lightColor);
-      fill.intensity = 0.12 + st.night * 0.45;
-      hemi.color.copy(st.skyTop);
-      hemi.groundColor.set(0x2a1d3a);
-      hemi.intensity = st.ambientIntensity;
-      skyUniforms.topColor.value.copy(st.skyTop);
-      skyUniforms.bottomColor.value.copy(st.skyHorizon);
-      scene.background = st.skyHorizon.clone();
-      (scene.fog as THREE.Fog).color.copy(st.fog);
-      sunOrb.position.copy(st.sun);
-      sunOrb.visible = st.altitude > -0.18;
-      moonOrb.position.copy(st.sun).multiplyScalar(-1); // dem Sonnenstand gegenüber
-      moonOrb.visible = st.moonVisible;
-      // Wolken nachts dunkler/leiser; Lampenlicht-Faktor liegt in st.night.
-      for (const layer of cloudLayers) {
-        const op = layer.baseOpacity * (0.25 + st.light * 0.75);
-        const tint = 0.45 + st.light * 0.55;
-        for (const sp of layer.sprites) {
-          (sp.material as THREE.SpriteMaterial).opacity = op;
-          (sp.material as THREE.SpriteMaterial).color.setRGB(tint, tint, tint * 1.02);
-        }
+    // ── Fireflies (night only) ─────────────────────────────────────────────
+    const FF_N = 70;
+    const ffGeo = new THREE.BufferGeometry();
+    const ffBase = new Float32Array(FF_N * 3);
+    const ffPos = new Float32Array(FF_N * 3);
+    ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
+    const ffMat = new THREE.PointsMaterial({ map: glowTex, color: 0xd8ff7a, size: 0.32, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+    const fireflies = new THREE.Points(ffGeo, ffMat);
+    fireflies.frustumCulled = false;
+    scene.add(fireflies);
+    const seedFireflies = (cols: number, rows: number) => {
+      for (let i = 0; i < FF_N; i++) {
+        ffBase[i * 3] = (Math.random() - 0.5) * cols;
+        ffBase[i * 3 + 1] = TOP_Y + 0.4 + Math.random() * 1.6;
+        ffBase[i * 3 + 2] = (Math.random() - 0.5) * rows;
       }
-      lampGroup.visible = st.night > 0.25;
-      lampGroup.children.forEach((l) => { (l as THREE.PointLight).intensity = st.night * 1.4; });
     };
 
-    // Warmes Lampenlicht für die Nacht — pro Gebäude eine Punktlichtquelle, die
-    // mit dem Nacht-Faktor heller wird (siehe applyDayNight / rebuild).
-    const lampGroup = new THREE.Group();
-    scene.add(lampGroup);
-
-    // ── Gruppe 2: Wettereffekte ────────────────────────────────────────────
-    // Rein visueller, NICHT persistierter Wetter-Zyklus (klar → Regen → Sturm).
-    // Beeinflusst sichtbar Stimmung/Verhalten der Monster: bei Regen ducken sie
-    // sich und wandern langsamer, bei Sturm sind sie aufgewühlt (schneller).
-    // TODO: später echten Wetter-Zustand in den Store (mit migrate) + Kopplung
-    //       an Habitat/Insel; aktuell deterministisch über einen Timer.
+    // ── Weather (purely visual, mostly sunny) ──────────────────────────────
     type Weather = 'clear' | 'rain' | 'storm';
-    const weather = { kind: 'clear' as Weather, timer: 14, rain: 0 /* 0..1 sichtbare Stärke */ };
-    let weatherSpeedMul = 1; // an die Wander-AI gekoppelt
-    // Regen als Punktwolke um das Kamera-Ziel.
-    const RAIN_N = 1400;
+    const weather = { kind: 'clear' as Weather, timer: 45 + Math.random() * 40, rain: 0 };
+    let weatherSpeedMul = 1;
+    const RAIN_N = 900;
     const rainGeo = new THREE.BufferGeometry();
-    const rainPos = new Float32Array(RAIN_N * 3);
+    const rainPos = new Float32Array(RAIN_N * 6);
     for (let i = 0; i < RAIN_N; i++) {
-      rainPos[i * 3] = (Math.random() - 0.5) * 80;
-      rainPos[i * 3 + 1] = Math.random() * 60;
-      rainPos[i * 3 + 2] = (Math.random() - 0.5) * 80;
+      const x = (Math.random() - 0.5) * 70, y = Math.random() * 40, z = (Math.random() - 0.5) * 70;
+      rainPos.set([x, y, z, x + 0.05, y + 0.55, z], i * 6);
     }
     rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
-    const rain = new THREE.Points(rainGeo, new THREE.PointsMaterial({
-      color: 0xaecbe6, size: 0.18, transparent: true, opacity: 0, depthWrite: false, fog: false,
-    }));
+    const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: 0xcfe2f5, transparent: true, opacity: 0, depthWrite: false, fog: false }));
     rain.visible = false;
+    rain.frustumCulled = false;
     scene.add(rain);
-    // Eigene Lichtquelle für Blitze (unabhängig vom Day/Night-Cycle).
-    const lightning = new THREE.AmbientLight(0xcfe0ff, 0);
+    const lightning = new THREE.AmbientLight(0xdfe9ff, 0);
     scene.add(lightning);
 
     const updateWeather = (dt: number) => {
       weather.timer -= dt;
       if (weather.timer <= 0) {
-        // Nächsten Zustand wählen (gewichtet: meist klar).
         const r = Math.random();
-        weather.kind = r < 0.55 ? 'clear' : r < 0.85 ? 'rain' : 'storm';
-        weather.timer = 12 + Math.random() * 18;
+        weather.kind = weather.kind !== 'clear' || r < 0.72 ? 'clear' : r < 0.94 ? 'rain' : 'storm';
+        weather.timer = weather.kind === 'clear' ? 60 + Math.random() * 90 : 16 + Math.random() * 16;
       }
       const target = weather.kind === 'clear' ? 0 : weather.kind === 'rain' ? 0.6 : 1;
-      weather.rain += (target - weather.rain) * Math.min(1, dt * 0.6); // sanfter Übergang
-      // Monster-Verhalten: Regen bremst, Sturm wühlt auf.
-      weatherSpeedMul = weather.kind === 'storm'
-        ? 1 + weather.rain * 0.8
-        : 1 - weather.rain * 0.55;
-
+      weather.rain += (target - weather.rain) * Math.min(1, dt * 0.5);
+      weatherSpeedMul = weather.kind === 'storm' ? 1 + weather.rain * 0.6 : 1 - weather.rain * 0.45;
       const visible = weather.rain > 0.02;
       rain.visible = visible;
       if (visible) {
-        const mat = rain.material as THREE.PointsMaterial;
-        mat.opacity = weather.rain * (weather.kind === 'storm' ? 0.85 : 0.55);
-        const fall = (weather.kind === 'storm' ? 70 : 42) * dt;
+        (rain.material as THREE.LineBasicMaterial).opacity = weather.rain * 0.5;
+        const fall = (weather.kind === 'storm' ? 34 : 22) * dt;
         const cx = controls.target.x, cz = controls.target.z;
-        const pos = rainGeo.attributes.position as THREE.BufferAttribute;
+        const p = rainGeo.attributes.position as THREE.BufferAttribute;
+        const a = p.array as Float32Array;
         for (let i = 0; i < RAIN_N; i++) {
-          let y = pos.getY(i) - fall;
-          if (y < 0) {
-            y = 60;
-            pos.setX(i, cx + (Math.random() - 0.5) * 80);
-            pos.setZ(i, cz + (Math.random() - 0.5) * 80);
+          const o = i * 6;
+          let y = a[o + 1] - fall;
+          if (y < -0.2) {
+            y = 30 + Math.random() * 10;
+            a[o] = cx + (Math.random() - 0.5) * 70;
+            a[o + 2] = cz + (Math.random() - 0.5) * 70;
           }
-          pos.setY(i, y);
+          a[o + 1] = y; a[o + 3] = a[o] + 0.05; a[o + 4] = y + 0.55; a[o + 5] = a[o + 2];
         }
-        pos.needsUpdate = true;
+        p.needsUpdate = true;
       }
-      // Blitze nur im Sturm, gelegentlich.
-      if (weather.kind === 'storm' && Math.random() < dt * 0.6) lightning.intensity = 1.8;
-      else lightning.intensity = Math.max(0, lightning.intensity - dt * 6);
+      if (weather.kind === 'storm' && Math.random() < dt * 0.35) lightning.intensity = 2.2;
+      else lightning.intensity = Math.max(0, lightning.intensity - dt * 7);
     };
 
-    // World group is rebuilt whenever the relevant store slices change.
+    // ── Terrain (rebuilt only when the island changes) ─────────────────────
+    let terrain: THREE.Group | null = null;
+    let groundMeshes: THREE.Object3D[] = [];
+    let gridOverlay: THREE.LineSegments | null = null;
+    const disposeTree = (root: THREE.Object3D) => root.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.geometry && !m.geometry.userData.shared) m.geometry.dispose();
+      if (m.material) (Array.isArray(m.material) ? m.material : [m.material]).forEach((x) => {
+        if (x.userData.shared) return;
+        const mm = x as THREE.MeshStandardMaterial;
+        if (mm.map && mm.map !== glowTex && mm.map !== coinTex && mm.map !== foodTex) mm.map.dispose();
+        x.dispose();
+      });
+    });
+    const buildTerrain = () => {
+      if (terrain) { scene.remove(terrain); disposeTree(terrain); }
+      if (gridOverlay) { scene.remove(gridOverlay); disposeTree(gridOverlay); gridOverlay = null; }
+      const def = ISLAND_DEFS[useGameStore.getState().currentIslandId];
+      if (!def) { terrain = null; groundMeshes = []; return; }
+      const built = buildLowPolyIsland(def);
+      terrain = built.group;
+      groundMeshes = [built.ground];
+      scene.add(terrain);
+      gridOverlay = buildGridOverlay(def);
+      gridOverlay.visible = false;
+      scene.add(gridOverlay);
+      const g = islandGrid(def);
+      seedFireflies(g.cols * 0.8, g.rows * 0.8);
+    };
+
+    // ── Dynamic world (buildings, monsters, obstacles, decor) ──────────────
     let world = new THREE.Group();
     scene.add(world);
     const pickBuildings: THREE.Object3D[] = [];
     const pickMonsters: THREE.Object3D[] = [];
-    let groundMeshes: THREE.Object3D[] = [];
+    const pickObstacles: THREE.Object3D[] = [];
     const monsterBodies: THREE.Group[] = [];
-    // Kurzlebige Emote-Symbole (❤️/✨/…), die über glücklichen Monstern aufsteigen.
+    const bubbles = new Map<string, THREE.Sprite>();
+    const glows: THREE.Sprite[] = [];
+    const floaters: THREE.Sprite[] = [];
     const emoteSprites: THREE.Sprite[] = [];
 
     function clearWorld() {
       scene.remove(world);
-      world.traverse((o) => {
-        const m = o as THREE.Mesh;
-        if (m.geometry) m.geometry.dispose();
-        if (m.material) (Array.isArray(m.material) ? m.material : [m.material]).forEach((x) => x.dispose());
-      });
+      disposeTree(world);
       world = new THREE.Group();
       scene.add(world);
-      // Lampen werden pro Gebäude neu gesetzt → bei jedem Rebuild leeren.
-      lampGroup.children.slice().forEach((l) => lampGroup.remove(l));
-      pickBuildings.length = 0; pickMonsters.length = 0; monsterBodies.length = 0;
-      emoteSprites.length = 0;
-      groundMeshes = [];
+      pickBuildings.length = 0; pickMonsters.length = 0; pickObstacles.length = 0;
+      monsterBodies.length = 0; emoteSprites.length = 0; floaters.length = 0; glows.length = 0;
+      bubbles.clear();
+    }
+
+    function addLamp(x: number, z: number) {
+      const lamp = new THREE.Group();
+      const post = new THREE.Mesh(postGeo, postMat); post.position.y = 0.425; post.castShadow = true;
+      const bulb = new THREE.Mesh(bulbGeo, bulbMat); bulb.position.y = 0.9;
+      const cap = new THREE.Mesh(capGeo, postMat); cap.position.y = 0.99;
+      const glow = new THREE.Sprite(glowMat); glow.position.y = 0.9; glow.scale.setScalar(1.3);
+      lamp.add(post, bulb, cap, glow);
+      lamp.position.set(x, TOP_Y, z);
+      world.add(lamp);
+      glows.push(glow);
     }
 
     function rebuild() {
@@ -370,177 +326,244 @@ export function World3D({ hidden }: { hidden: boolean }) {
       const islandDef = ISLAND_DEFS[s.currentIslandId];
       if (!islandDef) return;
       const grid = islandGrid(islandDef);
+      const blocked = new Set<string>();
 
-      const island = buildLowPolyIsland(islandDef);
-      island.traverse((o) => { if ((o as THREE.Mesh).isMesh) groundMeshes.push(o); });
-      world.add(island);
-
+      // Obstacles that are still standing.
       const cleared: Set<string> = new Set(s.clearedObstacles ?? []);
       for (const ob of islandDef.obstacles ?? []) {
-        const k = `${islandDef.id}:${ob.tileX},${ob.tileY}`;
-        if (cleared.has(k)) continue;
+        if (cleared.has(`${islandDef.id}:${ob.tileX},${ob.tileY}`)) continue;
         const w0 = gridToWorld(ob.tileX + 0.5, ob.tileY + 0.5, grid);
-        const prop = buildObstacle(ob.defId);
+        const prop = buildObstacle(ob.defId, seededRng(islandDef.id + ob.defId + ob.tileX + ob.tileY));
         prop.position.set(w0.x, TOP_Y, w0.z);
+        prop.scale.setScalar(1.25);
+        prop.userData.obstacle = { tileX: ob.tileX, tileY: ob.tileY, defId: ob.defId };
         world.add(prop);
+        pickObstacles.push(prop);
+        blocked.add(`${ob.tileX},${ob.tileY}`);
       }
 
+      const now = Date.now();
       const buildings = Object.values(s.buildings).filter((b) => b.islandId === s.currentIslandId);
       for (const b of buildings) {
         const def = BUILDING_DEFS[b.defId];
         if (!def) continue;
+        for (let dx = 0; dx < def.tilesW; dx++) for (let dy = 0; dy < def.tilesH; dy++) blocked.add(`${b.tileX + dx},${b.tileY + dy}`);
         const grp = buildLowPolyBuilding(def);
         const w0 = gridToWorld(b.tileX + def.tilesW / 2, b.tileY + def.tilesH / 2, grid);
         grp.position.set(w0.x, TOP_Y, w0.z);
         grp.userData.instanceId = b.instanceId;
         world.add(grp);
         pickBuildings.push(grp);
+        grp.updateMatrixWorld(true);
+        const top = new THREE.Box3().setFromObject(grp).max.y;
 
-        // Gruppe 1: warmes Lampenlicht pro Gebäude (nachts hell, tags aus).
-        const lamp = new THREE.PointLight(0xffcf8a, 0, 9, 1.6);
-        lamp.position.set(w0.x, TOP_Y + 2.4, w0.z);
-        lampGroup.add(lamp);
+        // Lamp post at the building's front-left corner (lights up at night).
+        addLamp(w0.x - def.tilesW / 2 + 0.14, w0.z + def.tilesH / 2 - 0.14);
 
-        // Gruppe 2: Bewohner streifen frei im Habitat umher (Wander-AI).
-        // Größe proportional zur Habitatgröße + Seltenheit + Level, damit der
-        // Lebensraum natürlich wirkt (große/seltene Monster sind sichtbar größer).
+        // Collect bubble (coins for habitats, food for farms).
+        if (def.category === 'Habitat' || def.category === 'Farm') {
+          const sp = new THREE.Sprite(def.category === 'Farm' ? foodMat : coinMat);
+          sp.scale.set(0.95, 0.95, 1);
+          sp.position.set(w0.x, Math.max(top, TOP_Y + 1.2) + 0.65, w0.z);
+          sp.userData.collectId = b.instanceId;
+          sp.userData.baseY = sp.position.y;
+          sp.renderOrder = 10;
+          sp.visible = Math.floor(b.goldAccumulated) >= 1 && !(b.constructionEndMs && b.constructionEndMs > now);
+          world.add(sp);
+          bubbles.set(b.instanceId, sp);
+        }
+
+        // Residents roam their habitat.
         const residents = b.monsterIds ?? [];
-        // Radius des Habitat-Areals (in Welt-Einheiten), in dem gewandert wird.
-        const roamR = Math.max(def.tilesW, def.tilesH) * 0.8 + 0.6;
+        const roamR = Math.max(def.tilesW, def.tilesH) * 0.5 + 0.35;
         residents.slice(0, 4).forEach((mid, i) => {
           const inst = s.monsters[mid];
           if (!inst) return;
           const def0 = MONSTER_DEFS[inst.defId];
           const rarityRank = RARITY_RANK[def0?.rarity ?? 'Common'];
-          // Habitat-relative Grundgröße + Seltenheits-/Level-/Evolutions-Aufschlag,
-          // damit ein ausgewachsener, seltener Bewohner sichtbar größer wirkt als
-          // ein Jungtier — realistische Proportionen im Lebensraum.
-          const habitatScale = 0.28 + Math.min(def.tilesW, def.tilesH) * 0.04;
-          const stageMul = inst.stage === 'Baby' ? 0.8 : inst.stage === 'Juvenile' ? 0.92 : inst.stage === 'Elder' ? 1.12 : 1;
-          const sizeMul = habitatScale * stageMul * (1 + rarityRank * 0.08 + Math.min(inst.level ?? 1, 100) * 0.0015);
+          const habitatScale = 0.62 + Math.min(def.tilesW, def.tilesH) * 0.07;
+          const stageMul = inst.stage === 'Baby' ? 0.78 : inst.stage === 'Juvenile' ? 0.9 : inst.stage === 'Elder' ? 1.12 : 1;
+          const sizeMul = habitatScale * stageMul * (1 + rarityRank * 0.06 + Math.min(inst.level ?? 1, 100) * 0.0012);
           const m = buildLowPolyMonster(monsterSpec(inst.defId, mid, inst.stage));
           m.scale.setScalar(sizeMul);
-          // Drop-in swap: if a custom GLB exists for this monster (see
-          // src/assets/monsters3d/), replace the procedural body with it.
-          // Fire-and-forget — the procedural monster shows until it resolves.
           void attachMonsterModel(m, inst.defId);
-          const a = (i / Math.max(1, residents.length)) * Math.PI * 2;
-          const hx = w0.x + Math.cos(a) * roamR * 0.6;
-          const hz = w0.z + Math.sin(a) * roamR * 0.6;
+          const a = (i / Math.max(1, residents.length)) * Math.PI * 2 + 0.6;
+          const hx = w0.x + Math.cos(a) * roamR * 0.7;
+          const hz = w0.z + Math.sin(a) * roamR * 0.7;
           m.position.set(hx, TOP_Y, hz);
+          m.rotation.y = Math.random() * Math.PI * 2;
           m.userData.monsterInstanceId = mid;
-          // Wander-Zustand: Heimatzentrum, aktuelles Ziel, Tempo, Phasen-Offset.
-          m.userData.wander = {
-            cx: w0.x, cz: w0.z, r: roamR,
-            tx: hx, tz: hz,
-            speed: 0.5 + Math.random() * 0.6,
-            phase: Math.random() * Math.PI * 2,
-          };
-          // Lustige Extra-Animationen: gelegentliches Hüpfen, Drehen oder ein
-          // aufsteigendes Emote-Symbol. `cd` zählt bis zur nächsten Aktion runter.
-          m.userData.fun = { cd: 1 + Math.random() * 5, mode: 'none' as 'none' | 'hop' | 'spin', tp: 0, dur: 0 };
+          m.userData.wander = { cx: w0.x, cz: w0.z, r: roamR, tx: hx, tz: hz, speed: 0.45 + Math.random() * 0.4, pause: Math.random() * 3, moving: 0 } as Wander;
+          m.userData.fun = { cd: 2 + Math.random() * 6, action: null, t: 0, dur: 0 } as Fun;
           world.add(m);
           pickMonsters.push(m);
           monsterBodies.push(m);
         });
       }
+
+      // Grass tufts & flowers on free tiles (stable per tile).
+      const tufts: THREE.Matrix4[] = [], tuftCols: THREE.Color[] = [];
+      const flowers: THREE.Matrix4[] = [], flowerCols: THREE.Color[] = [];
+      const FLOWER_COLS = [0xffffff, 0xffe34a, 0xff7ab8, 0xb68cff, 0xff8a5a];
+      const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3();
+      islandDef.tileMask.forEach((rowArr, r) => rowArr.forEach((on, c) => {
+        if (!on || blocked.has(`${c},${r}`)) return;
+        const rng = seededRng(`${islandDef.id}:${c},${r}`);
+        const w0 = gridToWorld(c, r, grid);
+        const nT = rng() < 0.55 ? 1 + Math.floor(rng() * 3) : 0;
+        for (let i = 0; i < nT; i++) {
+          p.set(w0.x + 0.12 + rng() * 0.76, TOP_Y, w0.z + 0.12 + rng() * 0.76);
+          q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rng() * Math.PI * 2);
+          sc.setScalar(0.8 + rng() * 0.7);
+          tufts.push(mtx.compose(p, q, sc).clone());
+          tuftCols.push(new THREE.Color(0x4fae3e).lerp(new THREE.Color(0x9ad85a), rng()));
+        }
+        if (rng() < 0.16) {
+          const col = FLOWER_COLS[Math.floor(rng() * FLOWER_COLS.length)];
+          const nF = 2 + Math.floor(rng() * 3);
+          const fx = w0.x + 0.25 + rng() * 0.5, fz = w0.z + 0.25 + rng() * 0.5;
+          for (let i = 0; i < nF; i++) {
+            p.set(fx + (rng() - 0.5) * 0.3, TOP_Y + 0.07, fz + (rng() - 0.5) * 0.3);
+            sc.setScalar(0.8 + rng() * 0.5);
+            flowers.push(mtx.compose(p, q.identity(), sc).clone());
+            flowerCols.push(new THREE.Color(col));
+          }
+        }
+      }));
+      if (tufts.length) {
+        const im = new THREE.InstancedMesh(tuftGeo, tuftMat, tufts.length);
+        tufts.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, tuftCols[i]); });
+        im.receiveShadow = true;
+        world.add(im);
+      }
+      if (flowers.length) {
+        const im = new THREE.InstancedMesh(flowerGeo, flowerMat, flowers.length);
+        flowers.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, flowerCols[i]); });
+        world.add(im);
+      }
     }
 
+    buildTerrain();
     rebuild();
-    // Frame the camera on the island span.
-    const fit = () => {
+
+    // Frame the camera on the island.
+    const islandSpan = () => {
       const def = ISLAND_DEFS[useGameStore.getState().currentIslandId];
       const g = def ? islandGrid(def) : { cols: 20, rows: 15 };
-      const span = Math.max(g.cols, g.rows);
-      camera.position.set(0, span * 0.85, span * 1.1);
-      controls.target.set(0, 0, 0);
+      return { span: Math.max(g.cols, g.rows), cols: g.cols, rows: g.rows };
+    };
+    const fit = () => {
+      const { span } = islandSpan();
+      const aspect = camera.aspect;
+      // Narrow screens need a little more distance to show the whole island.
+      const k = aspect < 1.2 ? 1.35 : 1;
+      camera.position.set(0, span * 0.74 * k, span * 0.9 * k);
+      controls.target.set(0, 0, 0.6);
       controls.update();
     };
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
     fit();
 
     // --- top-down lock for building / placement --------------------------
-    // When the build menu (or placement/move) is open the camera glides to a
-    // straight top-down view and island rotation is disabled, so the player
-    // can pick a tile precisely without the world spinning under their finger.
     let topDown = false;
     let savedCamPos: THREE.Vector3 | null = null;
     let camAnim: { from: THREE.Vector3; to: THREE.Vector3; t: number; dur: number } | null = null;
     const topDownPos = () => {
-      const def = ISLAND_DEFS[useGameStore.getState().currentIslandId];
-      const g = def ? islandGrid(def) : { cols: 20, rows: 15 };
-      const span = Math.max(g.cols, g.rows);
-      // Tiny z-offset keeps OrbitControls out of its gimbal-lock singularity.
-      return new THREE.Vector3(controls.target.x, span * 1.5, controls.target.z + 0.01);
+      const { span } = islandSpan();
+      return new THREE.Vector3(controls.target.x, span * 1.35, controls.target.z + 0.01);
     };
     const setTopDown = (on: boolean) => {
       if (on === topDown) return;
       topDown = on;
       if (on) {
         savedCamPos = camera.position.clone();
-        camAnim = { from: camera.position.clone(), to: topDownPos(), t: 0, dur: 0.45 };
+        camAnim = { from: camera.position.clone(), to: topDownPos(), t: 0, dur: 0.5 };
         controls.enableRotate = false;
+        controls.minPolarAngle = 0;
       } else {
-        camAnim = { from: camera.position.clone(), to: savedCamPos ?? topDownPos(), t: 0, dur: 0.45 };
+        camAnim = { from: camera.position.clone(), to: savedCamPos ?? topDownPos(), t: 0, dur: 0.5 };
         savedCamPos = null;
         controls.enableRotate = true;
       }
     };
 
     // Rebuild only when the rendered slices actually change.
-    let lastKey = '';
     const sliceKey = () => {
       const s = useGameStore.getState();
       const b = Object.values(s.buildings)
         .filter((x) => x.islandId === s.currentIslandId)
-        .map((x) => `${x.instanceId}@${x.tileX},${x.tileY}#${x.level}:${(x.monsterIds ?? []).join('+')}`)
+        .map((x) => {
+          const mons = (x.monsterIds ?? []).map((id) => `${id}.${s.monsters[id]?.stage ?? ''}`).join('+');
+          return `${x.instanceId}@${x.tileX},${x.tileY}#${x.level}:${mons}`;
+        })
         .join('|');
       return `${s.currentIslandId}~${(s.clearedObstacles ?? []).join(',')}~${b}`;
     };
-    lastKey = sliceKey();
+    let lastKey = sliceKey();
     let lastIslandId = useGameStore.getState().currentIslandId;
     const unsub = useGameStore.subscribe(() => {
       const k = sliceKey();
-      if (k !== lastKey) { lastKey = k; rebuild(); }
-      const isl = k.split('~')[0];
-      if (isl !== lastIslandId) { lastIslandId = isl; fit(); }
+      if (k === lastKey) return;
+      lastKey = k;
+      const isl = useGameStore.getState().currentIslandId;
+      if (isl !== lastIslandId) { lastIslandId = isl; buildTerrain(); rebuild(); fit(); }
+      else rebuild();
+      if (mode.kind !== 'normal') makeGhost(mode.defId);
     });
 
     // --- placement / move mode -------------------------------------------
     type Mode = { kind: 'normal' } | { kind: 'place'; defId: string } | { kind: 'move'; instanceId: string; defId: string };
     let mode: Mode = { kind: 'normal' };
     let ghost: THREE.Group | null = null;
-    const removeGhost = () => { if (ghost) { world.remove(ghost); ghost = null; } };
+    let footprint: THREE.Mesh | null = null;
+    const removeGhost = () => {
+      if (ghost) { scene.remove(ghost); disposeTree(ghost); ghost = null; }
+      if (footprint) { scene.remove(footprint); disposeTree(footprint); footprint = null; }
+      if (gridOverlay) gridOverlay.visible = false;
+    };
     const makeGhost = (defId: string) => {
       removeGhost();
-      ghost = buildLowPolyBuilding(BUILDING_DEFS[defId]);
+      const def = BUILDING_DEFS[defId];
+      if (!def) return;
+      ghost = buildLowPolyBuilding(def);
       ghost.traverse((o) => {
         const m = o as THREE.Mesh;
         if (m.isMesh) {
           const mats = Array.isArray(m.material) ? m.material : [m.material];
-          mats.forEach((mm) => { const sm = mm as THREE.MeshStandardMaterial; sm.transparent = true; sm.opacity = 0.55; sm.depthWrite = false; });
+          mats.forEach((mm) => { const sm = mm as THREE.MeshStandardMaterial; sm.transparent = true; sm.opacity = 0.6; sm.depthWrite = false; });
+          m.castShadow = false;
         }
       });
-      world.add(ghost);
+      ghost.visible = false;
+      scene.add(ghost);
+      footprint = new THREE.Mesh(
+        new THREE.PlaneGeometry(def.tilesW - 0.06, def.tilesH - 0.06),
+        new THREE.MeshBasicMaterial({ color: 0x33ff66, transparent: true, opacity: 0.4, depthWrite: false }),
+      );
+      footprint.rotation.x = -Math.PI / 2;
+      footprint.visible = false;
+      footprint.renderOrder = 5;
+      scene.add(footprint);
+      if (gridOverlay) gridOverlay.visible = true;
     };
     const tintGhost = (ok: boolean) => {
+      const col = new THREE.Color(ok ? 0x33ff66 : 0xff3344);
       ghost?.traverse((o) => {
         const m = o as THREE.Mesh;
         if (m.isMesh) {
           const mats = Array.isArray(m.material) ? m.material : [m.material];
-          mats.forEach((mm) => { const sm = mm as THREE.MeshStandardMaterial; sm.emissive = new THREE.Color(ok ? 0x33ff66 : 0xff3333); sm.emissiveIntensity = 0.45; });
+          mats.forEach((mm) => { const sm = mm as THREE.MeshStandardMaterial; if (sm.emissive) { sm.emissive = col.clone(); sm.emissiveIntensity = 0.45; } });
         }
       });
+      if (footprint) (footprint.material as THREE.MeshBasicMaterial).color.copy(col);
     };
-    // The tile the ghost currently hovers over, plus whether it's placeable.
-    // Placement is no longer committed on tap — a tap only positions the ghost;
-    // the player commits via the React "Confirm Placement" button.
     let pending: { col: number; row: number; valid: boolean } | null = null;
     const enterMode = (m: Mode) => {
       mode = m;
       pending = null;
       if (m.kind === 'place' || m.kind === 'move') {
         makeGhost(m.defId);
-        // Confirm starts disabled until a valid tile is picked.
         EventBus.emit(GameEvents.PLACEMENT_VALIDITY, { ready: false });
       } else {
         removeGhost();
@@ -551,20 +574,28 @@ export function World3D({ hidden }: { hidden: boolean }) {
       const b = useGameStore.getState().buildings[d.instanceId];
       if (b) { enterMode({ kind: 'move', instanceId: d.instanceId, defId: b.defId }); setTopDown(true); }
     };
-    // Opening the build menu (tap on empty ground) also swings to top-down.
     const onOpenBuildMenu = () => setTopDown(true);
     const onPanelClosed = () => { enterMode({ kind: 'normal' }); setTopDown(false); };
-    // React "Confirm Placement" button → commit the building at the ghost tile.
     const onConfirmPlacement = () => {
       if (mode.kind !== 'place' && mode.kind !== 'move') return;
       if (!pending || !pending.valid) return;
       const s = useGameStore.getState();
       const ignore = mode.kind === 'move' ? mode.instanceId : undefined;
       if (!canPlace(mode.defId, pending.col, pending.row, ignore)) return;
+      const placed = pending;
       const ok = mode.kind === 'place'
         ? s.placeBuilding(mode.defId, s.currentIslandId, pending.col, pending.row) !== null
         : s.moveBuilding(mode.instanceId, pending.col, pending.row);
-      if (ok) { enterMode({ kind: 'normal' }); EventBus.emit(GameEvents.PANEL_CLOSED, {}); }
+      if (ok) {
+        const def = BUILDING_DEFS[mode.defId];
+        enterMode({ kind: 'normal' });
+        EventBus.emit(GameEvents.PANEL_CLOSED, {});
+        if (def) {
+          const grid = islandGrid(ISLAND_DEFS[s.currentIslandId]);
+          const w0 = gridToWorld(placed.col + def.tilesW / 2, placed.row + def.tilesH / 2, grid);
+          spawnFloater(new THREE.Vector3(w0.x, TOP_Y + 2.2, w0.z), '✨ Gebaut!', '#bdf5a0');
+        }
+      }
     };
     EventBus.on(GameEvents.ENTER_PLACEMENT_MODE, onEnterPlacement);
     EventBus.on(GameEvents.ENTER_MOVE_MODE, onEnterMove);
@@ -591,6 +622,63 @@ export function World3D({ hidden }: { hidden: boolean }) {
       return true;
     }
 
+    // --- floating texts / emotes ------------------------------------------
+    function spawnFloater(at: THREE.Vector3, text: string, color: string) {
+      const sp = textSprite(text, color);
+      sp.position.copy(at);
+      sp.userData = { life: 0, dur: 1.4, y0: at.y };
+      world.add(sp);
+      floaters.push(sp);
+    }
+    const EMOTES = ['❤️', '✨', '🎵', '😄', '💤', '⭐'];
+    const emoteTex: Record<string, THREE.Texture> = {};
+    for (const ch of EMOTES) {
+      const c = document.createElement('canvas');
+      c.width = c.height = 64;
+      const ctx = c.getContext('2d')!;
+      ctx.font = '48px "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(ch, 32, 36);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      emoteTex[ch] = tex;
+    }
+    const spawnEmote = (m: THREE.Group) => {
+      const ch = EMOTES[Math.floor(Math.random() * EMOTES.length)];
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: emoteTex[ch], transparent: true, depthWrite: false, fog: false }));
+      sp.scale.set(0.6, 0.6, 1);
+      sp.userData = { life: 0, dur: 1.6, mon: m, top: monsterTopY(m) * (m.scale.x || 1) + 0.25 };
+      sp.position.set(m.position.x, m.position.y + sp.userData.top, m.position.z);
+      world.add(sp);
+      emoteSprites.push(sp);
+    };
+    const cheerResidents = (instanceId: string) => {
+      const ids = new Set(useGameStore.getState().buildings[instanceId]?.monsterIds ?? []);
+      for (const m of monsterBodies) {
+        if (!ids.has(m.userData.monsterInstanceId)) continue;
+        const fun = m.userData.fun as Fun;
+        fun.action = 'cheer'; fun.t = 0; fun.dur = 1.1;
+      }
+    };
+
+    // Obstacle confirmation dialog → result callback.
+    clearFxRef.current = (p, ok) => {
+      if (!ok) return;
+      const s = useGameStore.getState();
+      const od = OBSTACLE_DEFS[p.defId];
+      const grid = islandGrid(ISLAND_DEFS[p.islandId]);
+      const w0 = gridToWorld(p.tileX + 0.5, p.tileY + 0.5, grid);
+      const at = new THREE.Vector3(w0.x, TOP_Y + 1.4, w0.z);
+      if (!od) return;
+      if (s.gold < od.clearCost) { spawnFloater(at, `🪙 ${od.clearCost} nötig`, '#ff9a9a'); return; }
+      if (s.clearObstacle(p.islandId, p.tileX, p.tileY)) {
+        const r = od.clearReward;
+        const parts = [r.gold ? `+${r.gold}🪙` : '', r.food ? `+${r.food}🍎` : '', r.xp ? `+${r.xp}⭐` : ''].filter(Boolean).join(' ');
+        spawnFloater(at, parts || 'Entfernt!', '#bdf5a0');
+      }
+    };
+
     // --- pointer routing ---------------------------------------------------
     const raycaster = new THREE.Raycaster();
     const ndc = new THREE.Vector2();
@@ -600,77 +688,101 @@ export function World3D({ hidden }: { hidden: boolean }) {
       raycaster.setFromCamera(ndc, camera);
     };
     const groundTile = () => {
-      const gh = raycaster.intersectObjects(groundMeshes, true)[0];
+      const gh = raycaster.intersectObjects(groundMeshes, false)[0];
       if (!gh) return null;
       const def = ISLAND_DEFS[useGameStore.getState().currentIslandId];
-      const { col, row } = worldToGrid(gh.point.x, gh.point.z, islandGrid(def));
-      return { col, row };
+      return worldToGrid(gh.point.x, gh.point.z, islandGrid(def));
     };
 
-    // Move the ghost onto tile `t` and record whether that spot is placeable.
-    // Used by both hover (desktop) and tap (touch) — committing is a separate
-    // explicit step via the Confirm Placement button.
     const positionGhost = (t: { col: number; row: number }) => {
       if ((mode.kind !== 'place' && mode.kind !== 'move') || !ghost) return;
-      ghost.visible = true;
       const def = BUILDING_DEFS[mode.defId];
       const grid = islandGrid(ISLAND_DEFS[useGameStore.getState().currentIslandId]);
-      const w0 = gridToWorld(t.col + def.tilesW / 2, t.row + def.tilesH / 2, grid);
+      // Centre the footprint on the tapped tile for multi-tile buildings.
+      const col = t.col - Math.floor((def.tilesW - 1) / 2);
+      const row = t.row - Math.floor((def.tilesH - 1) / 2);
+      const w0 = gridToWorld(col + def.tilesW / 2, row + def.tilesH / 2, grid);
+      ghost.visible = true;
       ghost.position.set(w0.x, TOP_Y, w0.z);
-      const valid = canPlace(mode.defId, t.col, t.row, mode.kind === 'move' ? mode.instanceId : undefined);
+      if (footprint) { footprint.visible = true; footprint.position.set(w0.x, TOP_Y + 0.02, w0.z); }
+      const valid = canPlace(mode.defId, col, row, mode.kind === 'move' ? mode.instanceId : undefined);
       tintGhost(valid);
-      pending = { col: t.col, row: t.row, valid };
+      pending = { col, row, valid };
       EventBus.emit(GameEvents.PLACEMENT_VALIDITY, { ready: valid });
     };
 
     let downX = 0, downY = 0, downT = 0;
     const onDown = (e: PointerEvent) => { downX = e.clientX; downY = e.clientY; downT = performance.now(); };
     const onMove = (e: PointerEvent) => {
-      if (mode.kind === 'normal' || !ghost) return;
+      if (mode.kind === 'normal' || !ghost || e.pointerType !== 'mouse') return;
       setNdc(e);
       const t = groundTile();
-      if (!t) { ghost.visible = false; return; }
-      positionGhost(t);
+      if (t) positionGhost(t);
     };
     const onUp = (e: PointerEvent) => {
       setNdc(e);
+      const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+      const isTap = moved <= 8 && performance.now() - downT <= 550;
 
-      // Placement / move: a tap only positions the ghost. The player commits
-      // afterwards with the Confirm Placement button.
       if (mode.kind === 'place' || mode.kind === 'move') {
+        if (!isTap) return;
         const t = groundTile();
         if (t) positionGhost(t);
         return;
       }
+      if (!isTap) return;
 
-      const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
-      if (moved > 6 || performance.now() - downT > 500) return; // a drag → orbit
+      // 1) Collect bubbles.
+      const visibleBubbles = [...bubbles.values()].filter((b) => b.visible);
+      const bh = raycaster.intersectObjects(visibleBubbles, false)[0];
+      if (bh) {
+        const id = bh.object.userData.collectId as string;
+        const s = useGameStore.getState();
+        const b = s.buildings[id];
+        if (b) {
+          const amount = Math.floor(b.goldAccumulated);
+          const isFarm = BUILDING_DEFS[b.defId]?.category === 'Farm';
+          s.collectGold(id);
+          bh.object.visible = false;
+          spawnFloater(bh.object.position.clone().add(new THREE.Vector3(0, 0.3, 0)), `+${amount} ${isFarm ? '🍎' : '🪙'}`, isFarm ? '#ffb08a' : '#ffe066');
+          cheerResidents(id);
+        }
+        return;
+      }
 
       const findTagged = (list: THREE.Object3D[], key: string) => {
         const hits = raycaster.intersectObjects(list, true);
         if (!hits.length) return null;
         let o: THREE.Object3D | null = hits[0].object;
         while (o && o.userData[key] === undefined) o = o.parent;
-        return (o?.userData[key] as string | undefined) ?? null;
+        return o ? { value: o.userData[key], dist: hits[0].distance } : null;
       };
-      const nearest = (list: THREE.Object3D[]) => raycaster.intersectObjects(list, true)[0]?.distance ?? Infinity;
-      const mId = findTagged(pickMonsters, 'monsterInstanceId');
-      const bId = findTagged(pickBuildings, 'instanceId');
-      const dM = pickMonsters.length ? nearest(pickMonsters) : Infinity;
-      const dB = pickBuildings.length ? nearest(pickBuildings) : Infinity;
-
-      if (mId && dM <= dB) { EventBus.emit(GameEvents.OPEN_MONSTER_DETAIL, { instanceId: mId }); return; }
-      if (bId) { const b = useGameStore.getState().buildings[bId]; if (b) panelForBuilding(b); return; }
-
-      // Empty ground → either clear an obstacle there, or open the build menu.
-      const t = groundTile();
-      if (!t) return;
+      const mHit = findTagged(pickMonsters, 'monsterInstanceId');
+      const bHit = findTagged(pickBuildings, 'instanceId');
+      const oHit = findTagged(pickObstacles, 'obstacle');
+      const best = [mHit && { k: 'm', ...mHit }, bHit && { k: 'b', ...bHit }, oHit && { k: 'o', ...oHit }]
+        .filter(Boolean)
+        .sort((a, b) => (a!.dist - b!.dist))[0];
+      // Monsters are small → give them priority if they were hit at all.
+      if (mHit && (!best || best.k !== 'm') && mHit.dist - (best?.dist ?? 0) < 2.5) {
+        EventBus.emit(GameEvents.OPEN_MONSTER_DETAIL, { instanceId: mHit.value as string });
+        return;
+      }
+      if (best?.k === 'm') { EventBus.emit(GameEvents.OPEN_MONSTER_DETAIL, { instanceId: best.value as string }); return; }
+      if (best?.k === 'b') { const b = useGameStore.getState().buildings[best.value as string]; if (b) panelForBuilding(b); return; }
       const s = useGameStore.getState();
       const def = ISLAND_DEFS[s.currentIslandId];
-      if (!def.tileMask[t.row]?.[t.col]) return;
+      const openObstacle = (o: { tileX: number; tileY: number; defId: string }) => {
+        promptRef.current?.({ islandId: def.id, tileX: o.tileX, tileY: o.tileY, defId: o.defId, x: e.clientX, y: e.clientY });
+      };
+      if (best?.k === 'o') { openObstacle(best.value as { tileX: number; tileY: number; defId: string }); return; }
+
+      // Empty ground → obstacle on that tile, or the build menu.
+      const t = groundTile();
+      if (!t || !def.tileMask[t.row]?.[t.col]) return;
       const cleared = new Set(s.clearedObstacles ?? []);
       const ob = (def.obstacles ?? []).find((o) => o.tileX === t.col && o.tileY === t.row && !cleared.has(`${def.id}:${o.tileX},${o.tileY}`));
-      if (ob) { s.clearObstacle(s.currentIslandId, ob.tileX, ob.tileY); return; }
+      if (ob) { openObstacle(ob); return; }
       const occupied = Object.values(s.buildings).some((b) => b.islandId === s.currentIslandId
         && t.col >= b.tileX && t.col < b.tileX + (BUILDING_DEFS[b.defId]?.tilesW ?? 1)
         && t.row >= b.tileY && t.row < b.tileY + (BUILDING_DEFS[b.defId]?.tilesH ?? 1));
@@ -680,136 +792,137 @@ export function World3D({ hidden }: { hidden: boolean }) {
     renderer.domElement.addEventListener('pointermove', onMove);
     renderer.domElement.addEventListener('pointerup', onUp);
 
-    // --- Emote-Symbole (kleine Stimmungs-Sprites über den Monstern) --------
-    // Jedes Symbol wird einmal in eine Canvas-Textur gebacken und geteilt.
-    const EMOTES = ['❤️', '✨', '🎵', '😄', '💤', '⭐'];
-    const emoteTex: Record<string, THREE.Texture> = {};
-    for (const ch of EMOTES) {
-      const c = document.createElement('canvas');
-      c.width = c.height = 64;
-      const ctx = c.getContext('2d')!;
-      ctx.font = '48px serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(ch, 32, 36);
-      const tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      emoteTex[ch] = tex;
-    }
-    // Lasse ein zufälliges Emote über dem Monster aufsteigen und ausblenden.
-    const spawnEmote = (m: THREE.Group) => {
-      const ch = EMOTES[Math.floor(Math.random() * EMOTES.length)];
-      const spMat = new THREE.SpriteMaterial({ map: emoteTex[ch], transparent: true, depthWrite: false, fog: false });
-      const sp = new THREE.Sprite(spMat);
-      sp.scale.set(0.9, 0.9, 1);
-      // Kopfhöhe grob aus der Monstergröße ableiten, damit das Symbol darüber sitzt.
-      sp.userData = { life: 0, dur: 1.5, mon: m, top: 2.3 * (m.scale.x || 1) };
-      sp.position.set(m.position.x, m.position.y + sp.userData.top, m.position.z);
-      world.add(sp);
-      emoteSprites.push(sp);
-    };
-
     // --- animation loop ----------------------------------------------------
     const clock = new THREE.Clock();
     let raf = 0;
-    applyDayNight();        // initialer Himmel-/Lichtzustand
-    let dnAccum = 0;        // Day/Night nur ~2× pro Sekunde neu berechnen
+    let dnAccum = 0;
+    let bubbleAccum = 0;
+    const tmpV = new THREE.Vector3();
     const tick = () => {
-      // WICHTIG: erst das Frame-Delta holen, dann die akkumulierte Zeit lesen.
-      // clock.getElapsedTime() ruft intern selbst getDelta() auf — würde man es
-      // zuerst aufrufen, läge das verbrauchte Delta beim nächsten getDelta() bei
-      // ~0 und JEDE delta-basierte Bewegung (Wandern, Wetter, Wolken, Flourishes)
-      // stünde still. Daher: getDelta() zuerst, t danach aus der Property.
-      const dt = clock.getDelta();
+      raf = requestAnimationFrame(tick);
+      // getDelta() first — elapsedTime is updated by it.
+      const dt = Math.min(clock.getDelta(), 0.1);
       const t = clock.elapsedTime;
+      if (hiddenRef.current) return;
 
-      // Gruppe 1: Day/Night-Cycle (Uhrzeit) — günstig, daher gedrosselt.
       dnAccum += dt;
-      if (dnAccum > 0.5) { dnAccum = 0; applyDayNight(); }
-
-      // Gruppe 2: Wetter aktualisieren (Regen-Partikel, Blitze, Stimmung).
+      if (dnAccum > 0.5) { dnAccum = 0; env.applyDayNight(); }
+      const st = env.state;
       updateWeather(dt);
+      // Rain dims the sun a little.
+      env.key.intensity = st.keyIntensity * (1 - weather.rain * 0.4);
+      env.hemi.intensity = st.hemiIntensity * (1 - weather.rain * 0.18);
 
-      // Gruppe 1: Wolken driften je Layer unterschiedlich schnell und wrappen.
-      for (const layer of cloudLayers) {
-        for (const sp of layer.sprites) {
-          sp.position.x += layer.speed * dt;
-          if (sp.position.x > layer.spanX / 2) sp.position.x = -layer.spanX / 2;
+      // Lamps + fireflies follow the night factor.
+      const night = THREE.MathUtils.smoothstep(st.night, 0.25, 0.85);
+      bulbMat.emissiveIntensity = 0.2 + night * 2.6;
+      glowMat.opacity = night * 0.85;
+      ffMat.opacity = night * 0.95;
+      fireflies.visible = night > 0.02;
+      if (fireflies.visible) {
+        for (let i = 0; i < FF_N; i++) {
+          const ph = i * 1.37;
+          ffPos[i * 3] = ffBase[i * 3] + Math.sin(t * 0.4 + ph) * 0.8;
+          ffPos[i * 3 + 1] = ffBase[i * 3 + 1] + Math.sin(t * 0.9 + ph * 2) * 0.25;
+          ffPos[i * 3 + 2] = ffBase[i * 3 + 2] + Math.cos(t * 0.33 + ph) * 0.8;
         }
+        (ffGeo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
       }
+
+      // Keep the camera target on the island.
+      const { cols, rows } = islandSpan();
+      controls.target.x = THREE.MathUtils.clamp(controls.target.x, -cols / 2, cols / 2);
+      controls.target.z = THREE.MathUtils.clamp(controls.target.z, -rows / 2, rows / 2);
+      controls.target.y = 0;
+      env.update(t, dt, tmpV.set(controls.target.x, 0, controls.target.z));
 
       world.traverse((o) => {
         if (o.name === 'spin') o.rotation.z = t * 1.2;
         else if (o.name === 'pulse') { const sc2 = 1 + Math.sin(t * 2) * 0.08; o.scale.setScalar(sc2); }
       });
 
-      // Gruppe 2: Monster wandern zufällig im Habitat + sanftes Wippen.
-      monsterBodies.forEach((m, i) => {
-        // Advance any custom-model animation (idle clip etc.) attached via the
-        // Meshy drop-in pipeline. Procedural monsters have no mixer (no-op).
-        const mixer = m.userData.mixer as THREE.AnimationMixer | undefined;
-        if (mixer) mixer.update(dt);
-        const w = m.userData.wander as
-          | { cx: number; cz: number; r: number; tx: number; tz: number; speed: number; phase: number }
-          | undefined;
-        if (w) {
-          const dx = w.tx - m.position.x, dz = w.tz - m.position.z;
-          const dist = Math.hypot(dx, dz);
-          if (dist < 0.25) {
-            // Neues Ziel innerhalb des Habitat-Radius wählen.
-            const a = Math.random() * Math.PI * 2;
-            const rr = Math.sqrt(Math.random()) * w.r;
-            w.tx = w.cx + Math.cos(a) * rr;
-            w.tz = w.cz + Math.sin(a) * rr;
-          } else {
-            // Gruppe 2: Wetter moduliert das Wander-Tempo (Regen bremst, Sturm wühlt auf).
-            const step = Math.min(w.speed * weatherSpeedMul * dt, dist);
-            m.position.x += (dx / dist) * step;
-            m.position.z += (dz / dist) * step;
-            // In Laufrichtung drehen (sanft).
-            const targetRot = Math.atan2(dx, dz);
-            let d = targetRot - m.rotation.y;
-            while (d > Math.PI) d -= Math.PI * 2;
-            while (d < -Math.PI) d += Math.PI * 2;
-            m.rotation.y += d * Math.min(1, dt * 6);
-          }
-        }
-        const body = m.userData.body as THREE.Group | undefined;
-
-        // Gruppe 2: lustige Extra-Animationen (Hüpfen / Drehen / Emote).
-        const fun = m.userData.fun as
-          | { cd: number; mode: 'none' | 'hop' | 'spin'; tp: number; dur: number }
-          | undefined;
-        let hopOffset = 0;
-        if (fun) {
-          if (fun.mode === 'none') {
-            fun.cd -= dt;
-            if (fun.cd <= 0) {
-              const r = Math.random();
-              if (r < 0.4) { fun.mode = 'hop'; fun.tp = 0; fun.dur = 0.5; }
-              else if (r < 0.7) { fun.mode = 'spin'; fun.tp = 0; fun.dur = 0.7; }
-              else { spawnEmote(m); fun.cd = 3 + Math.random() * 5; }
-            }
-          } else if (fun.mode === 'hop') {
-            fun.tp += dt;
-            const k = Math.min(1, fun.tp / fun.dur);
-            hopOffset = Math.sin(k * Math.PI) * 0.6;   // sanfter Sprungbogen
-            if (fun.tp >= fun.dur) { fun.mode = 'none'; fun.cd = 2.5 + Math.random() * 5; }
-          } else if (fun.mode === 'spin') {
-            fun.tp += dt;
-            const k = Math.min(1, fun.tp / fun.dur);
-            if (body) body.rotation.y = k * Math.PI * 2;   // eine fröhliche Pirouette
-            if (fun.tp >= fun.dur) { if (body) body.rotation.y = 0; fun.mode = 'none'; fun.cd = 2.5 + Math.random() * 5; }
-          }
-        }
-
-        // Sanftes Idle-Wippen, kombiniert mit einem laufenden Hüpfer.
-        if (body) body.position.y = Math.sin(t * 2 + i) * 0.05 + hopOffset;
-        const orbit = body?.getObjectByName('rarityOrbit');
-        if (orbit) orbit.rotation.y = t * 1.2;
+      // Collect bubbles: refresh visibility twice a second, bob always.
+      bubbleAccum += dt;
+      if (bubbleAccum > 0.5) {
+        bubbleAccum = 0;
+        const s = useGameStore.getState();
+        const now = Date.now();
+        bubbles.forEach((sp, id) => {
+          const b = s.buildings[id];
+          sp.visible = !!b && Math.floor(b.goldAccumulated) >= 1 && !(b.constructionEndMs && b.constructionEndMs > now);
+        });
+      }
+      bubbles.forEach((sp) => {
+        if (!sp.visible) return;
+        const ph = sp.position.x * 0.7;
+        sp.position.y = sp.userData.baseY + Math.sin(t * 2.4 + ph) * 0.08;
+        const pop = 0.95 + Math.max(0, Math.sin(t * 2.4 + ph)) * 0.06;
+        sp.scale.set(pop, pop, 1);
       });
 
-      // Emote-Symbole steigen auf und blenden aus; folgen dabei ihrem Monster.
+      // Monsters: wander, idle, little celebrations.
+      monsterBodies.forEach((m) => {
+        const mixer = m.userData.mixer as THREE.AnimationMixer | undefined;
+        if (mixer) mixer.update(dt);
+        const w = m.userData.wander as Wander;
+        const fun = m.userData.fun as Fun;
+        let moving = 0;
+        if (!fun.action) {
+          if (w.pause > 0) {
+            w.pause -= dt;
+          } else {
+            const dx = w.tx - m.position.x, dz = w.tz - m.position.z;
+            const dist = Math.hypot(dx, dz);
+            if (dist < 0.12) {
+              const a = Math.random() * Math.PI * 2;
+              const rr = Math.sqrt(Math.random()) * w.r;
+              w.tx = w.cx + Math.cos(a) * rr;
+              w.tz = w.cz + Math.sin(a) * rr;
+              w.pause = Math.random() < 0.55 ? 1 + Math.random() * 3.5 : 0;
+            } else {
+              const step = Math.min(w.speed * weatherSpeedMul * dt * (m.scale.x * 1.6), dist);
+              m.position.x += (dx / dist) * step;
+              m.position.z += (dz / dist) * step;
+              const targetRot = Math.atan2(dx, dz);
+              let d = targetRot - m.rotation.y;
+              while (d > Math.PI) d -= Math.PI * 2;
+              while (d < -Math.PI) d += Math.PI * 2;
+              m.rotation.y += d * Math.min(1, dt * 6);
+              moving = 1;
+            }
+          }
+        }
+        w.moving += (moving - w.moving) * Math.min(1, dt * 8);
+
+        if (!fun.action) {
+          fun.cd -= dt;
+          if (fun.cd <= 0) {
+            const r = Math.random();
+            if (r < 0.35) { fun.action = 'cheer'; fun.t = 0; fun.dur = 1.0; }
+            else if (r < 0.55) { fun.action = 'spin'; fun.t = 0; fun.dur = 0.8; }
+            else if (r < 0.7) { fun.action = 'cast'; fun.t = 0; fun.dur = 1.0; }
+            else { spawnEmote(m); fun.cd = 3 + Math.random() * 6; }
+          }
+        }
+        let action: MonsterAction | null = null;
+        let actionT = 0;
+        if (fun.action) {
+          fun.t += dt;
+          actionT = Math.min(1, fun.t / fun.dur);
+          action = fun.action === 'spin' ? null : fun.action;
+          if (fun.t >= fun.dur) { fun.action = null; fun.cd = 3 + Math.random() * 6; }
+        }
+        animateMonster(m, t, dt, { moving: w.moving * Math.min(1, w.speed * 1.6), action, actionT });
+        if (fun.action === 'spin') {
+          const body = m.userData.body as THREE.Object3D | undefined;
+          if (body) {
+            const e = actionT * actionT * (3 - 2 * actionT);
+            body.rotation.y += e * Math.PI * 2;
+            body.position.y += Math.sin(actionT * Math.PI) * 0.35;
+          }
+        }
+      });
+
       for (let i = emoteSprites.length - 1; i >= 0; i--) {
         const sp = emoteSprites[i];
         const ud = sp.userData as { life: number; dur: number; mon: THREE.Group; top: number };
@@ -821,22 +934,38 @@ export function World3D({ hidden }: { hidden: boolean }) {
           emoteSprites.splice(i, 1);
           continue;
         }
-        sp.position.set(ud.mon.position.x, ud.mon.position.y + ud.top + k * 0.9, ud.mon.position.z);
+        sp.position.set(ud.mon.position.x, ud.mon.position.y + ud.top + k * 0.7, ud.mon.position.z);
         (sp.material as THREE.SpriteMaterial).opacity = 1 - k * k;
+        const pop = Math.min(1, k * 6);
+        sp.scale.set(0.6 * pop, 0.6 * pop, 1);
+      }
+      for (let i = floaters.length - 1; i >= 0; i--) {
+        const sp = floaters[i];
+        const ud = sp.userData as { life: number; dur: number; y0: number };
+        ud.life += dt;
+        const k = ud.life / ud.dur;
+        if (k >= 1) {
+          world.remove(sp);
+          const mm = sp.material as THREE.SpriteMaterial;
+          mm.map?.dispose(); mm.dispose();
+          floaters.splice(i, 1);
+          continue;
+        }
+        sp.position.y = ud.y0 + (1 - (1 - k) * (1 - k)) * 1.2;
+        (sp.material as THREE.SpriteMaterial).opacity = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
       }
 
-      // Glide the camera toward / away from the top-down build view.
       if (camAnim) {
         camAnim.t += dt;
         const k = Math.min(1, camAnim.t / camAnim.dur);
-        const e = k * k * (3 - 2 * k); // smoothstep
+        const e = k * k * (3 - 2 * k);
         camera.position.lerpVectors(camAnim.from, camAnim.to, e);
-        if (k >= 1) camAnim = null;
+        if (k >= 1) { camAnim = null; if (!topDown) controls.minPolarAngle = 0.32; }
       }
       controls.update();
       renderer.render(scene, camera);
-      raf = requestAnimationFrame(tick);
     };
+    env.applyDayNight();
     tick();
 
     const onResize = () => {
@@ -849,6 +978,7 @@ export function World3D({ hidden }: { hidden: boolean }) {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener(TIME_MODE_EVENT, onTimeMode);
       renderer.domElement.removeEventListener('pointerdown', onDown);
       renderer.domElement.removeEventListener('pointermove', onMove);
       renderer.domElement.removeEventListener('pointerup', onUp);
@@ -859,31 +989,64 @@ export function World3D({ hidden }: { hidden: boolean }) {
       EventBus.off(GameEvents.PANEL_CLOSED, onPanelClosed);
       unsub();
       controls.dispose();
+      removeGhost();
       clearWorld();
-      // Gruppe 1: Himmel/Sonne/Mond/Wolken (einmalig, an scene) aufräumen.
-      sky.geometry.dispose(); (sky.material as THREE.Material).dispose();
-      [sunOrb, moonOrb].forEach((g) => g.traverse((o) => {
-        const m = o as THREE.Mesh;
-        if (m.geometry) m.geometry.dispose();
-        if (m.material) (Array.isArray(m.material) ? m.material : [m.material]).forEach((x) => x.dispose());
-      }));
-      cloudLayers.forEach((l) => l.sprites.forEach((sp) => (sp.material as THREE.Material).dispose()));
-      cloudTex.dispose();
-      Object.values(emoteTex).forEach((t) => t.dispose());
-      rainGeo.dispose(); (rain.material as THREE.Material).dispose();
+      if (terrain) disposeTree(terrain);
+      if (gridOverlay) disposeTree(gridOverlay);
+      env.dispose();
+      [bulbMat, postMat, glowMat, coinMat, foodMat, tuftMat, flowerMat, ffMat].forEach((m) => m.dispose());
+      [postGeo, bulbGeo, capGeo, tuftGeo, flowerGeo, ffGeo, rainGeo].forEach((g) => g.dispose());
+      (rain.material as THREE.Material).dispose();
+      [glowTex, coinTex, foodTex, ...Object.values(emoteTex)].forEach((x) => x.dispose());
       renderer.dispose();
       mount.removeChild(renderer.domElement);
+      clearFxRef.current = null;
     };
   }, []);
 
+  const od = prompt ? OBSTACLE_DEFS[prompt.defId] : null;
+  const gold = useGameStore((s) => s.gold);
   return (
     <div
-      ref={mountRef}
       style={{
         position: 'absolute', inset: 0, zIndex: 40,
         display: hidden ? 'none' : 'block',
         pointerEvents: hidden ? 'none' : 'auto',
       }}
-    />
+    >
+      <div ref={mountRef} style={{ position: 'absolute', inset: 0 }} />
+      {prompt && od && (
+        <div className="world-prompt-backdrop" onPointerDown={() => setPrompt(null)}>
+          <div
+            className="world-prompt"
+            style={{
+              left: Math.min(Math.max(prompt.x, 150), window.innerWidth - 150),
+              top: Math.min(Math.max(prompt.y - 20, 150), window.innerHeight - 40),
+            }}
+            onPointerDown={(e) => e.stopPropagation()}
+          >
+            <div className="world-prompt-title">{od.name}</div>
+            <div className="world-prompt-sub">Entfernen, um Platz zum Bauen zu schaffen</div>
+            <div className="world-prompt-reward">
+              <span>Belohnung:</span>
+              {od.clearReward.gold ? <b>🪙 {od.clearReward.gold}</b> : null}
+              {od.clearReward.food ? <b>🍎 {od.clearReward.food}</b> : null}
+              {od.clearReward.xp ? <b>⭐ {od.clearReward.xp}</b> : null}
+            </div>
+            <div className="world-prompt-actions">
+              <button className="btn btn-ghost" onClick={() => setPrompt(null)}>Abbrechen</button>
+              <button
+                className="btn btn-gold"
+                disabled={gold < od.clearCost}
+                onClick={() => { const p = prompt; setPrompt(null); clearFxRef.current?.(p, true); }}
+              >
+                Entfernen · 🪙 {od.clearCost}
+              </button>
+            </div>
+            {gold < od.clearCost && <div className="world-prompt-warn">Nicht genug Gold</div>}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

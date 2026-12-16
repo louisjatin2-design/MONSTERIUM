@@ -18,6 +18,7 @@ import {
   rechargeEnergy, incomingDamageMultiplier, applyShield, findTaunter,
 } from '@systems/BattleSystem';
 import { setupFixedViewport, DESIGN_W, DESIGN_H } from '@game/scenes/viewport';
+import { isBattle3DActive } from '@game/world3d/battle3dState';
 import { getOnlineService } from '../../net/onlineService';
 import { PVP_WIN_TROPHIES } from '../../net/pvp';
 import type { BattleCombatant, MoveDef, MinigameType, StatusEffect } from '@gtypes/game';
@@ -132,6 +133,11 @@ export class Battle extends Phaser.Scene {
   private fleeArmed = false;
   private fleeResetTimer?: Phaser.Time.TimerEvent;
 
+  // True when the Three.js arena renders this fight behind the (transparent)
+  // Phaser canvas — the scene then skips its painted 2D backdrop/effects and
+  // mirrors every visual beat to the 3D stage instead.
+  private use3d = false;
+
   constructor() { super('Battle'); }
 
   init(data: BattleData) {
@@ -146,11 +152,18 @@ export class Battle extends Phaser.Scene {
     // buttons never end up stranded off-screen (which made fights impossible).
     // An opaque camera background fills any letterbox margin so the paused
     // Island scene behind us stays hidden.
-    this.cameras.main.setBackgroundColor(0x1a0a3c);
+    this.use3d = isBattle3DActive();
+    this.cameras.main.setBackgroundColor(this.use3d ? 'rgba(0,0,0,0)' : 0x1a0a3c);
     setupFixedViewport(this);
 
-    // Themed battle arena background.
-    this.drawBackground();
+    // The paused island would otherwise show through a transparent battle.
+    this.scene.setVisible(false, 'Island');
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scene.setVisible(true, 'Island'));
+
+    // Themed battle arena background (2D fallback) or readability bands over
+    // the 3D arena.
+    if (this.use3d) this.drawOverlayBands();
+    else this.drawBackground();
 
     // Title
     this.add.text(width / 2, 20, '⚔️ KAMPF', {
@@ -238,6 +251,21 @@ export class Battle extends Phaser.Scene {
       targets: [left, right, vs], alpha: 0, duration: 300, delay: 850, ease: 'Quad.in',
       onComplete: () => { left.destroy(); right.destroy(); vs.destroy(); },
     });
+  }
+
+  // Soft dark bands behind the title row and the bottom controls so the 2D UI
+  // stays readable on top of the bright 3D arena. Drawn wider than the design
+  // space so letterbox margins are covered too.
+  private drawOverlayBands() {
+    const width = DESIGN_W, height = DESIGN_H;
+    const g = this.add.graphics().setDepth(-10);
+    const x0 = -width, w = width * 3;
+    g.fillGradientStyle(0x0b0820, 0x0b0820, 0x0b0820, 0x0b0820, 0.55, 0.55, 0, 0);
+    g.fillRect(x0, -height, w, height + 64);
+    g.fillGradientStyle(0x0b0820, 0x0b0820, 0x0b0820, 0x0b0820, 0, 0, 0.82, 0.82);
+    g.fillRect(x0, height - 250, w, 250);
+    g.fillStyle(0x0b0820, 0.82);
+    g.fillRect(x0, height, w, height);
   }
 
   private drawBackground() {
@@ -402,6 +430,7 @@ export class Battle extends Phaser.Scene {
     this.destroyEnemyCards();
     this.enemyCombatants = this.buildWaveEnemies(this.waveIndex);
     this.drawEnemyCards();
+    this.emit3dInit();
     this.showWaveBanner();
     this.currentAttacker = null;
     this.turnIndex = 0;
@@ -444,7 +473,7 @@ export class Battle extends Phaser.Scene {
 
     this.cardCenters.set(c.instanceId, { x, y });
 
-    const bg = this.add.rectangle(x, y, w, h, isPlayer ? 0x1c3a1c : 0x3a1c1c)
+    const bg = this.add.rectangle(x, y, w, h, isPlayer ? 0x10304a : 0x461626, 0.88)
       .setStrokeStyle(boss ? 3 : 2, boss ? 0xffcc44 : (isPlayer ? 0x44ff44 : 0xff4444))
       .setInteractive({ useHandCursor: true });
     objs.push(bg);
@@ -520,7 +549,7 @@ export class Battle extends Phaser.Scene {
     objs.push(traitLabel);
 
     // Status effect badges (icon + remaining rounds, updated each turn).
-    const statusContainer = this.add.container(textLeft, y + 4);
+    const statusContainer = this.add.container(textLeft, y - 1);
     objs.push(statusContainer);
     this.statusContainers.set(c.instanceId, statusContainer);
 
@@ -559,9 +588,9 @@ export class Battle extends Phaser.Scene {
     // sits at the card's right edge.
     const enLeft = x - w / 2 + 48;
     const enW = (x + w / 2 - 34) - enLeft;
-    const enBg = this.add.rectangle(enLeft + enW / 2, y - 9, enW, 5, 0x0b2733).setOrigin(0.5);
-    const enBar = this.add.rectangle(enLeft, y - 9, enW, 5, 0x33ccff).setOrigin(0, 0.5);
-    const enLabel = this.add.text(x + w / 2 - 6, y - 9, `⚡${c.energy}`, {
+    const enBg = this.add.rectangle(enLeft + enW / 2, y + 11, enW, 5, 0x0b2733).setOrigin(0.5);
+    const enBar = this.add.rectangle(enLeft, y + 11, enW, 5, 0x33ccff).setOrigin(0, 0.5);
+    const enLabel = this.add.text(x + w / 2 - 6, y + 11, `⚡${c.energy}`, {
       fontSize: '9px', color: '#aaf0ff', fontStyle: 'bold',
     }).setOrigin(1, 0.5);
     objs.push(enBg, enBar, enLabel);
@@ -731,8 +760,8 @@ export class Battle extends Phaser.Scene {
   // ── Combat juice helpers ───────────────────────────────────────────────────
 
   // Quick lunge of the attacker's avatar toward its target, then snap back.
-  private playLunge(attackerId: string, toward: 'right' | 'left') {
-    EventBus.emit(GameEvents.BATTLE_3D_LUNGE, { attackerId });
+  private playLunge(attackerId: string, toward: 'right' | 'left', fx: { targetIds?: string[]; color?: number; ult?: boolean } = {}) {
+    EventBus.emit(GameEvents.BATTLE_3D_LUNGE, { attackerId, ...fx });
     const avatar = this.avatars.get(attackerId);
     const home = this.avatarHomes.get(attackerId);
     if (!avatar || !home) return;
@@ -747,8 +776,8 @@ export class Battle extends Phaser.Scene {
   }
 
   // Shake + white flash on a card that just took a hit.
-  private playHitReaction(targetId: string) {
-    EventBus.emit(GameEvents.BATTLE_3D_HIT, { id: targetId });
+  private playHitReaction(targetId: string, fx: { color?: number; big?: boolean; attackerId?: string } = {}) {
+    EventBus.emit(GameEvents.BATTLE_3D_HIT, { id: targetId, ...fx });
     const avatar = this.avatars.get(targetId);
     const home = this.avatarHomes.get(targetId);
     if (avatar && home) {
@@ -771,6 +800,7 @@ export class Battle extends Phaser.Scene {
 
   // An element-coloured burst of shards at the point of impact.
   private spawnImpactBurst(x: number, y: number, color: number) {
+    if (this.use3d) return; // the 3D stage draws its own impact bursts
     const ring = this.add.circle(x, y, 6, color, 0.8).setDepth(850);
     this.tweens.add({
       targets: ring,
@@ -799,6 +829,8 @@ export class Battle extends Phaser.Scene {
 
   // A small element-coloured projectile travelling attacker → target.
   private spawnProjectile(from: { x: number; y: number }, to: { x: number; y: number }, color: number, onArrive: () => void) {
+    // In 3D the projectile flies between the models; just wait for its impact.
+    if (this.use3d) { this.time.delayedCall(330, onArrive); return; }
     const orb = this.add.circle(from.x, from.y, 8, color, 1).setDepth(840).setStrokeStyle(2, 0xffffff, 0.8);
     const glow = this.add.circle(from.x, from.y, 14, color, 0.35).setDepth(839);
     this.tweens.add({
@@ -1220,10 +1252,11 @@ export class Battle extends Phaser.Scene {
     // Schadens-Vorschau über den lebenden Gegnern.
     if (!moveDef.support) {
       for (const enemy of this.enemyCombatants.filter(c => c.currentHp > 0)) {
-        const home = this.avatarHomes.get(enemy.instanceId);
-        if (!home) continue;
+        const ctr = this.cardCenters.get(enemy.instanceId);
+        if (!ctr) continue;
         const dmg = this.expectedDamage(attacker, enemy, moveDef.element, moveDef.power);
-        const tag = this.add.text(home.x, home.y - 70, `-${dmg}`, {
+        // Preview sits just left of the enemy's card (never over the top bar).
+        const tag = this.add.text(ctr.x - Battle.CARD_W / 2 - 34, ctr.y, `-${dmg}`, {
           fontSize: '22px', color: '#ff6b6b', fontStyle: 'bold', stroke: '#000', strokeThickness: 4,
         }).setOrigin(0.5).setDepth(650);
         objs.push(tag);
@@ -1669,7 +1702,10 @@ export class Battle extends Phaser.Scene {
     if (targets.length === 0) return;
 
     // One lunge toward the enemy side no matter how many foes are struck.
-    this.playLunge(attacker.instanceId, attacker.isPlayer ? 'right' : 'left');
+    this.playLunge(attacker.instanceId, attacker.isPlayer ? 'right' : 'left', {
+      targetIds: targets.map(t => t.instanceId),
+      color: ELEMENT_COLORS[move.element as keyof typeof ELEMENT_COLORS] ?? 0xffffff,
+    });
 
     let totalDealt = 0;
     for (const target of targets) {
@@ -1742,13 +1778,18 @@ export class Battle extends Phaser.Scene {
 
     const onImpact = () => {
       if (toPos) this.spawnImpactBurst(toPos.x, toPos.y, moveColor);
-      this.playHitReaction(target.instanceId);
+      this.playHitReaction(target.instanceId, {
+        color: moveColor, big: superEffective || totalDmg >= 40, attackerId: attacker.instanceId,
+      });
       this.updateHpBar(target);
       this.showDamageText(target.instanceId, totalDmg, attacker.isPlayer ? 0xffffff : 0xff4444);
       // Bigger hits rock the whole arena.
       const shake = Math.min(0.012, 0.004 + totalDmg / 9000);
       if (superEffective || totalDmg >= 40) this.cameras.main.shake(180, shake);
-      if (superEffective && toPos) this.showEffectivenessText(toPos.x, toPos.y - 30, 'SUPER EFFEKTIV!', '#ffdd33');
+      if (this.use3d) {
+        if (superEffective) this.float3d(target.instanceId, 'SUPER EFFEKTIV!', '#ffdd33', 'sm');
+        else if (elementBonus < 0) this.float3d(target.instanceId, 'nicht sehr effektiv…', '#b8c4d4', 'sm');
+      } else if (superEffective && toPos) this.showEffectivenessText(toPos.x, toPos.y - 30, 'SUPER EFFEKTIV!', '#ffdd33');
       else if (elementBonus < 0 && toPos) this.showEffectivenessText(toPos.x, toPos.y - 30, 'nicht sehr effektiv…', '#99aabb');
     };
 
@@ -1800,6 +1841,14 @@ export class Battle extends Phaser.Scene {
     // A weak result still does something; a strong one delivers the full effect.
     const scoreFactor = 0.5 + Math.min(1, Math.max(0, score) / 100) * 0.5; // 0.5 – 1.0
     const burstColor = caster.isPlayer ? 0x66ff99 : 0xff9966;
+    EventBus.emit(GameEvents.BATTLE_3D_CAST, {
+      casterId: caster.instanceId,
+      targetIds: targets.map(t => t.instanceId),
+      color: s.kind === 'heal' || s.kind === 'regen' ? 0x7dffa8
+        : s.kind === 'energize' ? 0x6fe3ff
+        : s.kind === 'shield' || s.kind === 'defBuff' ? 0x9fd8ff
+        : 0xffe07a,
+    });
 
     for (const ally of targets) {
       switch (s.kind) {
@@ -1866,6 +1915,7 @@ export class Battle extends Phaser.Scene {
 
   // Floating green "+N" heal number above an ally's card.
   private showHealText(instanceId: string, amount: number) {
+    if (this.use3d) { this.float3d(instanceId, `+${amount}`, '#66ff99', 'md'); return; }
     const center = this.cardCenters.get(instanceId);
     if (!center) return;
     const txt = this.add.text(center.x, center.y - 8, `+${amount}`, {
@@ -1882,6 +1932,7 @@ export class Battle extends Phaser.Scene {
 
   // Small floating label above an ally's card for non-heal support effects.
   private showSupportText(instanceId: string, label: string, color: string) {
+    if (this.use3d) { this.float3d(instanceId, label, color, 'sm'); return; }
     const center = this.cardCenters.get(instanceId);
     if (center) this.showEffectivenessText(center.x, center.y - 30, label, color);
   }
@@ -1938,7 +1989,9 @@ export class Battle extends Phaser.Scene {
       }).setOrigin(0.5).setDepth(901);
       this.tweens.add({ targets: ultTxt, y: src.y - 60, alpha: 0, duration: 1400, ease: 'Quad.in', onComplete: () => ultTxt.destroy() });
     }
-    this.playLunge(attacker.instanceId, attacker.isPlayer ? 'right' : 'left');
+    this.playLunge(attacker.instanceId, attacker.isPlayer ? 'right' : 'left', {
+      targetIds: [target.instanceId], color: ultColor, ult: true,
+    });
 
     // Vulnerable amplifies the ULT and a Shield soaks part of it, just like a
     // normal hit, so these effects stay consistent across every damage path.
@@ -1950,7 +2003,7 @@ export class Battle extends Phaser.Scene {
 
     target.currentHp = Math.max(0, target.currentHp - dmg);
     this.updateHpBar(target);
-    this.playHitReaction(target.instanceId);
+    this.playHitReaction(target.instanceId, { color: ultColor, big: true, attackerId: attacker.instanceId });
     // A big multi-ring elemental burst on the victim.
     const ctr0 = this.cardCenters.get(target.instanceId);
     if (ctr0) {
@@ -1960,7 +2013,8 @@ export class Battle extends Phaser.Scene {
     }
     // Gold damage number (larger than normal)
     const ctr = this.cardCenters.get(target.instanceId);
-    if (ctr) {
+    if (this.use3d) this.float3d(target.instanceId, `-${dmg}`, '#ffd700', 'lg');
+    else if (ctr) {
       const txt = this.add.text(ctr.x, ctr.y - 8, `-${dmg}`, {
         fontSize: '38px', color: '#ffd700', fontStyle: 'bold',
         stroke: '#000000', strokeThickness: 6,
@@ -1996,8 +2050,9 @@ export class Battle extends Phaser.Scene {
     this.attackerArrow?.destroy();
     this.attackerArrow = null;
 
-    // Gold border on the active card
+    // Gold border on the active card (+ the 3D turn marker).
     this.cardBgs.get(c.instanceId)?.setStrokeStyle(4, 0xffd700);
+    EventBus.emit(GameEvents.BATTLE_3D_TURN, { id: c.instanceId });
 
     // Bouncing "AM ZUG" label just above the card
     const center = this.cardCenters.get(c.instanceId);
@@ -2022,6 +2077,7 @@ export class Battle extends Phaser.Scene {
     const targets = this.enemyCombatants.filter(c => c.currentHp > 0);
     if (targets.length === 0) return;
     this.statusText.setText('🎯 Wähle ein Ziel!');
+    EventBus.emit(GameEvents.BATTLE_3D_TARGETS, { ids: targets.map(t => t.instanceId) });
 
     for (const target of targets) {
       const center = this.cardCenters.get(target.instanceId);
@@ -2047,6 +2103,7 @@ export class Battle extends Phaser.Scene {
   }
 
   private clearTargetOverlays() {
+    if (this.targetOverlayObjects.length) EventBus.emit(GameEvents.BATTLE_3D_TARGETS, { ids: [] });
     for (const obj of this.targetOverlayObjects) {
       (obj as { destroy(): void }).destroy();
     }
@@ -2054,6 +2111,10 @@ export class Battle extends Phaser.Scene {
   }
 
   private showDamageText(instanceId: string, dmg: number, color: number) {
+    if (this.use3d) {
+      this.float3d(instanceId, `-${dmg}`, color === 0xffffff ? '#ffffff' : '#ff6b5a', 'md');
+      return;
+    }
     const center = this.cardCenters.get(instanceId);
     if (!center) return;
     const x = center.x;
@@ -2084,6 +2145,11 @@ export class Battle extends Phaser.Scene {
     });
   }
 
+  // Floating number / label over a combatant's 3D model.
+  private float3d(id: string, text: string, color: string, size: 'sm' | 'md' | 'lg') {
+    EventBus.emit(GameEvents.BATTLE_3D_FLOAT, { id, text, color, size });
+  }
+
   // Floating "SUPER EFFEKTIV!" / "nicht sehr effektiv" banner above a target.
   private showEffectivenessText(x: number, y: number, label: string, color: string) {
     const txt = this.add.text(x, y, label, {
@@ -2105,6 +2171,7 @@ export class Battle extends Phaser.Scene {
   }
 
   private endBattle(victory: boolean) {
+    EventBus.emit(GameEvents.BATTLE_3D_END, { victory });
     this.clearAttackButtons();
     this.detailOverlay?.destroy();
     this.detailOverlay = null;

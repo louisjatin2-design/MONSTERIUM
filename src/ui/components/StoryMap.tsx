@@ -335,7 +335,9 @@ function StoryCutscene({ index, world, onClose, onContinue }: {
       </div>
 
       <div style={{ display: 'flex', gap: 10 }}>
-        <button className="btn" onClick={onClose} style={{ padding: '10px 18px' }}>Überspringen</button>
+        {/* „Überspringen" überspringt nur die Zwischensequenz — der Kampf startet
+            trotzdem (vorher schloss der Button die Sequenz und brach den Kampf ab). */}
+        <button className="btn btn-ghost" onClick={onContinue} style={{ padding: '10px 18px' }}>Überspringen</button>
         <button className="btn btn-primary" style={{ padding: '10px 22px' }}
           onClick={() => { if (last) onContinue(); else setPage(p => p + 1); }}>
           {last ? '⚔️ Kampf beginnen' : 'Weiter →'}
