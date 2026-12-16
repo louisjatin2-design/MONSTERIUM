@@ -45,4 +45,9 @@ export const GameEvents = {
   BATTLE_3D_LUNGE:      'battle-3d-lunge',      // attacker lunges toward its target
   BATTLE_3D_HIT:        'battle-3d-hit',        // a combatant just took a hit
   BATTLE_3D_FAINT:      'battle-3d-faint',      // a combatant was knocked out
+  BATTLE_3D_FLOAT:      'battle-3d-float',      // floating number / label over a combatant
+  BATTLE_3D_CAST:       'battle-3d-cast',       // support move: caster glows, allies get sparkles
+  BATTLE_3D_TURN:       'battle-3d-turn',       // whose turn it is (turn marker)
+  BATTLE_3D_TARGETS:    'battle-3d-targets',    // highlight selectable targets ([] clears)
+  BATTLE_3D_END:        'battle-3d-end',        // victory / defeat pose
 } as const;

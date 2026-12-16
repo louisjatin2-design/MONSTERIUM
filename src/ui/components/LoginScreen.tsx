@@ -71,7 +71,7 @@ export function LoginScreen() {
           'linear-gradient(180deg, #1a0c33 0%, #160826 55%, #0b0418 100%)',
         zIndex: 9000,
         overflowY: 'auto',
-        fontFamily: "'Segoe UI', 'Helvetica Neue', sans-serif",
+        fontFamily: "'Nunito', 'Segoe UI', 'Helvetica Neue', sans-serif",
       }}
     >
       <div

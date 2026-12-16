@@ -107,14 +107,14 @@ export function StoryMap({ onClose }: StoryMapProps) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{ fontSize: 30 }}>{world.emoji}</span>
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 18, fontWeight: 900, color: '#fff', textShadow: '0 2px 6px rgba(0,0,0,0.6)' }}>
+            <div style={{ fontFamily: 'var(--ui-title-font)', fontSize: 21, color: '#fff', letterSpacing: '0.03em', textShadow: '0 2px 0 rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.5)' }}>
               {world.name}
             </div>
             <div style={{ fontSize: 11, color: world.accent }}>
               Welt {worldIdx + 1}/{STORY_WORLDS.length} · {worldCleared}/{world.count} erobert
             </div>
           </div>
-          <div style={{ fontSize: 11, color: '#ddd', textAlign: 'right' }}>
+          <div style={{ fontSize: 11, color: '#ddd', textAlign: 'right', marginRight: 92 }}>
             Gesamt<br /><b style={{ color: '#ffd700', fontSize: 14 }}>{storyProgress}/{STORY_BATTLES.length}</b>
           </div>
         </div>
@@ -310,7 +310,7 @@ function StoryCutscene({ index, world, onClose, onContinue }: {
         {world.emoji} {world.name.toUpperCase()}
       </div>
       <div style={{
-        fontFamily: 'Georgia, serif', fontSize: 'clamp(26px,6vw,44px)', fontWeight: 700,
+        fontFamily: "'Lilita One', 'Nunito', sans-serif", fontSize: 'clamp(26px,6vw,44px)', fontWeight: 400,
         color: '#f3f6fb', textAlign: 'center', textShadow: '0 2px 20px rgba(0,0,0,0.8)', marginBottom: 18,
       }}>
         {battle.name}
@@ -335,7 +335,9 @@ function StoryCutscene({ index, world, onClose, onContinue }: {
       </div>
 
       <div style={{ display: 'flex', gap: 10 }}>
-        <button className="btn" onClick={onClose} style={{ padding: '10px 18px' }}>Überspringen</button>
+        {/* „Überspringen" überspringt nur die Zwischensequenz — der Kampf startet
+            trotzdem (vorher schloss der Button die Sequenz und brach den Kampf ab). */}
+        <button className="btn btn-ghost" onClick={onContinue} style={{ padding: '10px 18px' }}>Überspringen</button>
         <button className="btn btn-primary" style={{ padding: '10px 22px' }}
           onClick={() => { if (last) onContinue(); else setPage(p => p + 1); }}>
           {last ? '⚔️ Kampf beginnen' : 'Weiter →'}

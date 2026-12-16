@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useGameStore } from '@store/gameStore';
 import { useAuthStore } from '@store/authStore';
 import { EventBus, GameEvents } from '@game/EventBus';
 import { uiIcon } from '../uiIcons';
+import { getTimeMode, setTimeMode, type TimeMode } from '@game/world3d/timeMode';
 import '../styles/global.css';
 
 interface HUDProps {
@@ -26,6 +27,13 @@ export function HUD(_props: HUDProps) {
   const logout      = useAuthStore(s => s.logout);
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [timeMode, setTimeModeState] = useState<TimeMode>(getTimeMode);
+  const cycleTimeMode = () => {
+    const next: TimeMode = timeMode === 'auto' ? 'day' : timeMode === 'day' ? 'night' : 'auto';
+    setTimeMode(next);
+    setTimeModeState(next);
+  };
+  const timeLabel = timeMode === 'auto' ? '🌗 Tageszeit: Automatisch' : timeMode === 'day' ? '☀️ Tageszeit: Immer Tag' : '🌙 Tageszeit: Immer Nacht';
 
   const openCheatPrompt = () => {
     setMenuOpen(false);
@@ -177,14 +185,8 @@ export function HUD(_props: HUDProps) {
         <button
           onClick={() => setMenuOpen(o => !o)}
           title="Einstellungen"
-          style={{
-            background: 'radial-gradient(circle at 35% 30%, #3a2466, #1c1038)',
-            border: '2px solid #c79a3a',
-            borderRadius: '50%', color: '#ffe9a8', width: 38, height: 38,
-            cursor: 'pointer', fontSize: 19, display: 'flex',
-            alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 2px 6px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,215,120,0.25)',
-          }}>⚙️</button>
+          className="hud-gear"
+          >⚙️</button>
 
         {menuOpen && (
           <>
@@ -193,14 +195,7 @@ export function HUD(_props: HUDProps) {
               onClick={() => setMenuOpen(false)}
               style={{ position: 'fixed', inset: 0, zIndex: 200 }}
             />
-            <div style={{
-              position: 'absolute', top: 46, right: 0, zIndex: 201,
-              minWidth: 180,
-              background: 'linear-gradient(160deg, #241046, #160826)',
-              border: '2px solid #8a5cd8', borderRadius: 12,
-              padding: 8,
-              boxShadow: '0 10px 30px rgba(0,0,0,0.7)',
-            }}>
+            <div className="hud-menu">
               <div style={{
                 fontSize: 12, color: '#baa9e6', fontWeight: 700,
                 padding: '4px 8px 8px', borderBottom: '1px solid rgba(255,215,120,0.2)',
@@ -208,6 +203,11 @@ export function HUD(_props: HUDProps) {
               }}>
                 👤 {currentUser}
               </div>
+              <button
+                onClick={cycleTimeMode}
+                style={menuItemStyle}
+                title="Wechselt zwischen Automatisch (Geräteuhr), Tag und Nacht"
+              >{timeLabel}</button>
               <button
                 onClick={openCheatPrompt}
                 style={menuItemStyle}
@@ -243,36 +243,19 @@ function ResourcePill({
       ? (value / 1000).toFixed(1) + 'k'
       : String(value);
 
+  // Little "bump" whenever the amount goes up (collecting, rewards, …).
+  const prev = useRef(value);
+  const [bump, setBump] = useState(0);
+  useEffect(() => {
+    if (value > prev.current) setBump((b) => b + 1);
+    prev.current = value;
+  }, [value]);
+
   return (
-    <div style={{
-      position: 'relative',
-      display: 'flex', alignItems: 'center', gap: 4,
-      background: 'linear-gradient(180deg, rgba(8,4,20,0.7), rgba(8,4,20,0.5))',
-      border: '1.5px solid rgba(255,215,120,0.35)',
-      borderRadius: 13,
-      padding: '2px 22px 2px 6px',
-      height: 28,
-      flex: 1,
-      minWidth: 60, maxWidth: 150,
-      boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.1)',
-    }}>
-      <span style={{ fontSize: 16, lineHeight: 1, filter: 'drop-shadow(0 1px 1px rgba(0,0,0,0.6))' }}>{icon}</span>
-      <span style={{ color, fontWeight: 900, fontSize: 13, textShadow: '0 1px 2px rgba(0,0,0,0.8)' }}>{display}</span>
-      <button
-        onClick={onClick}
-        title="Aufstocken"
-        className="hud-resource-btn"
-        style={{
-          position: 'absolute', right: -4, top: '50%', transform: 'translateY(-50%)',
-          background: 'radial-gradient(circle at 35% 30%, #ff6b6b, #cc2828)',
-          border: '1.5px solid #ffb0a0',
-          borderRadius: '50%',
-          width: 20, height: 20,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: 14, fontWeight: 900, color: '#fff', cursor: 'pointer',
-          lineHeight: 1, padding: 0,
-          boxShadow: '0 1px 4px rgba(0,0,0,0.5)',
-        }}>+</button>
+    <div className="hud-pill" style={{ ['--pill' as string]: color } as React.CSSProperties}>
+      <span className="hud-pill-icon">{icon}</span>
+      <span key={bump} className={`hud-pill-value${bump ? ' hud-pill-value--bump' : ''}`}>{display}</span>
+      <button onClick={onClick} title="Aufstocken" className="hud-pill-plus hud-resource-btn">+</button>
     </div>
   );
 }

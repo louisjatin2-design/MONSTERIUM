@@ -74,8 +74,8 @@ export function QuestPanel({ onClose }: QuestPanelProps) {
         background: 'linear-gradient(135deg, #102a18, #06160d)',
         borderBottom: '2px solid #44bb66',
       }}>
-        {/* Tabs: Aufträge | Trophäen */}
-        <div style={{ display: 'flex', gap: 8 }}>
+        {/* Tabs: Aufträge | Trophäen (leave room for the ? / ✕ buttons) */}
+        <div style={{ display: 'flex', gap: 8, marginRight: 88 }}>
           <TabChip label="📋 Aufträge" active={tab === 'quests'} onClick={() => setTab('quests')} />
           <TabChip label="🏆 Trophäen" active={tab === 'trophies'} onClick={() => setTab('trophies')} />
         </div>
@@ -152,12 +152,20 @@ export function QuestPanel({ onClose }: QuestPanelProps) {
                 </div>
 
                 {/* Claim button */}
-                {!isClaimed && (
-                  <button className="btn btn-primary" disabled={!done}
-                    style={{ padding: '6px 12px', fontSize: 12, alignSelf: 'center', opacity: done ? 1 : 0.4 }}
+                {!isClaimed && done && (
+                  <button className="btn btn-primary"
+                    style={{ padding: '7px 14px', fontSize: 12, alignSelf: 'center' }}
                     onClick={() => claimQuest(q.id)}>
-                    {done ? 'Abholen' : '…'}
+                    Abholen
                   </button>
+                )}
+                {!isClaimed && !done && (
+                  <span title="Noch nicht erfüllt" style={{
+                    alignSelf: 'center', fontSize: 11, fontWeight: 900, color: '#c9c3ff',
+                    padding: '5px 10px', borderRadius: 999,
+                    background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.14)',
+                    whiteSpace: 'nowrap',
+                  }}>{Math.round(Math.min(1, cur / Math.max(1, q.goal)) * 100)}%</span>
                 )}
               </div>
             </div>

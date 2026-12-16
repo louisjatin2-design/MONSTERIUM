@@ -18,6 +18,9 @@ import {
   rechargeEnergy, incomingDamageMultiplier, applyShield, findTaunter,
 } from '@systems/BattleSystem';
 import { setupFixedViewport, DESIGN_W, DESIGN_H } from '@game/scenes/viewport';
+import { isBattle3DActive, battle3DUnitRect } from '@game/world3d/battle3dState';
+import { GameButton, CardFrame } from '@game/ui/gameButton';
+import { TITLE_FONT } from '@game/fonts';
 import { getOnlineService } from '../../net/onlineService';
 import { PVP_WIN_TROPHIES } from '../../net/pvp';
 import type { BattleCombatant, MoveDef, MinigameType, StatusEffect } from '@gtypes/game';
@@ -105,11 +108,12 @@ export class Battle extends Phaser.Scene {
   private attackButtons: Phaser.GameObjects.Container[] = [];
   private detailOverlay: Phaser.GameObjects.Container | null = null;
   private statusText!: Phaser.GameObjects.Text;
+  private titleText: Phaser.GameObjects.Text | null = null;
   private logText!: Phaser.GameObjects.Text;
   private ultScore1 = 0;
 
   // Target selection & attacker highlight
-  private cardBgs: Map<string, Phaser.GameObjects.Rectangle> = new Map();
+  private cardBgs: Map<string, CardFrame> = new Map();
   private selectedTarget: BattleCombatant | null = null;
   private targetOverlayObjects: Phaser.GameObjects.GameObject[] = [];
   private attackerArrow: Phaser.GameObjects.Text | null = null;
@@ -123,14 +127,19 @@ export class Battle extends Phaser.Scene {
   // while the attack buttons are on screen waiting for a tap.
   private autoBattle = false;
   private awaitingPlayerInput = false;
-  private speedBtnBg: Phaser.GameObjects.Rectangle | null = null;
+  private speedBtnBg: GameButton | null = null;
   private speedBtnLabel: Phaser.GameObjects.Text | null = null;
   // On-screen flee button (touch devices have no ESC key). Requires a second
   // tap to confirm so a stray touch can't drop the player out of a fight.
-  private fleeBtnBg: Phaser.GameObjects.Rectangle | null = null;
+  private fleeBtnBg: GameButton | null = null;
   private fleeBtnLabel: Phaser.GameObjects.Text | null = null;
   private fleeArmed = false;
   private fleeResetTimer?: Phaser.Time.TimerEvent;
+
+  // True when the Three.js arena renders this fight behind the (transparent)
+  // Phaser canvas — the scene then skips its painted 2D backdrop/effects and
+  // mirrors every visual beat to the 3D stage instead.
+  private use3d = false;
 
   constructor() { super('Battle'); }
 
@@ -146,16 +155,24 @@ export class Battle extends Phaser.Scene {
     // buttons never end up stranded off-screen (which made fights impossible).
     // An opaque camera background fills any letterbox margin so the paused
     // Island scene behind us stays hidden.
-    this.cameras.main.setBackgroundColor(0x1a0a3c);
+    this.use3d = isBattle3DActive();
+    this.cameras.main.setBackgroundColor(this.use3d ? 'rgba(0,0,0,0)' : 0x1a0a3c);
     setupFixedViewport(this);
 
-    // Themed battle arena background.
-    this.drawBackground();
+    // The paused island would otherwise show through a transparent battle.
+    this.scene.setVisible(false, 'Island');
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scene.setVisible(true, 'Island'));
+
+    // Themed battle arena background (2D fallback) or readability bands over
+    // the 3D arena.
+    if (this.use3d) this.drawOverlayBands();
+    else this.drawBackground();
 
     // Title
-    this.add.text(width / 2, 20, '⚔️ KAMPF', {
-      fontSize: '24px', color: '#ffd700', fontStyle: 'bold',
-      stroke: '#000000', strokeThickness: 4,
+    this.titleText = this.add.text(width / 2, 18, '⚔️ KAMPF', {
+      fontFamily: TITLE_FONT,
+      fontSize: '28px', color: '#ffd25a',
+      stroke: '#4a2200', strokeThickness: 6,
     }).setOrigin(0.5, 0);
 
     // Speed-Up toggle (top-right): auto-pilots the player's turns by choosing
@@ -238,6 +255,21 @@ export class Battle extends Phaser.Scene {
       targets: [left, right, vs], alpha: 0, duration: 300, delay: 850, ease: 'Quad.in',
       onComplete: () => { left.destroy(); right.destroy(); vs.destroy(); },
     });
+  }
+
+  // Soft dark bands behind the title row and the bottom controls so the 2D UI
+  // stays readable on top of the bright 3D arena. Drawn wider than the design
+  // space so letterbox margins are covered too.
+  private drawOverlayBands() {
+    const width = DESIGN_W, height = DESIGN_H;
+    const g = this.add.graphics().setDepth(-10);
+    const x0 = -width, w = width * 3;
+    g.fillGradientStyle(0x0b0820, 0x0b0820, 0x0b0820, 0x0b0820, 0.55, 0.55, 0, 0);
+    g.fillRect(x0, -height, w, height + 64);
+    g.fillGradientStyle(0x0b0820, 0x0b0820, 0x0b0820, 0x0b0820, 0, 0, 0.82, 0.82);
+    g.fillRect(x0, height - 250, w, 250);
+    g.fillStyle(0x0b0820, 0.82);
+    g.fillRect(x0, height, w, height);
   }
 
   private drawBackground() {
@@ -402,6 +434,7 @@ export class Battle extends Phaser.Scene {
     this.destroyEnemyCards();
     this.enemyCombatants = this.buildWaveEnemies(this.waveIndex);
     this.drawEnemyCards();
+    this.emit3dInit();
     this.showWaveBanner();
     this.currentAttacker = null;
     this.turnIndex = 0;
@@ -444,10 +477,10 @@ export class Battle extends Phaser.Scene {
 
     this.cardCenters.set(c.instanceId, { x, y });
 
-    const bg = this.add.rectangle(x, y, w, h, isPlayer ? 0x1c3a1c : 0x3a1c1c)
+    const bg = new CardFrame(this, x, y, w, h, isPlayer ? 0x183a78 : 0x5a1a34, 0.9, 12)
       .setStrokeStyle(boss ? 3 : 2, boss ? 0xffcc44 : (isPlayer ? 0x44ff44 : 0xff4444))
       .setInteractive({ useHandCursor: true });
-    objs.push(bg);
+    objs.push(...bg.objects);
     this.cardBgs.set(c.instanceId, bg);
     // Tapping a card opens its detail view (level, stats, attacks).
     bg.on('pointerdown', () => this.showCombatantDetail(c));
@@ -520,7 +553,7 @@ export class Battle extends Phaser.Scene {
     objs.push(traitLabel);
 
     // Status effect badges (icon + remaining rounds, updated each turn).
-    const statusContainer = this.add.container(textLeft, y + 4);
+    const statusContainer = this.add.container(textLeft, y - 1);
     objs.push(statusContainer);
     this.statusContainers.set(c.instanceId, statusContainer);
 
@@ -559,9 +592,9 @@ export class Battle extends Phaser.Scene {
     // sits at the card's right edge.
     const enLeft = x - w / 2 + 48;
     const enW = (x + w / 2 - 34) - enLeft;
-    const enBg = this.add.rectangle(enLeft + enW / 2, y - 9, enW, 5, 0x0b2733).setOrigin(0.5);
-    const enBar = this.add.rectangle(enLeft, y - 9, enW, 5, 0x33ccff).setOrigin(0, 0.5);
-    const enLabel = this.add.text(x + w / 2 - 6, y - 9, `⚡${c.energy}`, {
+    const enBg = this.add.rectangle(enLeft + enW / 2, y + 11, enW, 5, 0x0b2733).setOrigin(0.5);
+    const enBar = this.add.rectangle(enLeft, y + 11, enW, 5, 0x33ccff).setOrigin(0, 0.5);
+    const enLabel = this.add.text(x + w / 2 - 6, y + 11, `⚡${c.energy}`, {
       fontSize: '9px', color: '#aaf0ff', fontStyle: 'bold',
     }).setOrigin(1, 0.5);
     objs.push(enBg, enBar, enLabel);
@@ -731,8 +764,8 @@ export class Battle extends Phaser.Scene {
   // ── Combat juice helpers ───────────────────────────────────────────────────
 
   // Quick lunge of the attacker's avatar toward its target, then snap back.
-  private playLunge(attackerId: string, toward: 'right' | 'left') {
-    EventBus.emit(GameEvents.BATTLE_3D_LUNGE, { attackerId });
+  private playLunge(attackerId: string, toward: 'right' | 'left', fx: { targetIds?: string[]; color?: number; ult?: boolean } = {}) {
+    EventBus.emit(GameEvents.BATTLE_3D_LUNGE, { attackerId, ...fx });
     const avatar = this.avatars.get(attackerId);
     const home = this.avatarHomes.get(attackerId);
     if (!avatar || !home) return;
@@ -747,8 +780,8 @@ export class Battle extends Phaser.Scene {
   }
 
   // Shake + white flash on a card that just took a hit.
-  private playHitReaction(targetId: string) {
-    EventBus.emit(GameEvents.BATTLE_3D_HIT, { id: targetId });
+  private playHitReaction(targetId: string, fx: { color?: number; big?: boolean; attackerId?: string } = {}) {
+    EventBus.emit(GameEvents.BATTLE_3D_HIT, { id: targetId, ...fx });
     const avatar = this.avatars.get(targetId);
     const home = this.avatarHomes.get(targetId);
     if (avatar && home) {
@@ -771,6 +804,7 @@ export class Battle extends Phaser.Scene {
 
   // An element-coloured burst of shards at the point of impact.
   private spawnImpactBurst(x: number, y: number, color: number) {
+    if (this.use3d) return; // the 3D stage draws its own impact bursts
     const ring = this.add.circle(x, y, 6, color, 0.8).setDepth(850);
     this.tweens.add({
       targets: ring,
@@ -799,6 +833,8 @@ export class Battle extends Phaser.Scene {
 
   // A small element-coloured projectile travelling attacker → target.
   private spawnProjectile(from: { x: number; y: number }, to: { x: number; y: number }, color: number, onArrive: () => void) {
+    // In 3D the projectile flies between the models; just wait for its impact.
+    if (this.use3d) { this.time.delayedCall(330, onArrive); return; }
     const orb = this.add.circle(from.x, from.y, 8, color, 1).setDepth(840).setStrokeStyle(2, 0xffffff, 0.8);
     const glow = this.add.circle(from.x, from.y, 14, color, 0.35).setDepth(839);
     this.tweens.add({
@@ -980,7 +1016,7 @@ export class Battle extends Phaser.Scene {
       e => e.effect === 'Stun' || e.effect === 'Freeze'
     );
     if (hasStun) {
-      this.log(`${this.currentAttacker.name} is unable to move!`);
+      this.log(`${this.currentAttacker.name} kann sich nicht bewegen!`);
       // Remove stun
       this.currentAttacker.statusEffects = this.currentAttacker.statusEffects.filter(
         e => e.effect !== 'Stun' && e.effect !== 'Freeze'
@@ -1008,24 +1044,20 @@ export class Battle extends Phaser.Scene {
     const def = MONSTER_DEFS[attacker.defId];
     const moves = attacker.equippedMoveIds;
 
-    this.statusText.setText(`${attacker.name}'s turn — choose an attack:`);
+    this.statusText.setText(`${attacker.name} ist am Zug — wähle eine Attacke:`);
 
     // ── ULTIMA button (only when fully charged) ──────────────────────────────
     if (attacker.ultCharge >= ultChargeCostFor(attacker.attackStat)) {
       const ux = width / 2, uy = height - 122;
-      const ubtn = this.add.rectangle(ux, uy, 400, 52, 0x664400)
-        .setStrokeStyle(4, 0xffd700)
-        .setInteractive({ useHandCursor: true });
-      const utxt = this.add.text(ux, uy, '⚡  ULTIMA  ⚡  (2 Minigames!)', {
-        fontSize: '22px', color: '#ffd700', fontStyle: 'bold',
-        stroke: '#000000', strokeThickness: 4,
+      const ubtn = new GameButton(this, ux, uy, 400, 52, { fill: 0xf0a020, edge: 0xfff0a0, radius: 26 });
+      const utxt = this.add.text(ux, uy - 2, '⚡  ULTIMA  ⚡  (2 Minigames!)', {
+        fontSize: '22px', color: '#fff6c8', fontStyle: '900',
+        stroke: '#6a3200', strokeThickness: 5,
       }).setOrigin(0.5);
-      const pulse = this.tweens.add({ targets: ubtn, alpha: { from: 1, to: 0.65 }, duration: 480, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-      const uContainer = this.add.container(0, 0, [ubtn, utxt]);
+      const pulse = this.tweens.add({ targets: [ubtn.g, utxt], alpha: { from: 1, to: 0.72 }, duration: 480, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      const uContainer = this.add.container(0, 0, [...ubtn.objects, utxt]);
       this.attackButtons.push(uContainer);
-      ubtn.on('pointerdown', () => { pulse.stop(); ubtn.setAlpha(1); this.onUltSelected(attacker); });
-      ubtn.on('pointerover', () => ubtn.setFillStyle(0x996600));
-      ubtn.on('pointerout', () => ubtn.setFillStyle(0x664400));
+      ubtn.on('pointerdown', () => { pulse.stop(); ubtn.g.setAlpha(1); utxt.setAlpha(1); this.onUltSelected(attacker); });
     }
 
     // Big, evenly-centred attack buttons. Sizing/spacing scales to the number
@@ -1047,20 +1079,20 @@ export class Battle extends Phaser.Scene {
       const affordable = canAffordMove(attacker, moveDef);
       const disabled = onCooldown || !affordable;
 
-      // Support moves get a calm green tint; offensive moves the usual blue.
-      const baseColor = moveDef.support ? 0x2d5a3a : 0x334477;
-      const hoverColor = moveDef.support ? 0x3d7a4f : 0x4455aa;
-      const strokeColor = moveDef.support ? 0x77dd99 : 0xaabbff;
-
-      const btn = this.add.rectangle(x, y, btnW, btnH, disabled ? 0x2a2a33 : baseColor)
-        .setStrokeStyle(3, disabled ? 0x555566 : strokeColor);
-      if (!disabled) btn.setInteractive({ useHandCursor: true });
+      // Support moves get a calm green face; offensive moves take the colour
+      // of their element so every attack reads at a glance.
+      const elemColor = moveDef.element ? ELEMENT_COLORS[moveDef.element as keyof typeof ELEMENT_COLORS] : undefined;
+      const baseColor = moveDef.support ? 0x3aa65a : (typeof elemColor === 'number' ? elemColor : 0x4a6ad8);
+      const btn = new GameButton(this, x, y, btnW, btnH, {
+        fill: Phaser.Display.Color.IntegerToColor(baseColor).darken(18).color,
+        radius: 18, disabled,
+      });
 
       // Tag AoE / support moves on the name line so their role is obvious.
       const tag = moveDef.support ? '✚ ' : (moveDef.targeting === 'aoe' ? '✺ ' : '');
-      const txt = this.add.text(x, y - 14, tag + moveDef.name, {
-        fontSize: '18px', color: disabled ? '#777788' : '#ffffff', fontStyle: 'bold',
-        stroke: '#000000', strokeThickness: 3,
+      const txt = this.add.text(x, y - 16, tag + moveDef.name, {
+        fontSize: '18px', color: disabled ? '#8d8aa8' : '#ffffff', fontStyle: '900',
+        stroke: '#10082a', strokeThickness: 4,
         align: 'center', wordWrap: { width: btnW - 14 },
       }).setOrigin(0.5);
 
@@ -1082,18 +1114,16 @@ export class Battle extends Phaser.Scene {
         sub = extras.length ? `${main} · ${extras.join(' · ')}` : main;
         subColor = moveDef.support ? '#aaffcc' : '#aaccff';
       }
-      const powerTxt = this.add.text(x, y + 18, sub, {
-        fontSize: '15px', color: subColor, fontStyle: 'bold',
-        stroke: '#000000', strokeThickness: 2,
+      const powerTxt = this.add.text(x, y + 14, sub, {
+        fontSize: '15px', color: disabled ? subColor : '#ffffff', fontStyle: 'bold',
+        stroke: '#10082a', strokeThickness: 3,
       }).setOrigin(0.5);
 
-      const container = this.add.container(0, 0, [btn, txt, powerTxt]);
+      const container = this.add.container(0, 0, [...btn.objects, txt, powerTxt]);
       this.attackButtons.push(container);
 
       if (!disabled) {
         btn.on('pointerdown', () => this.showAttackDetail(moveId, attacker));
-        btn.on('pointerover', () => btn.setFillStyle(hoverColor));
-        btn.on('pointerout', () => btn.setFillStyle(baseColor));
       }
     });
 
@@ -1103,24 +1133,18 @@ export class Battle extends Phaser.Scene {
     // den Zug beendet, ohne eine Attacke auszuführen.
     const rx = width - 92, ry = height - 56;
     const full = attacker.energy >= attacker.maxEnergy;
-    const baseFill = full ? 0x3a2d55 : 0x144a55;
-    const overFill = full ? 0x4d3a72 : 0x1d6678;
-    const stroke   = full ? 0xb98cff : 0x33ccff;
-    const rBtn = this.add.rectangle(rx, ry, 152, btnH, baseFill).setStrokeStyle(3, stroke);
-    const rTxt = this.add.text(rx, ry - 14, full ? '⏭️ Zug überspr.' : '🔋 Aufladen', {
-      fontSize: '17px', color: full ? '#e7d6ff' : '#bff0ff', fontStyle: 'bold',
-      stroke: '#000000', strokeThickness: 3, align: 'center',
+    const rBtn = new GameButton(this, rx, ry, 152, btnH, { fill: full ? 0x7a52d6 : 0x1f9ec4, radius: 18 });
+    const rTxt = this.add.text(rx, ry - 16, full ? '⏭️ Zug überspr.' : '🔋 Aufladen', {
+      fontSize: '17px', color: '#ffffff', fontStyle: '900',
+      stroke: '#10082a', strokeThickness: 4, align: 'center',
     }).setOrigin(0.5);
-    const rSub = this.add.text(rx, ry + 18, full ? 'Energie voll' : `⚡${Math.round(attacker.energy)}/${attacker.maxEnergy}`, {
-      fontSize: '15px', color: full ? '#c9b3ff' : '#aaccff', fontStyle: 'bold',
-      stroke: '#000000', strokeThickness: 2,
+    const rSub = this.add.text(rx, ry + 14, full ? 'Energie voll' : `⚡${Math.round(attacker.energy)}/${attacker.maxEnergy}`, {
+      fontSize: '15px', color: full ? '#efe4ff' : '#dff6ff', fontStyle: 'bold',
+      stroke: '#10082a', strokeThickness: 3,
     }).setOrigin(0.5);
-    const rContainer = this.add.container(0, 0, [rBtn, rTxt, rSub]);
+    const rContainer = this.add.container(0, 0, [...rBtn.objects, rTxt, rSub]);
     this.attackButtons.push(rContainer);
-    rBtn.setInteractive({ useHandCursor: true });
     rBtn.on('pointerdown', () => full ? this.onSkipTurnSelected(attacker) : this.onRechargeSelected(attacker));
-    rBtn.on('pointerover', () => rBtn.setFillStyle(overFill));
-    rBtn.on('pointerout', () => rBtn.setFillStyle(baseFill));
   }
 
   // Gruppe 3 — "Zug überspringen": beendet den Zug, ohne anzugreifen (nur wenn
@@ -1220,10 +1244,11 @@ export class Battle extends Phaser.Scene {
     // Schadens-Vorschau über den lebenden Gegnern.
     if (!moveDef.support) {
       for (const enemy of this.enemyCombatants.filter(c => c.currentHp > 0)) {
-        const home = this.avatarHomes.get(enemy.instanceId);
-        if (!home) continue;
+        const ctr = this.cardCenters.get(enemy.instanceId);
+        if (!ctr) continue;
         const dmg = this.expectedDamage(attacker, enemy, moveDef.element, moveDef.power);
-        const tag = this.add.text(home.x, home.y - 70, `-${dmg}`, {
+        // Preview sits just left of the enemy's card (never over the top bar).
+        const tag = this.add.text(ctr.x - Battle.CARD_W / 2 - 34, ctr.y, `-${dmg}`, {
           fontSize: '22px', color: '#ff6b6b', fontStyle: 'bold', stroke: '#000', strokeThickness: 4,
         }).setOrigin(0.5).setDepth(650);
         objs.push(tag);
@@ -1233,10 +1258,18 @@ export class Battle extends Phaser.Scene {
     // Detail-Panel unten.
     const panelW = 470, panelH = 188;
     const px = width / 2, py = height - 118;
-    const bg = this.add.rectangle(px, py, panelW, panelH, 0x0c0f18, 0.97).setStrokeStyle(2, 0xb98cff).setDepth(640);
+    const bg = this.add.graphics().setDepth(640);
+    bg.fillStyle(0x000000, 0.35);
+    bg.fillRoundedRect(px - panelW / 2 + 2, py - panelH / 2 + 6, panelW, panelH, 20);
+    bg.fillStyle(0x1b1550, 1);
+    bg.fillRoundedRect(px - panelW / 2, py - panelH / 2, panelW, panelH, 20);
+    bg.fillStyle(0x8f7bff, 0.16);
+    bg.fillRoundedRect(px - panelW / 2 + 4, py - panelH / 2 + 4, panelW - 8, 40, { tl: 16, tr: 16, bl: 6, br: 6 });
+    bg.lineStyle(2.5, 0x8b7bff, 1);
+    bg.strokeRoundedRect(px - panelW / 2, py - panelH / 2, panelW, panelH, 20);
     const title = this.add.text(px, py - panelH / 2 + 22,
       `${moveDef.targeting === 'aoe' ? '✺ ' : moveDef.support ? '✚ ' : ''}${moveDef.name}`, {
-      fontSize: '22px', color: '#e7d6ff', fontStyle: 'bold', stroke: '#000', strokeThickness: 3,
+      fontSize: '23px', color: '#ffd25a', fontStyle: '900', stroke: '#2a1460', strokeThickness: 5,
     }).setOrigin(0.5).setDepth(641);
     const desc = this.add.text(px, py - 18, moveDef.description || '—', {
       fontSize: '14px', color: '#c8d0e0', align: 'center', wordWrap: { width: panelW - 40 },
@@ -1260,18 +1293,14 @@ export class Battle extends Phaser.Scene {
 
     // Buttons.
     const by = py + panelH / 2 - 24;
-    const backBtn = this.add.rectangle(px - 110, by, 150, 40, 0x33303f).setStrokeStyle(2, 0x888899).setDepth(641).setInteractive({ useHandCursor: true });
-    const backTxt = this.add.text(px - 110, by, '← Zurück', { fontSize: '16px', color: '#ddddee', fontStyle: 'bold' }).setOrigin(0.5).setDepth(642);
-    const goBtn = this.add.rectangle(px + 110, by, 170, 40, 0x2d5a3a).setStrokeStyle(2, 0x77dd99).setDepth(641).setInteractive({ useHandCursor: true });
-    const goTxt = this.add.text(px + 110, by, '⚔️ Angreifen', { fontSize: '16px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5).setDepth(642);
+    const backBtn = new GameButton(this, px - 110, by, 150, 40, { fill: 0x5a5678, radius: 14 }).setDepth(641);
+    const backTxt = this.add.text(px - 110, by - 2, '← Zurück', { fontSize: '16px', color: '#ffffff', fontStyle: '900', stroke: '#10082a', strokeThickness: 3 }).setOrigin(0.5).setDepth(642);
+    const goBtn = new GameButton(this, px + 110, by, 170, 40, { fill: 0x45b52e, edge: 0xd8ffc8, radius: 14 }).setDepth(641);
+    const goTxt = this.add.text(px + 110, by - 2, '⚔️ Angreifen', { fontSize: '16px', color: '#ffffff', fontStyle: '900', stroke: '#1d5a12', strokeThickness: 4 }).setOrigin(0.5).setDepth(642);
     backBtn.on('pointerdown', () => { this.clearAttackButtons(); this.showAttackButtons(attacker); });
     goBtn.on('pointerdown', () => this.onMoveSelected(moveId, attacker));
-    backBtn.on('pointerover', () => backBtn.setFillStyle(0x444050));
-    backBtn.on('pointerout', () => backBtn.setFillStyle(0x33303f));
-    goBtn.on('pointerover', () => goBtn.setFillStyle(0x3d7a4f));
-    goBtn.on('pointerout', () => goBtn.setFillStyle(0x2d5a3a));
 
-    objs.push(bg, title, desc, stats, backBtn, backTxt, goBtn, goTxt);
+    objs.push(bg, title, desc, stats, ...backBtn.objects, backTxt, ...goBtn.objects, goTxt);
     // Alles in einem Container bündeln, damit clearAttackButtons() es aufräumt.
     this.attackButtons.push(this.add.container(0, 0, objs));
   }
@@ -1306,7 +1335,7 @@ export class Battle extends Phaser.Scene {
     const rarityRank = RARITY_RANK[def.rarity];
 
     this.state = 'MINIGAME_ACTIVE';
-    this.statusText.setText(`Executing ${moveDef.name}...`);
+    this.statusText.setText(`${moveDef.name} wird ausgeführt …`);
 
     // Gruppe 3 — Sound-Attacken nutzen das Rhythm-Minigame (thematisch passend);
     // alle anderen ihr deklariertes Minigame.
@@ -1430,18 +1459,13 @@ export class Battle extends Phaser.Scene {
   // Builds the top-right Speed-Up toggle and wires its tap handler.
   private createSpeedButton(width: number) {
     const x = width - 70, y = 30;
-    const bg = this.add.rectangle(x, y, 116, 30, 0x223355)
-      .setStrokeStyle(2, 0x66aaff)
-      .setInteractive({ useHandCursor: true })
-      .setDepth(200);
-    const label = this.add.text(x, y, '⏩ SPEED-UP', {
-      fontSize: '13px', color: '#cce4ff', fontStyle: 'bold',
+    const bg = new GameButton(this, x, y, 120, 32, { fill: 0x2f7be0, radius: 16 }).setDepth(200);
+    const label = this.add.text(x, y - 2, '⏩ SPEED-UP', {
+      fontSize: '13px', color: '#ffffff', fontStyle: '900', stroke: '#0e2a5a', strokeThickness: 3,
     }).setOrigin(0.5).setDepth(201);
     this.speedBtnBg = bg;
     this.speedBtnLabel = label;
     bg.on('pointerdown', () => this.toggleAutoBattle());
-    bg.on('pointerover', () => { if (!this.autoBattle) bg.setFillStyle(0x2d4470); });
-    bg.on('pointerout', () => { if (!this.autoBattle) bg.setFillStyle(0x223355); });
   }
 
   // Top-left flee button, mirroring the Speed-Up button on the right. Phones
@@ -1449,25 +1473,20 @@ export class Battle extends Phaser.Scene {
   // or losing. A first tap arms it ("Sicher?"), a second within 3s flees.
   private createFleeButton() {
     const x = 70, y = 30;
-    const bg = this.add.rectangle(x, y, 116, 30, 0x55222d)
-      .setStrokeStyle(2, 0xff6677)
-      .setInteractive({ useHandCursor: true })
-      .setDepth(200);
-    const label = this.add.text(x, y, '🏳️ FLIEHEN', {
-      fontSize: '13px', color: '#ffccd2', fontStyle: 'bold',
+    const bg = new GameButton(this, x, y, 120, 32, { fill: 0xc93a3a, radius: 16 }).setDepth(200);
+    const label = this.add.text(x, y - 2, '🏳️ FLIEHEN', {
+      fontSize: '13px', color: '#ffffff', fontStyle: '900', stroke: '#5a0e0e', strokeThickness: 3,
     }).setOrigin(0.5).setDepth(201);
     this.fleeBtnBg = bg;
     this.fleeBtnLabel = label;
     bg.on('pointerdown', () => this.onFleePressed());
-    bg.on('pointerover', () => { if (!this.fleeArmed) bg.setFillStyle(0x702d3a); });
-    bg.on('pointerout',  () => { if (!this.fleeArmed) bg.setFillStyle(0x55222d); });
   }
 
   private onFleePressed() {
     if (this.fleeArmed) { this.endBattle(false); return; }
     // Arm: ask for confirmation, auto-disarm after a few seconds.
     this.fleeArmed = true;
-    this.fleeBtnBg?.setFillStyle(0x992233).setStrokeStyle(2, 0xff99aa);
+    this.fleeBtnBg?.setStyle({ fill: 0xf05a28, edge: 0xffe0b0 });
     this.fleeBtnLabel?.setText('🏳️ SICHER?').setColor('#ffffff');
     this.fleeResetTimer?.remove();
     this.fleeResetTimer = this.time.delayedCall(3000, () => this.disarmFlee());
@@ -1477,23 +1496,25 @@ export class Battle extends Phaser.Scene {
     this.fleeArmed = false;
     this.fleeResetTimer?.remove();
     this.fleeResetTimer = undefined;
-    this.fleeBtnBg?.setFillStyle(0x55222d).setStrokeStyle(2, 0xff6677);
-    this.fleeBtnLabel?.setText('🏳️ FLIEHEN').setColor('#ffccd2');
+    this.fleeBtnBg?.setStyle({ fill: 0xc93a3a, edge: undefined });
+    this.fleeBtnLabel?.setText('🏳️ FLIEHEN').setColor('#ffffff');
   }
 
   private toggleAutoBattle() {
     this.autoBattle = !this.autoBattle;
     if (this.speedBtnBg && this.speedBtnLabel) {
-      this.speedBtnBg.setFillStyle(this.autoBattle ? 0x227744 : 0x223355);
-      this.speedBtnBg.setStrokeStyle(2, this.autoBattle ? 0x66ff99 : 0x66aaff);
+      this.speedBtnBg.setStyle({ fill: this.autoBattle ? 0x3aa62a : 0x2f7be0 });
       this.speedBtnLabel.setText(this.autoBattle ? '⏩ AUTO: AN' : '⏩ SPEED-UP');
-      this.speedBtnLabel.setColor(this.autoBattle ? '#ccffdd' : '#cce4ff');
     }
     // If we just switched on while the player is being asked to pick a move,
     // resolve that pending turn immediately.
-    if (this.autoBattle && this.awaitingPlayerInput && this.currentAttacker?.isPlayer) {
+    // The same applies while the player is choosing a target for a move: the
+    // auto-pilot takes over instead of leaving the target picker hanging.
+    const pickingTarget = this.targetOverlayObjects.length > 0;
+    if (this.autoBattle && (this.awaitingPlayerInput || pickingTarget) && this.currentAttacker?.isPlayer) {
       this.awaitingPlayerInput = false;
       this.clearAttackButtons();
+      this.clearTargetOverlays();
       this.autoPlayerTurn(this.currentAttacker);
     }
   }
@@ -1646,7 +1667,7 @@ export class Battle extends Phaser.Scene {
   private applyAttack(attacker: BattleCombatant, primaryTarget: BattleCombatant, move: MoveDef, score: number) {
     // Blind: a blinded attacker may miss the whole action.
     if (attacker.statusEffects.some(e => e.effect === 'Blind') && Math.random() < 0.3) {
-      this.log(`${attacker.name} missed!`);
+      this.log(`${attacker.name} verfehlt!`);
       return;
     }
 
@@ -1669,7 +1690,10 @@ export class Battle extends Phaser.Scene {
     if (targets.length === 0) return;
 
     // One lunge toward the enemy side no matter how many foes are struck.
-    this.playLunge(attacker.instanceId, attacker.isPlayer ? 'right' : 'left');
+    this.playLunge(attacker.instanceId, attacker.isPlayer ? 'right' : 'left', {
+      targetIds: targets.map(t => t.instanceId),
+      color: ELEMENT_COLORS[move.element as keyof typeof ELEMENT_COLORS] ?? 0xffffff,
+    });
 
     let totalDealt = 0;
     for (const target of targets) {
@@ -1742,13 +1766,18 @@ export class Battle extends Phaser.Scene {
 
     const onImpact = () => {
       if (toPos) this.spawnImpactBurst(toPos.x, toPos.y, moveColor);
-      this.playHitReaction(target.instanceId);
+      this.playHitReaction(target.instanceId, {
+        color: moveColor, big: superEffective || totalDmg >= 40, attackerId: attacker.instanceId,
+      });
       this.updateHpBar(target);
       this.showDamageText(target.instanceId, totalDmg, attacker.isPlayer ? 0xffffff : 0xff4444);
       // Bigger hits rock the whole arena.
       const shake = Math.min(0.012, 0.004 + totalDmg / 9000);
       if (superEffective || totalDmg >= 40) this.cameras.main.shake(180, shake);
-      if (superEffective && toPos) this.showEffectivenessText(toPos.x, toPos.y - 30, 'SUPER EFFEKTIV!', '#ffdd33');
+      if (this.use3d) {
+        if (superEffective) this.float3d(target.instanceId, 'SUPER EFFEKTIV!', '#ffdd33', 'sm');
+        else if (elementBonus < 0) this.float3d(target.instanceId, 'nicht sehr effektiv…', '#b8c4d4', 'sm');
+      } else if (superEffective && toPos) this.showEffectivenessText(toPos.x, toPos.y - 30, 'SUPER EFFEKTIV!', '#ffdd33');
       else if (elementBonus < 0 && toPos) this.showEffectivenessText(toPos.x, toPos.y - 30, 'nicht sehr effektiv…', '#99aabb');
     };
 
@@ -1772,7 +1801,7 @@ export class Battle extends Phaser.Scene {
         addStatusEffect(target, 'AtkUp', 2);
         addStatusEffect(target, 'DefUp', 2);
         addStatusEffect(target, 'Decay', 2);
-        this.log(`${target.name} goes MANIC — but begins to decay!`);
+        this.log(`${target.name} wird RASEND — beginnt aber zu zerfallen!`);
       } else {
         // addStatusEffect refreshes an existing effect instead of stacking
         // a duplicate, so each effect only ever appears once.
@@ -1784,7 +1813,7 @@ export class Battle extends Phaser.Scene {
     this.updateStatusDisplay(target);
     // AoE hits are summarised by the caller; single hits log their own line.
     if (!isAoe) {
-      this.log(`${attacker.name} → ${target.name}: ${move.name} for ${totalDmg} dmg (${Math.floor(score)}% acc)`);
+      this.log(`${attacker.name} → ${target.name}: ${move.name}, ${totalDmg} Schaden (${Math.floor(score)}%)`);
     }
     return totalDmg;
   }
@@ -1800,6 +1829,14 @@ export class Battle extends Phaser.Scene {
     // A weak result still does something; a strong one delivers the full effect.
     const scoreFactor = 0.5 + Math.min(1, Math.max(0, score) / 100) * 0.5; // 0.5 – 1.0
     const burstColor = caster.isPlayer ? 0x66ff99 : 0xff9966;
+    EventBus.emit(GameEvents.BATTLE_3D_CAST, {
+      casterId: caster.instanceId,
+      targetIds: targets.map(t => t.instanceId),
+      color: s.kind === 'heal' || s.kind === 'regen' ? 0x7dffa8
+        : s.kind === 'energize' ? 0x6fe3ff
+        : s.kind === 'shield' || s.kind === 'defBuff' ? 0x9fd8ff
+        : 0xffe07a,
+    });
 
     for (const ally of targets) {
       switch (s.kind) {
@@ -1866,6 +1903,7 @@ export class Battle extends Phaser.Scene {
 
   // Floating green "+N" heal number above an ally's card.
   private showHealText(instanceId: string, amount: number) {
+    if (this.use3d) { this.float3d(instanceId, `+${amount}`, '#66ff99', 'md'); return; }
     const center = this.cardCenters.get(instanceId);
     if (!center) return;
     const txt = this.add.text(center.x, center.y - 8, `+${amount}`, {
@@ -1882,6 +1920,7 @@ export class Battle extends Phaser.Scene {
 
   // Small floating label above an ally's card for non-heal support effects.
   private showSupportText(instanceId: string, label: string, color: string) {
+    if (this.use3d) { this.float3d(instanceId, label, color, 'sm'); return; }
     const center = this.cardCenters.get(instanceId);
     if (center) this.showEffectivenessText(center.x, center.y - 30, label, color);
   }
@@ -1938,7 +1977,9 @@ export class Battle extends Phaser.Scene {
       }).setOrigin(0.5).setDepth(901);
       this.tweens.add({ targets: ultTxt, y: src.y - 60, alpha: 0, duration: 1400, ease: 'Quad.in', onComplete: () => ultTxt.destroy() });
     }
-    this.playLunge(attacker.instanceId, attacker.isPlayer ? 'right' : 'left');
+    this.playLunge(attacker.instanceId, attacker.isPlayer ? 'right' : 'left', {
+      targetIds: [target.instanceId], color: ultColor, ult: true,
+    });
 
     // Vulnerable amplifies the ULT and a Shield soaks part of it, just like a
     // normal hit, so these effects stay consistent across every damage path.
@@ -1950,7 +1991,7 @@ export class Battle extends Phaser.Scene {
 
     target.currentHp = Math.max(0, target.currentHp - dmg);
     this.updateHpBar(target);
-    this.playHitReaction(target.instanceId);
+    this.playHitReaction(target.instanceId, { color: ultColor, big: true, attackerId: attacker.instanceId });
     // A big multi-ring elemental burst on the victim.
     const ctr0 = this.cardCenters.get(target.instanceId);
     if (ctr0) {
@@ -1960,7 +2001,8 @@ export class Battle extends Phaser.Scene {
     }
     // Gold damage number (larger than normal)
     const ctr = this.cardCenters.get(target.instanceId);
-    if (ctr) {
+    if (this.use3d) this.float3d(target.instanceId, `-${dmg}`, '#ffd700', 'lg');
+    else if (ctr) {
       const txt = this.add.text(ctr.x, ctr.y - 8, `-${dmg}`, {
         fontSize: '38px', color: '#ffd700', fontStyle: 'bold',
         stroke: '#000000', strokeThickness: 6,
@@ -1974,7 +2016,7 @@ export class Battle extends Phaser.Scene {
     attacker.ultCharge = 0;
     this.updateUltBar(attacker);
 
-    this.log(`⚡ ${attacker.name} ULTIMA → ${target.name}: ${dmg} dmg! (${Math.floor(score1)}%+${Math.floor(score2)}%)`);
+    this.log(`⚡ ${attacker.name} ULTIMA → ${target.name}: ${dmg} Schaden! (${Math.floor(score1)}%+${Math.floor(score2)}%)`);
 
     if (attacker.isPlayer) {
       const store = useGameStore.getState();
@@ -1996,8 +2038,9 @@ export class Battle extends Phaser.Scene {
     this.attackerArrow?.destroy();
     this.attackerArrow = null;
 
-    // Gold border on the active card
+    // Gold border on the active card (+ the 3D turn marker).
     this.cardBgs.get(c.instanceId)?.setStrokeStyle(4, 0xffd700);
+    EventBus.emit(GameEvents.BATTLE_3D_TURN, { id: c.instanceId });
 
     // Bouncing "AM ZUG" label just above the card
     const center = this.cardCenters.get(c.instanceId);
@@ -2022,38 +2065,66 @@ export class Battle extends Phaser.Scene {
     const targets = this.enemyCombatants.filter(c => c.currentHp > 0);
     if (targets.length === 0) return;
     this.statusText.setText('🎯 Wähle ein Ziel!');
+    EventBus.emit(GameEvents.BATTLE_3D_TARGETS, { ids: targets.map(t => t.instanceId) });
 
     for (const target of targets) {
       const center = this.cardCenters.get(target.instanceId);
       if (!center) continue;
       const cardW = 156, cardH = 84;
-      const overlay = this.add.rectangle(center.x, center.y, cardW, cardH, 0xff2200, 0.3)
-        .setStrokeStyle(3, 0xff6600)
+      const overlay = new CardFrame(this, center.x, center.y, Battle.CARD_W, cardH, 0xff2200, 0.2, 12, false)
+        .setStrokeStyle(3, 0xff7a3a)
         .setInteractive({ useHandCursor: true })
         .setDepth(100);
-      const label = this.add.text(center.x, center.y, '🎯 ANGRIFF', {
-        fontSize: '14px', color: '#ff8800', fontStyle: 'bold',
-        stroke: '#000000', strokeThickness: 3,
-      }).setOrigin(0.5).setDepth(101);
+      // Label sits beside the card so it never covers the name / HP line.
+      const label = this.add.text(center.x - cardW / 2 - 8, center.y, '🎯 ZIEL', {
+        fontSize: '15px', color: '#ffffff', fontStyle: '900',
+        stroke: '#a01a00', strokeThickness: 4,
+        backgroundColor: '#ff5a2a', padding: { x: 8, y: 4 },
+      }).setOrigin(1, 0.5).setDepth(101);
+      this.tweens.add({ targets: label, x: label.x - 6, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-      overlay.on('pointerover', () => overlay.setFillStyle(0xff4400, 0.5));
-      overlay.on('pointerout', () => overlay.setFillStyle(0xff2200, 0.3));
+      overlay.on('pointerover', () => overlay.setFill(0xff4400, 0.4));
+      overlay.on('pointerout', () => overlay.setFill(0xff2200, 0.2));
       overlay.on('pointerdown', () => {
         this.clearTargetOverlays();
         callback(target);
       });
-      this.targetOverlayObjects.push(overlay, label);
+      this.targetOverlayObjects.push(...overlay.objects, label);
+
+      // In the 3D arena the monster itself is tappable too.
+      if (this.use3d) {
+        const r = battle3DUnitRect(target.instanceId);
+        if (r) {
+          const cam = this.cameras.main;
+          const p0 = cam.getWorldPoint(this.scale.transformX(r.x), this.scale.transformY(r.y));
+          const p1 = cam.getWorldPoint(this.scale.transformX(r.x + r.w), this.scale.transformY(r.y + r.h));
+          const zone = this.add.zone((p0.x + p1.x) / 2, (p0.y + p1.y) / 2, Math.abs(p1.x - p0.x), Math.abs(p1.y - p0.y))
+            .setInteractive({ useHandCursor: true })
+            .setDepth(90);
+          zone.on('pointerdown', () => {
+            this.clearTargetOverlays();
+            callback(target);
+          });
+          this.targetOverlayObjects.push(zone);
+        }
+      }
     }
   }
 
   private clearTargetOverlays() {
+    if (this.targetOverlayObjects.length) EventBus.emit(GameEvents.BATTLE_3D_TARGETS, { ids: [] });
     for (const obj of this.targetOverlayObjects) {
+      this.tweens.killTweensOf(obj);
       (obj as { destroy(): void }).destroy();
     }
     this.targetOverlayObjects = [];
   }
 
   private showDamageText(instanceId: string, dmg: number, color: number) {
+    if (this.use3d) {
+      this.float3d(instanceId, `-${dmg}`, color === 0xffffff ? '#ffffff' : '#ff6b5a', 'md');
+      return;
+    }
     const center = this.cardCenters.get(instanceId);
     if (!center) return;
     const x = center.x;
@@ -2084,6 +2155,11 @@ export class Battle extends Phaser.Scene {
     });
   }
 
+  // Floating number / label over a combatant's 3D model.
+  private float3d(id: string, text: string, color: string, size: 'sm' | 'md' | 'lg') {
+    EventBus.emit(GameEvents.BATTLE_3D_FLOAT, { id, text, color, size });
+  }
+
   // Floating "SUPER EFFEKTIV!" / "nicht sehr effektiv" banner above a target.
   private showEffectivenessText(x: number, y: number, label: string, color: string) {
     const txt = this.add.text(x, y, label, {
@@ -2105,12 +2181,26 @@ export class Battle extends Phaser.Scene {
   }
 
   private endBattle(victory: boolean) {
+    EventBus.emit(GameEvents.BATTLE_3D_END, { victory });
     this.clearAttackButtons();
     this.detailOverlay?.destroy();
     this.detailOverlay = null;
     EventBus.off(GameEvents.MINIGAME_COMPLETE, this.onMinigameResult, this);
 
     const width = DESIGN_W, height = DESIGN_H;
+
+    // Clear the in-fight chrome so the result screen reads cleanly.
+    this.statusText.setText('');
+    this.attackerPulseTween?.stop();
+    this.attackerArrow?.destroy();
+    this.attackerArrow = null;
+    this.titleText?.setVisible(false);
+    for (const o of [this.speedBtnBg?.g, this.speedBtnBg?.zone, this.speedBtnLabel, this.fleeBtnBg?.g, this.fleeBtnBg?.zone, this.fleeBtnLabel]) {
+      (o as Phaser.GameObjects.Components.Visible | undefined)?.setVisible(false);
+    }
+    this.speedBtnBg?.zone.disableInteractive();
+    this.fleeBtnBg?.zone.disableInteractive();
+    this.autoBattle = false;
 
     // PvP-Arena: Ergebnis ans Backend melden (passt das Rating an) — bei Sieg
     // UND Niederlage. Best-effort; ein Fehlschlag blockiert die UI nicht.
@@ -2120,11 +2210,24 @@ export class Battle extends Phaser.Scene {
     }
 
     if (!victory) {
-      this.add.rectangle(width / 2, height / 2, 400, 200, 0x662222, 0.9)
-        .setStrokeStyle(3, 0xffffff);
-      this.add.text(width / 2, height / 2 - 40, 'DEFEAT', {
-        fontSize: '40px', color: '#ffffff', fontStyle: 'bold',
-      }).setOrigin(0.5);
+      this.add.rectangle(width / 2, height / 2, width * 3, height * 3, 0x000000, 0.5).setDepth(400);
+      const pw = 420, ph = 190;
+      const panel = this.add.graphics().setDepth(401);
+      panel.fillStyle(0x000000, 0.35);
+      panel.fillRoundedRect(width / 2 - pw / 2 + 3, height / 2 - ph / 2 + 8, pw, ph, 24);
+      panel.fillStyle(0x3a1530, 1);
+      panel.fillRoundedRect(width / 2 - pw / 2, height / 2 - ph / 2, pw, ph, 24);
+      panel.lineStyle(3, 0xff7a8a, 1);
+      panel.strokeRoundedRect(width / 2 - pw / 2, height / 2 - ph / 2, pw, ph, 24);
+      const title = this.add.text(width / 2, height / 2 - 34, 'NIEDERLAGE', {
+        fontFamily: TITLE_FONT, fontSize: '46px', color: '#ff8a8a',
+        stroke: '#3a0010', strokeThickness: 7,
+      }).setOrigin(0.5).setDepth(402);
+      this.add.text(width / 2, height / 2 + 28, 'Trainiere deine Monster und versuch es erneut!', {
+        fontSize: '15px', color: '#ffd6dc', fontStyle: 'bold', align: 'center', wordWrap: { width: pw - 40 },
+      }).setOrigin(0.5).setDepth(402);
+      title.setScale(0.6);
+      this.tweens.add({ targets: title, scale: 1, duration: 320, ease: 'Back.out' });
       this.showContinuePrompt(false);
       return;
     }
@@ -2155,10 +2258,13 @@ export class Battle extends Phaser.Scene {
     const baseDiamonds = Math.round((this.data_.rewardDiamonds ?? 0) * rewardMult);
 
     // Victory banner at the top; the wheel takes the centre of the screen.
-    this.add.text(width / 2, 70, '🏆 SIEG! 🏆', {
-      fontSize: '40px', color: '#ffd700', fontStyle: 'bold',
-      stroke: '#000000', strokeThickness: 5,
-    }).setOrigin(0.5);
+    const banner = this.add.text(width / 2, 64, '🏆 SIEG! 🏆', {
+      fontFamily: TITLE_FONT, fontSize: '54px', color: '#ffd25a',
+      stroke: '#5a2a00', strokeThickness: 8,
+    }).setOrigin(0.5).setDepth(510);
+    banner.setShadow(0, 4, 'rgba(0,0,0,0.5)', 8, true, true);
+    banner.setScale(0.4);
+    this.tweens.add({ targets: banner, scale: 1, duration: 420, ease: 'Back.out' });
 
     this.showRewardWheel(width, height, baseGold, baseXp, baseDiamonds);
   }
@@ -2227,23 +2333,23 @@ export class Battle extends Phaser.Scene {
 
     // Spin button.
     const btnY = cy + radius + 44;
-    const spinBg = this.add.rectangle(cx, btnY, 200, 46, 0x227744)
-      .setStrokeStyle(3, 0x66ff99).setInteractive({ useHandCursor: true }).setDepth(505);
-    const spinTxt = this.add.text(cx, btnY, '🎡  DREHEN', {
-      fontSize: '20px', color: '#ffffff', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3,
+    const spinBg = new GameButton(this, cx, btnY, 210, 50, { fill: 0x45b52e, edge: 0xd8ffc8, radius: 25 }).setDepth(505);
+    const spinTxt = this.add.text(cx, btnY - 2, '🎡  DREHEN', {
+      fontSize: '21px', color: '#ffffff', fontStyle: '900', stroke: '#1d5a12', strokeThickness: 5,
     }).setOrigin(0.5).setDepth(506);
-    spinBg.on('pointerover', () => spinBg.setFillStyle(0x2e9e5b));
-    spinBg.on('pointerout', () => spinBg.setFillStyle(0x227744));
+    const spinPulse = this.tweens.add({ targets: [spinBg.g, spinTxt], alpha: { from: 1, to: 0.8 }, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-    const hint = this.add.text(cx, btnY + 36, 'Drehe das Glücksrad für deine Belohnung!', {
-      fontSize: '13px', color: '#cccccc',
+    const hint = this.add.text(cx, btnY + 38, 'Drehe das Glücksrad für deine Belohnung!', {
+      fontSize: '14px', color: '#e8e4ff', fontStyle: 'bold', stroke: '#10082a', strokeThickness: 3,
     }).setOrigin(0.5).setDepth(506);
 
     let spun = false;
-    spinBg.once('pointerdown', () => {
+    spinBg.zone.once('pointerdown', () => {
       if (spun) return;
       spun = true;
-      spinBg.disableInteractive();
+      spinPulse.stop();
+      spinBg.g.setAlpha(1); spinTxt.setAlpha(1);
+      spinBg.setStyle({ disabled: true });
       spinTxt.setText('…');
       hint.setText('');
 
@@ -2278,9 +2384,9 @@ export class Battle extends Phaser.Scene {
           const rewardLine = `+${gold} 🪙   +${xp} XP`
             + (dia > 0 ? `   +${dia} 💎` : '');
           spinTxt.setVisible(false);
-          spinBg.setVisible(false);
+          spinBg.g.setVisible(false);
           const banner = this.add.text(cx, btnY - 4, rewardLine, {
-            fontSize: '22px', color: '#ffd700', fontStyle: 'bold', stroke: '#000', strokeThickness: 3,
+            fontSize: '24px', color: '#ffd25a', fontStyle: '900', stroke: '#2a1460', strokeThickness: 5,
           }).setOrigin(0.5).setDepth(506);
           banner.setScale(0.5);
           this.tweens.add({ targets: banner, scale: 1, duration: 250, ease: 'Back.out' });
@@ -2301,14 +2407,19 @@ export class Battle extends Phaser.Scene {
   // button, learn buttons) don't accidentally end the battle.
   private showContinuePrompt(victory: boolean) {
     const width = DESIGN_W, height = DESIGN_H;
-    this.add.text(width / 2, height - 30, 'Tippe zum Fortfahren', {
-      fontSize: '16px', color: '#aaaaaa',
+    const tap = this.add.text(width / 2, height - 30, 'Tippe zum Fortfahren', {
+      fontSize: '17px', color: '#ffffff', fontStyle: 'bold', stroke: '#10082a', strokeThickness: 4,
     }).setOrigin(0.5).setDepth(1200);
+    this.tweens.add({ targets: tap, alpha: { from: 1, to: 0.45 }, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-    this.input.once('pointerdown', () => {
-      EventBus.emit(GameEvents.BATTLE_ENDED, { victory });
-      this.scene.stop();
-      this.scene.resume('Island');
+    // Registered a beat later: when this prompt is opened from a tap (e.g. the
+    // second "Fliehen" tap), that same tap must not dismiss it instantly.
+    this.time.delayedCall(250, () => {
+      this.input.once('pointerdown', () => {
+        EventBus.emit(GameEvents.BATTLE_ENDED, { victory });
+        this.scene.stop();
+        this.scene.resume('Island');
+      });
     });
   }
 

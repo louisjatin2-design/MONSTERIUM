@@ -10,7 +10,6 @@ import { HatcheryPanel } from '@ui/components/HatcheryPanel';
 import { Pokedex } from '@ui/components/Pokedex';
 import { StoryMap } from '@ui/components/StoryMap';
 import { ShopPanel } from '@ui/components/ShopPanel';
-import { BattleHUD } from '@ui/components/BattleHUD';
 import { FarmPanel } from '@ui/components/FarmPanel';
 import { IslandsPanel } from '@ui/components/IslandsPanel';
 import { HatchConfirmPanel } from '@ui/components/HatchConfirmPanel';
@@ -35,6 +34,7 @@ import { UsernamePrompt } from '@ui/components/UsernamePrompt';
 import { RotateGate } from '@ui/components/RotateGate';
 import { World3D } from '@game/world3d/World3D';
 import { Battle3DStage } from '@game/world3d/Battle3DStage';
+import { battle3dRequested } from '@game/world3d/battle3dState';
 import { EventBus, GameEvents } from '@game/EventBus';
 import { useGameStore } from '@store/gameStore';
 import { useAuthStore, isSupabaseConfigured } from '@store/authStore';
@@ -218,10 +218,9 @@ function Game() {
   // canvas and routes clicks through the same EventBus events; Phaser is kept
   // underneath for battles. Set ?world3d=0 to fall back to the 2D Phaser island.
   const world3dEnabled = typeof location === 'undefined' || new URLSearchParams(location.search).get('world3d') !== '0';
-  // Optional Three.js battle arena (free camera + 3D models). Opt-in via
-  // ?battle3d=1 — it renders the fight's top region in 3D while the Phaser
-  // battle (underneath) keeps driving the logic + the bottom attack controls.
-  const battle3dEnabled = typeof location !== 'undefined' && new URLSearchParams(location.search).get('battle3d') === '1';
+  // Three.js battle arena (default). ?battle3d=0 falls back to the painted 2D
+  // arena of the Phaser battle scene.
+  const battle3dEnabled = battle3dRequested();
 
   const isBattleActive = activePanel?.type === 'battle';
   const hasPanelOpen   = activePanel !== null && !isBattleActive;
@@ -230,17 +229,17 @@ function Game() {
 
   return (
     <div style={{ position: 'fixed', top: 0, right: 0, bottom: 0, left: 0, overflow: 'hidden' }}>
+      {/* 3D battle arena — sits BEHIND the transparent Phaser canvas, which
+          keeps the fight logic and draws the 2D controls on top. Always
+          mounted (hidden between fights) so the first battle starts instantly. */}
+      {battle3dEnabled && <Battle3DStage active={isBattleActive} />}
+
       <PhaserGame ref={phaserRef} />
 
       {/* Real 3D overworld (opt-in via ?world3d=1). Sits above Phaser and hides
           while a battle is active so the Phaser battle screen shows through. */}
       {world3dEnabled && <World3D hidden={isBattleActive} />}
 
-      {/* Optional 3D battle arena — only while a battle is active. Covers the
-          top ~70% so the Phaser battle's bottom attack controls stay tappable. */}
-      {battle3dEnabled && isBattleActive && (
-        <Battle3DStage style={{ bottom: '30%' }} />
-      )}
 
       {/* Backdrop: dims Phaser (and the floating rails) when a panel is open,
           and closes the panel when the empty area is tapped. */}
@@ -410,7 +409,6 @@ function Game() {
         {activePanel?.type === 'teamSelect' && (
           <TeamSelectPanel battlePayload={activePanel.battlePayload} onClose={closePanel} />
         )}
-        {isBattleActive && <BattleHUD />}
       </div>
 
       {/* First-run onboarding flow */}
