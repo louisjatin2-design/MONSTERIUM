@@ -18,8 +18,8 @@ import {
   rechargeEnergy, incomingDamageMultiplier, applyShield, findTaunter,
 } from '@systems/BattleSystem';
 import { setupFixedViewport, DESIGN_W, DESIGN_H } from '@game/scenes/viewport';
-import { isBattle3DActive } from '@game/world3d/battle3dState';
-import { GameButton } from '@game/ui/gameButton';
+import { isBattle3DActive, battle3DUnitRect } from '@game/world3d/battle3dState';
+import { GameButton, CardFrame } from '@game/ui/gameButton';
 import { TITLE_FONT } from '@game/fonts';
 import { getOnlineService } from '../../net/onlineService';
 import { PVP_WIN_TROPHIES } from '../../net/pvp';
@@ -113,7 +113,7 @@ export class Battle extends Phaser.Scene {
   private ultScore1 = 0;
 
   // Target selection & attacker highlight
-  private cardBgs: Map<string, Phaser.GameObjects.Rectangle> = new Map();
+  private cardBgs: Map<string, CardFrame> = new Map();
   private selectedTarget: BattleCombatant | null = null;
   private targetOverlayObjects: Phaser.GameObjects.GameObject[] = [];
   private attackerArrow: Phaser.GameObjects.Text | null = null;
@@ -477,10 +477,10 @@ export class Battle extends Phaser.Scene {
 
     this.cardCenters.set(c.instanceId, { x, y });
 
-    const bg = this.add.rectangle(x, y, w, h, isPlayer ? 0x10304a : 0x461626, 0.88)
+    const bg = new CardFrame(this, x, y, w, h, isPlayer ? 0x183a78 : 0x5a1a34, 0.9, 12)
       .setStrokeStyle(boss ? 3 : 2, boss ? 0xffcc44 : (isPlayer ? 0x44ff44 : 0xff4444))
       .setInteractive({ useHandCursor: true });
-    objs.push(bg);
+    objs.push(...bg.objects);
     this.cardBgs.set(c.instanceId, bg);
     // Tapping a card opens its detail view (level, stats, attacks).
     bg.on('pointerdown', () => this.showCombatantDetail(c));
@@ -1335,7 +1335,7 @@ export class Battle extends Phaser.Scene {
     const rarityRank = RARITY_RANK[def.rarity];
 
     this.state = 'MINIGAME_ACTIVE';
-    this.statusText.setText(`Executing ${moveDef.name}...`);
+    this.statusText.setText(`${moveDef.name} wird ausgeführt …`);
 
     // Gruppe 3 — Sound-Attacken nutzen das Rhythm-Minigame (thematisch passend);
     // alle anderen ihr deklariertes Minigame.
@@ -2071,7 +2071,7 @@ export class Battle extends Phaser.Scene {
       const center = this.cardCenters.get(target.instanceId);
       if (!center) continue;
       const cardW = 156, cardH = 84;
-      const overlay = this.add.rectangle(center.x, center.y, cardW, cardH, 0xff2200, 0.22)
+      const overlay = new CardFrame(this, center.x, center.y, Battle.CARD_W, cardH, 0xff2200, 0.2, 12, false)
         .setStrokeStyle(3, 0xff7a3a)
         .setInteractive({ useHandCursor: true })
         .setDepth(100);
@@ -2083,13 +2083,31 @@ export class Battle extends Phaser.Scene {
       }).setOrigin(1, 0.5).setDepth(101);
       this.tweens.add({ targets: label, x: label.x - 6, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-      overlay.on('pointerover', () => overlay.setFillStyle(0xff4400, 0.5));
-      overlay.on('pointerout', () => overlay.setFillStyle(0xff2200, 0.3));
+      overlay.on('pointerover', () => overlay.setFill(0xff4400, 0.4));
+      overlay.on('pointerout', () => overlay.setFill(0xff2200, 0.2));
       overlay.on('pointerdown', () => {
         this.clearTargetOverlays();
         callback(target);
       });
-      this.targetOverlayObjects.push(overlay, label);
+      this.targetOverlayObjects.push(...overlay.objects, label);
+
+      // In the 3D arena the monster itself is tappable too.
+      if (this.use3d) {
+        const r = battle3DUnitRect(target.instanceId);
+        if (r) {
+          const cam = this.cameras.main;
+          const p0 = cam.getWorldPoint(this.scale.transformX(r.x), this.scale.transformY(r.y));
+          const p1 = cam.getWorldPoint(this.scale.transformX(r.x + r.w), this.scale.transformY(r.y + r.h));
+          const zone = this.add.zone((p0.x + p1.x) / 2, (p0.y + p1.y) / 2, Math.abs(p1.x - p0.x), Math.abs(p1.y - p0.y))
+            .setInteractive({ useHandCursor: true })
+            .setDepth(90);
+          zone.on('pointerdown', () => {
+            this.clearTargetOverlays();
+            callback(target);
+          });
+          this.targetOverlayObjects.push(zone);
+        }
+      }
     }
   }
 

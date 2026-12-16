@@ -23,7 +23,7 @@ import { attachMonsterModel } from './monsterModels';
 import { EVOLUTION_LEVELS } from '@systems/ProgressionSystem';
 import { createEnvironment, TIME_MODE_EVENT } from './environment';
 import { monsterSpec as worldMonsterSpec } from './monsterSpec';
-import { setBattle3DReady } from './battle3dState';
+import { setBattle3DReady, setBattle3DPicker } from './battle3dState';
 
 function stageForLevel(level: number): VisualStage {
   if (level >= EVOLUTION_LEVELS.Elder) return 'Elder';
@@ -745,9 +745,27 @@ export function Battle3DStage({ active }: { active: boolean }) {
     window.addEventListener('resize', onResize);
     onResize();
 
+    // Lets the Phaser scene turn the 3D monsters themselves into tap targets.
+    const projV = new THREE.Vector3();
+    setBattle3DPicker((id) => {
+      const u = units.get(id);
+      if (!u || u.fainted) return null;
+      const r = renderer.domElement.getBoundingClientRect();
+      const toScreen = (y: number) => {
+        projV.set(u.group.position.x, y, u.group.position.z).project(camera);
+        return { x: r.left + (projV.x * 0.5 + 0.5) * r.width, y: r.top + (-projV.y * 0.5 + 0.5) * r.height };
+      };
+      const foot = toScreen(FLOOR_Y);
+      const head = toScreen(FLOOR_Y + u.top);
+      const h = Math.max(40, foot.y - head.y);
+      const w = Math.max(50, h * 0.9);
+      return { x: foot.x - w / 2, y: head.y, w, h };
+    });
+
     return () => {
       cancelAnimationFrame(raf);
       setBattle3DReady(false);
+      setBattle3DPicker(null);
       resetRef.current = null;
       window.removeEventListener('resize', onResize);
       window.removeEventListener(TIME_MODE_EVENT, onTimeMode);

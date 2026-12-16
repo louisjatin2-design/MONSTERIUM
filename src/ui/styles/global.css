@@ -279,8 +279,13 @@ button, .btn, .monster-card, .close-btn {
    so its full-width row can never overflow the edges of a wide display. */
 .hud-bar {
   transform: scale(min(var(--ui-scale, 1), 1));
-  transform-origin: top center;
+  transform-origin: top left;
   transition: transform 0.15s ease;
+  /* Widen the bar by the inverse scale so, once shrunk, it still spans the
+     full screen (portrait left, settings gear right). */
+  right: auto !important;
+  width: calc(100% / min(var(--ui-scale, 1), 1));
+  box-sizing: border-box;
 }
 
 /* ── Floating side panel: right-anchored, collapses to full-width on mobile.

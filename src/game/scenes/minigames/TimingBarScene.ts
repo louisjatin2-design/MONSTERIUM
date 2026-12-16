@@ -47,22 +47,31 @@ export class TimingBarScene extends Phaser.Scene {
     addMinigameHeader(this, this.moveDef.name, 'Tippe (oder SPACE) wenn der Balken in der grünen Zone ist!');
 
     // Bar background — tall and bordered so the moving indicator reads clearly.
-    this.add.rectangle(width / 2, this.barY, this.barWidth + 12, 72, 0x222531)
-      .setStrokeStyle(4, 0x8893aa);
+    const frame = this.add.graphics();
+    const fw = this.barWidth + 16, fh = 78, fl = width / 2 - fw / 2, ft = this.barY - fh / 2;
+    frame.fillStyle(0x000000, 0.35);
+    frame.fillRoundedRect(fl + 2, ft + 6, fw, fh, 20);
+    frame.fillStyle(0x1b1550, 1);
+    frame.fillRoundedRect(fl, ft, fw, fh, 20);
+    frame.lineStyle(4, 0x8b7bff, 1);
+    frame.strokeRoundedRect(fl, ft, fw, fh, 20);
 
-    // Red zone (whole bar)
-    this.add.rectangle(width / 2, this.barY, this.barWidth, 60, 0xc62b2b);
+    // Red zone (whole bar) with a soft gloss on top.
+    this.add.rectangle(width / 2, this.barY, this.barWidth, 60, 0xd2383a);
+    this.add.rectangle(width / 2, this.barY - 17, this.barWidth, 14, 0xffffff, 0.12);
 
     // Green zone (shrinks with rarity) — keep a generous minimum so the timing
     // stays achievable on touch. Bright outline makes the goal obvious.
     const greenW = this.greenWidth();
-    this.greenZone = this.add.rectangle(width / 2, this.barY, greenW, 60, 0x29cc4a)
-      .setStrokeStyle(3, 0xbfffce);
+    this.greenZone = this.add.rectangle(width / 2, this.barY, greenW, 60, 0x3fd65a)
+      .setStrokeStyle(3, 0xe4ffd6);
+    // Pulse the target so it reads as "hit me".
+    this.tweens.add({ targets: this.greenZone, alpha: { from: 1, to: 0.78 }, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
     // Indicator — a thick bright bar that's easy to follow at speed.
-    this.indicator = this.add.rectangle(this.barX, this.barY, 14, 84, 0xffffff)
+    this.indicator = this.add.rectangle(this.barX, this.barY, 14, 88, 0xffffff)
       .setOrigin(0, 0.5)
-      .setStrokeStyle(2, 0x223344);
+      .setStrokeStyle(3, 0x10082a);
     this.indicatorPos = 0;
     this.speed = 260 + this.rarityRank * 55; // pixels per second (scaled for the wider bar)
 

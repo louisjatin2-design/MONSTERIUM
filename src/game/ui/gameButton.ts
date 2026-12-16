@@ -110,3 +110,78 @@ export class GameButton {
     g.strokeRoundedRect(left, top + press, w, h, r);
   }
 }
+
+// Rounded, glossy card backing with a restylable outline — a drop-in for the
+// plain Rectangle the battle cards used (same x/y/width/height and
+// setStrokeStyle API), with a Zone for input.
+export class CardFrame {
+  readonly g: Phaser.GameObjects.Graphics;
+  readonly zone: Phaser.GameObjects.Zone;
+  private strokeW = 2;
+  private strokeC = 0xffffff;
+
+  constructor(
+    scene: Phaser.Scene,
+    public readonly x: number,
+    public readonly y: number,
+    public readonly width: number,
+    public readonly height: number,
+    private fill: number,
+    private fillAlpha = 0.92,
+    private radius = 12,
+    private shadow = true,
+  ) {
+    this.g = scene.add.graphics();
+    this.zone = scene.add.zone(x, y, width, height);
+    this.draw();
+  }
+
+  get objects(): Phaser.GameObjects.GameObject[] { return [this.g, this.zone]; }
+
+  setStrokeStyle(width: number, color: number) {
+    this.strokeW = width;
+    this.strokeC = color;
+    this.draw();
+    return this;
+  }
+
+  setInteractive(cfg?: Phaser.Types.Input.InputConfiguration) {
+    this.zone.setInteractive(cfg);
+    return this;
+  }
+
+  setFill(color: number, alpha = this.fillAlpha) {
+    this.fill = color;
+    this.fillAlpha = alpha;
+    this.draw();
+    return this;
+  }
+
+  setDepth(d: number) {
+    this.g.setDepth(d);
+    this.zone.setDepth(d);
+    return this;
+  }
+
+  on(event: string, fn: () => void) {
+    this.zone.on(event, fn);
+    return this;
+  }
+
+  private draw() {
+    const { x, y, width: w, height: h, radius: r } = this;
+    const left = x - w / 2, top = y - h / 2;
+    const g = this.g;
+    g.clear();
+    if (this.shadow) {
+      g.fillStyle(0x000000, 0.28);
+      g.fillRoundedRect(left + 2, top + 4, w, h, r);
+    }
+    g.fillStyle(this.fill, this.fillAlpha);
+    g.fillRoundedRect(left, top, w, h, r);
+    g.fillStyle(0xffffff, 0.08);
+    g.fillRoundedRect(left + 3, top + 3, w - 6, h * 0.42, { tl: r - 2, tr: r - 2, bl: 4, br: 4 });
+    g.lineStyle(this.strokeW, this.strokeC, 1);
+    g.strokeRoundedRect(left, top, w, h, r);
+  }
+}
