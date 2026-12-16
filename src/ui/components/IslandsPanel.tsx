@@ -4,6 +4,7 @@ import { ISLAND_DEFS } from '@data/islands';
 import { EventBus, GameEvents } from '@game/EventBus';
 import { HelpButton } from './HelpButton';
 import '../styles/global.css';
+import { elementLabel } from '@data/labels';
 
 interface IslandsPanelProps { onClose: () => void; }
 
@@ -74,7 +75,7 @@ export function IslandsContent({ onClose }: { onClose: () => void }) {
                   </span>
                   {island.buffElement && (
                     <span style={{ fontSize: 11, color: '#ffd700', marginLeft: 8 }}>
-                      +{island.buffElement}-Bonus
+                      +{elementLabel(island.buffElement)}-Bonus
                     </span>
                   )}
                 </div>

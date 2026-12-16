@@ -7,6 +7,7 @@ import { ELEMENT_CSS_COLORS } from '@data/elements';
 import { MONSTER_EMOJI } from '@data/monsterEmoji';
 import { HelpButton } from './HelpButton';
 import '../styles/global.css';
+import { rarityLabel } from '@data/labels';
 
 interface Props {
   instanceId: string;
@@ -63,7 +64,7 @@ export function MonsterPlacementPanel({ instanceId, purchased, onClose }: Props)
           </div>
           Lv {monster.level}{(monster.rankStars ?? 0) > 0 ? ` · ${'★'.repeat(monster.rankStars ?? 0)}` : ''}
           <span className="rarity-badge" style={{ background: RARITY_COLORS[def.rarity], color: '#000', marginLeft: 6 }}>
-            {def.rarity}
+            {rarityLabel(def.rarity)}
           </span>
         </div>
       </div>

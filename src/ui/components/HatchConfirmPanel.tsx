@@ -6,6 +6,7 @@ import { ELEMENT_CSS_COLORS } from '@data/elements';
 import { EventBus, GameEvents } from '@game/EventBus';
 import { HelpButton } from './HelpButton';
 import '../styles/global.css';
+import { elementsLabel, rarityLabel } from '@data/labels';
 
 interface HatchConfirmPanelProps {
   eggId: string;
@@ -70,10 +71,10 @@ export function HatchConfirmPanel({ eggId, onClose }: HatchConfirmPanelProps) {
 
       <div style={{ marginBottom: 10 }}>
         <span className="rarity-badge" style={{ background: RARITY_COLORS[def.rarity], color: '#000' }}>
-          {def.rarity}
+          {rarityLabel(def.rarity)}
         </span>
         <span style={{ fontSize: 12, color: '#bbb', marginLeft: 6 }}>
-          {def.elements.join(' / ')}
+          {elementsLabel(def.elements)}
         </span>
       </div>
 

@@ -60,7 +60,7 @@ export class MashButtonScene extends Phaser.Scene {
     const btnY = height - 150;
     const btn = this.add.circle(width / 2, btnY, 96, 0xe8a845)
       .setStrokeStyle(6, 0xffd070).setInteractive({ useHandCursor: true });
-    this.add.text(width / 2, btnY, 'MASH', {
+    this.add.text(width / 2, btnY, 'TIPPEN!', {
       fontSize: '40px', color: '#3a1a00', fontStyle: 'bold',
     }).setOrigin(0.5);
 
@@ -100,7 +100,7 @@ export class MashButtonScene extends Phaser.Scene {
     const ratio = Math.min(1, this.taps / this.target);
     const score = Math.floor(ratio * 100);
     const width = DESIGN_W, height = DESIGN_H;
-    const label = score >= 90 ? 'PERFECT!' : score >= 60 ? 'GREAT!' : score >= 30 ? 'OK' : 'WEAK!';
+    const label = score >= 90 ? 'PERFEKT!' : score >= 60 ? 'SUPER!' : score >= 30 ? 'OK' : 'SCHWACH!';
     const color = score >= 80 ? '#5dff5d' : score >= 40 ? '#ffc23d' : '#ff5a5a';
     addResultBanner(this, width / 2, height / 2 - 110, `${label} (${score}%)`, color);
     this.input.keyboard?.removeAllListeners('keydown-SPACE');

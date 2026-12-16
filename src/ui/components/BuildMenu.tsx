@@ -4,6 +4,7 @@ import { BUILDING_DEFS, BUILDABLE_BUILDING_IDS } from '@data/buildings';
 import { EventBus, GameEvents } from '@game/EventBus';
 import { HelpButton } from './HelpButton';
 import '../styles/global.css';
+import { elementLabel } from '@data/labels';
 
 interface BuildMenuProps {
   // Optional: set when the menu is opened by tapping a specific land tile.
@@ -57,9 +58,9 @@ export function BuildMenu({ tileX, tileY, onClose, onStartPlacement }: BuildMenu
           'Größere Lebensräume (Elite, Mythic, Transcendental) sind riesig, fassen aber nur ein einziges Monster.',
         ]}
       />
-      <div className="panel-title">🏗️ Build Menu</div>
+      <div className="panel-title">🏗️ Baumenü</div>
       <div style={{ fontSize: 12, color: '#aaa', marginBottom: 12 }}>
-        {tileX != null && tileY != null && <>Tile ({tileX}, {tileY}) — </>}
+        {tileX != null && tileY != null && <>Feld ({tileX}, {tileY}) — </>}
         Gold: <span className="gold-text">{gold}</span>
       </div>
 
@@ -92,9 +93,9 @@ export function BuildMenu({ tileX, tileY, onClose, onStartPlacement }: BuildMenu
               </div>
               <div style={{ fontSize: 11, color: '#888', marginTop: 4 }}>{def.description}</div>
               <div style={{ fontSize: 11, color: '#666', marginTop: 4 }}>
-                Size: {def.tilesW}×{def.tilesH} tiles
-                {def.buildTimeSec > 0 && ` · Build: ${def.buildTimeSec}s`}
-                {def.linkedElement && ` · Element: ${def.linkedElement}`}
+                Größe: {def.tilesW}×{def.tilesH} Felder
+                {def.buildTimeSec > 0 && ` · Bauzeit: ${def.buildTimeSec}s`}
+                {def.linkedElement && ` · Element: ${elementLabel(def.linkedElement)}`}
               </div>
               {locked && (
                 <div style={{ fontSize: 11, color: '#ff9955', marginTop: 4, fontWeight: 700 }}>

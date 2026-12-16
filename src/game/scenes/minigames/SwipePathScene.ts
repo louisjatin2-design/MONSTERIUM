@@ -125,7 +125,7 @@ export class SwipePathScene extends Phaser.Scene {
     const hits = this.nodes.filter(n => n.hit).length;
     const score = Math.floor((hits / this.nodes.length) * 100);
     const width = DESIGN_W, height = DESIGN_H;
-    const label = score >= 100 ? 'PERFECT!' : score >= 60 ? 'GREAT!' : score >= 30 ? 'OK' : 'MISS!';
+    const label = score >= 100 ? 'PERFEKT!' : score >= 60 ? 'SUPER!' : score >= 30 ? 'OK' : 'DANEBEN!';
     const color = score >= 80 ? '#5dff5d' : score >= 40 ? '#ffc23d' : '#ff5a5a';
     addResultBanner(this, width / 2, height - 64, `${label} (${score}%)`, color);
     this.time.delayedCall(700, () => {

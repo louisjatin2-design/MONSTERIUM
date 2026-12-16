@@ -112,7 +112,7 @@ export class AimClickScene extends Phaser.Scene {
     const ratio = this.currentRadius / this.initialRadius;
     const score = Math.floor(40 + ratio * 60); // 40–100
 
-    const label = score >= 90 ? 'PERFECT!' : score >= 70 ? 'GREAT!' : 'HIT!';
+    const label = score >= 90 ? 'PERFEKT!' : score >= 70 ? 'SUPER!' : 'TREFFER!';
     const scoreColor = score >= 80 ? '#5dff5d' : '#ffc23d';
     addResultBanner(this, width / 2, height / 2, `${label} (${score}%)`, scoreColor);
 
@@ -126,7 +126,7 @@ export class AimClickScene extends Phaser.Scene {
     if (this.completed) return;
     this.completed = true;
     const width = DESIGN_W, height = DESIGN_H;
-    addResultBanner(this, width / 2, height / 2, 'MISS! (0%)', '#ff5a5a');
+    addResultBanner(this, width / 2, height / 2, 'DANEBEN! (0%)', '#ff5a5a');
     this.time.delayedCall(700, () => {
       EventBus.emit(GameEvents.MINIGAME_COMPLETE, { score: 0 });
       this.scene.stop();

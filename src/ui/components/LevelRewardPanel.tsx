@@ -6,6 +6,7 @@ import { MONSTER_EMOJI } from '@data/monsterEmoji';
 import { RARITY_COLORS } from '@data/rarities';
 import { HelpButton } from './HelpButton';
 import '../styles/global.css';
+import { rarityLabel } from '@data/labels';
 
 interface LevelRewardPanelProps { onClose: () => void; }
 
@@ -92,7 +93,7 @@ export function LevelRewardPanel({ onClose }: LevelRewardPanelProps) {
                 {eggDef && (
                   <span style={{ color: RARITY_COLORS[eggDef.rarity], display: 'flex', alignItems: 'center', gap: 3 }}>
                     🥚 {MONSTER_EMOJI[reward.eggDefId!]} {eggDef.name}
-                    <span style={{ fontSize: 10, opacity: 0.8 }}>({eggDef.rarity})</span>
+                    <span style={{ fontSize: 10, opacity: 0.8 }}>({rarityLabel(eggDef.rarity)})</span>
                   </span>
                 )}
               </div>

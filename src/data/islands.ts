@@ -7,9 +7,9 @@ function row(...vals: (0|1)[]): boolean[] {
 export const ISLAND_DEFS: Record<string, IslandDef> = {
   emerald_isle: {
     id: 'emerald_isle',
-    name: 'Emerald Isle',
+    name: 'Smaragdinsel',
     unlockCondition: 'starter',
-    theme: 'Lush green island — the birthplace of MONSTERIUM.',
+    theme: 'Üppig grüne Insel — der Geburtsort von MONSTERIUM.',
     tileMask: [
       row(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
       row(0,0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0),
@@ -42,12 +42,12 @@ export const ISLAND_DEFS: Record<string, IslandDef> = {
   },
   volcanic_peak: {
     id: 'volcanic_peak',
-    name: 'Volcanic Peak',
+    name: 'Vulkangipfel',
     unlockCondition: 'purchase',
     goldCost: 5000,
     diamondCost: 50,
     buffElement: 'Fire',
-    theme: 'A volcano island that supercharges Fire and Darkness monsters.',
+    theme: 'Eine Vulkaninsel, die Feuer- und Dunkelheits-Monster aufheizt.',
     // Bold hexagonal plateau — a sharp, angular silhouette unlike the others.
     tileMask: [
       row(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
@@ -76,12 +76,12 @@ export const ISLAND_DEFS: Record<string, IslandDef> = {
   },
   ocean_depths: {
     id: 'ocean_depths',
-    name: 'Ocean Depths',
+    name: 'Meerestiefen',
     unlockCondition: 'purchase',
     goldCost: 5000,
     diamondCost: 50,
     buffElement: 'Water',
-    theme: 'An underwater coral island that amplifies Water and Ice monsters.',
+    theme: 'Eine Koralleninsel unter Wasser, die Wasser- und Eis-Monster verstärkt.',
     // Cross / plus shape — long arms reaching out into the deep.
     tileMask: [
       row(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
@@ -110,12 +110,12 @@ export const ISLAND_DEFS: Record<string, IslandDef> = {
   },
   whispering_woods: {
     id: 'whispering_woods',
-    name: 'Whispering Woods',
+    name: 'Flüsterwald',
     unlockCondition: 'purchase',
     goldCost: 4000,
     diamondCost: 40,
     buffElement: 'Plant',
-    theme: 'An overgrown forest island that nurtures Plant and Poison monsters.',
+    theme: 'Eine überwucherte Waldinsel, die Pflanzen- und Gift-Monster nährt.',
     // Soft, organic blob — a wild tangle of greenery.
     tileMask: [
       row(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
@@ -146,12 +146,12 @@ export const ISLAND_DEFS: Record<string, IslandDef> = {
   },
   sky_sanctuary: {
     id: 'sky_sanctuary',
-    name: 'Sky Sanctuary',
+    name: 'Himmelsrefugium',
     unlockCondition: 'purchase',
     goldCost: 6000,
     diamondCost: 60,
     buffElement: 'Air',
-    theme: 'A floating sky island that lifts Air and Electric monsters higher.',
+    theme: 'Eine schwebende Himmelsinsel, die Luft- und Elektro-Monster beflügelt.',
     // Sharp diamond silhouette suspended in the clouds.
     tileMask: [
       row(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
@@ -179,12 +179,12 @@ export const ISLAND_DEFS: Record<string, IslandDef> = {
   },
   crystal_caverns: {
     id: 'crystal_caverns',
-    name: 'Crystal Caverns',
+    name: 'Kristallhöhlen',
     unlockCondition: 'purchase',
     goldCost: 9000,
     diamondCost: 90,
     buffElement: 'Crystal',
-    theme: 'A glittering gem island that resonates with Crystal and Metal monsters.',
+    theme: 'Eine glitzernde Edelsteininsel, die mit Kristall- und Metall-Monstern schwingt.',
     // Faceted gem — a tall, angular crystal cut.
     tileMask: [
       row(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
@@ -213,12 +213,12 @@ export const ISLAND_DEFS: Record<string, IslandDef> = {
   },
   void_rift: {
     id: 'void_rift',
-    name: 'Void Rift',
+    name: 'Leerenriss',
     unlockCondition: 'purchase',
     goldCost: 15000,
     diamondCost: 150,
     buffElement: 'Void',
-    theme: 'A shattered ring of dark stone that empowers Void and Cosmos monsters.',
+    theme: 'Ein zerbrochener Ring aus dunklem Stein, der Leere- und Kosmos-Monster stärkt.',
     // Hollow ring with a yawning rift at its heart.
     tileMask: [
       row(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),

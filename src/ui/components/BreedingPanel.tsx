@@ -9,6 +9,7 @@ import { EventBus, GameEvents } from '@game/EventBus';
 import type { ActiveBreeding } from '@gtypes/game';
 import { HelpButton } from './HelpButton';
 import '../styles/global.css';
+import { rarityLabel } from '@data/labels';
 
 interface BreedingPanelProps { onClose: () => void; }
 
@@ -269,7 +270,7 @@ function OutcomeRow({ defId, probability, isHybrid }: { defId: string; probabili
       <span style={{ fontSize: 13 }}>
         {isHybrid && '✨ '}{def.name}
         <span className="rarity-badge" style={{ background: RARITY_COLORS[def.rarity], color: '#000', marginLeft: 4 }}>
-          {def.rarity}
+          {rarityLabel(def.rarity)}
         </span>
       </span>
       <span style={{ fontSize: 12, color: '#aaa' }}>{(probability * 100).toFixed(1)}%</span>
@@ -317,7 +318,7 @@ function MonsterSelector({ label, value, onChange, monsters, exclude }: {
           const def = MONSTER_DEFS[m.defId];
           return (
             <option key={m.instanceId} value={m.instanceId}>
-              {m.name} (Lv {m.level} {def?.rarity})
+              {m.name} (Lv {m.level} {rarityLabel(def?.rarity)})
             </option>
           );
         })}

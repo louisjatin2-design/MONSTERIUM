@@ -10,6 +10,7 @@ import { RARITY_RANK } from '@data/rarities';
 import { HelpButton } from './HelpButton';
 import { AchievementsContent } from './AchievementsPanel';
 import '../styles/global.css';
+import { questCategoryLabel } from '@data/labels';
 
 interface QuestPanelProps { onClose: () => void; }
 
@@ -92,7 +93,7 @@ export function QuestPanel({ onClose }: QuestPanelProps) {
             <div style={{ display: 'flex', gap: 4, marginTop: 10, flexWrap: 'wrap' }}>
               <CatChip label="Alle" active={filter === 'All'} onClick={() => setFilter('All')} />
               {QUEST_CATEGORIES.map(c => (
-                <CatChip key={c} label={c} active={filter === c} onClick={() => setFilter(c)} />
+                <CatChip key={c} label={questCategoryLabel(c)} active={filter === c} onClick={() => setFilter(c)} />
               ))}
             </div>
           </>

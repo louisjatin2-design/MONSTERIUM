@@ -81,7 +81,8 @@ export default function App() {
   // Beim Start eine evtl. abgelaufene Supabase-Session erneuern (oder ausloggen).
   useEffect(() => { void restoreSession(); }, [restoreSession]);
   // Mit konfiguriertem Backend ist ein echtes Konto (Supabase-Session) Pflicht.
-  const authed = !!currentUser && (!isSupabaseConfigured() || !!session);
+  const isGuest = useAuthStore(s => s.isGuest);
+  const authed = !!currentUser && (!isSupabaseConfigured() || !!session || isGuest);
   if (!authed) return <LoginScreen />;
   // Online-Konto ohne sauberen Username (z. B. Alt-Konto mit E-Mail) → abfragen.
   const shownName = displayName ?? currentUser ?? '';

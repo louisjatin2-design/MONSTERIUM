@@ -40,13 +40,20 @@ function uid(): string {
 // the auth store flips it via activateSaveFor() on login/logout.
 const SAVE_KEY = 'monsterium-save';
 
+// Eigener Spielstand-Namespace für den Gast-Zugang. Das „#“ kann in keinem
+// Online-Benutzernamen vorkommen (und ist lokal gesperrt), daher kollidiert der
+// Gast-Spielstand nie mit einem echten Konto auf demselben Gerät.
+export const GUEST_SAVE_ID = '#gast';
+
 // On a fresh page load, figure out who was logged in last (the auth store
 // persists currentUser) so we hydrate from the right account's save.
 function readPersistedUser(): string | null {
   try {
     const raw = localStorage.getItem('monsterium-auth');
     if (!raw) return null;
-    return JSON.parse(raw)?.state?.currentUser ?? null;
+    const st = JSON.parse(raw)?.state;
+    if (st?.isGuest && st?.currentUser) return GUEST_SAVE_ID;
+    return st?.currentUser ?? null;
   } catch {
     return null;
   }

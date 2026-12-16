@@ -10,7 +10,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['ember', 'gust', 'rock_slam', 'inferno'],
     trait: 'Tough',
     breedCompatibility: ['aquapup', 'voltkit'],
-    lore: 'Born from a dying ember in an ancient volcano, Flameling carries the last spark of a forgotten fire god. It never stops burning.',
+    lore: 'Geboren aus erlöschender Glut in einem uralten Vulkan, trägt Flameling den letzten Funken eines vergessenen Feuergottes in sich. Es hört nie auf zu brennen.',
     evolutionStages: ['Flameling', 'Flamejaw', 'Pyrolord'],
   },
   aquapup: {
@@ -22,7 +22,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['aquajet', 'gust', 'frost_bite', 'tidal_wave'],
     trait: 'Lucky',
     breedCompatibility: ['flameling', 'frostpaw'],
-    lore: 'Found in the deepest ocean trenches, Aquapup can hold its breath for a century. Ancient sailors mistook it for a sea spirit.',
+    lore: 'Aquapup wurde in den tiefsten Gräben des Ozeans gefunden und kann ein Jahrhundert lang die Luft anhalten. Alte Seefahrer hielten es für einen Meeresgeist.',
     evolutionStages: ['Aquapup', 'Tidalfang', 'Oceanwyrm'],
   },
   voltkit: {
@@ -34,7 +34,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['spark', 'gust', 'aquajet', 'thunderbolt'],
     trait: 'Swift',
     breedCompatibility: ['flameling', 'zephyrling'],
-    lore: 'A living battery that generates 10,000 volts at birth. Power lines near its habitat are often fried.',
+    lore: 'Eine lebende Batterie, die schon bei der Geburt 10.000 Volt erzeugt. Stromleitungen in der Nähe seines Lebensraums brennen oft durch.',
     evolutionStages: ['Voltkit', 'Strikefox', 'Thundergod'],
   },
   pebblor: {
@@ -46,7 +46,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['quake', 'rock_slam', 'ember', 'gust'],
     trait: 'Tough',
     breedCompatibility: ['ironhide', 'crystaldrake'],
-    lore: 'An ancient stone golem that formed over millennia. Each pebble on its body is a piece of its soul.',
+    lore: 'Ein uralter Steingolem, der über Jahrtausende entstanden ist. Jeder Kiesel an seinem Körper ist ein Stück seiner Seele.',
     evolutionStages: ['Pebblor', 'Bouldrak', 'Terratitan'],
   },
   zephyrling: {
@@ -58,7 +58,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['gust', 'spark', 'aquajet', 'tornado'],
     trait: 'Swift',
     breedCompatibility: ['voltkit', 'stormbeak'],
-    lore: 'It exists at the edge between wind and thought. Some say Zephyrling is simply a draft of air that learned to dream.',
+    lore: 'Es existiert an der Grenze zwischen Wind und Gedanke. Manche sagen, Zephyrling sei nur ein Luftzug, der zu träumen gelernt hat.',
     evolutionStages: ['Zephyrling', 'Galeborn', 'Stormweaver'],
   },
   frostpaw: {
@@ -70,7 +70,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['frost_bite', 'aquajet', 'quake', 'blizzard'],
     trait: 'None',
     breedCompatibility: ['aquapup', 'glaciara'],
-    lore: 'Frostpaw hibernates for 99 years and wakes for one winter. During that winter, no fire burns within a mile of it.',
+    lore: 'Frostpaw hält 99 Jahre Winterschlaf und erwacht für einen einzigen Winter. In diesem Winter brennt im Umkreis von einer Meile kein Feuer.',
     evolutionStages: ['Frostpaw', 'Glacefang', 'Permafrost'],
   },
   shadowfox: {
@@ -82,7 +82,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['shadow_strike', 'expose', 'spark', 'soul_drain'],
     trait: 'Berserk',
     breedCompatibility: ['voidspecter', 'glitchfiend'],
-    lore: 'A fox that passed through a shadow realm and never fully returned. Half its body exists in another dimension.',
+    lore: 'Ein Fuchs, der durch ein Schattenreich wanderte und nie ganz zurückkehrte. Die Hälfte seines Körpers existiert in einer anderen Dimension.',
     evolutionStages: ['Shadowfox', 'Darkprowler', 'Voidhunter'],
   },
   luminos: {
@@ -94,7 +94,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['holy_ray', 'psy_blast', 'radiant_nova', 'mend'],
     trait: 'Guardian',
     breedCompatibility: ['angelfire', 'cosmolord'],
-    lore: 'The first light born after the great darkness. Luminos was worshipped by an entire civilization before they vanished.',
+    lore: 'Das erste Licht nach der großen Dunkelheit. Luminos wurde von einer ganzen Zivilisation verehrt, bevor sie spurlos verschwand.',
     evolutionStages: ['Luminos', 'Brightborne', 'Luminary'],
   },
   venomscale: {
@@ -106,7 +106,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['venom_fang', 'quake', 'ember', 'soul_drain'],
     trait: 'None',
     breedCompatibility: ['blazecroc'],
-    lore: 'Its scales contain a toxin so powerful that scientists have named 7 new chemicals after extracting it.',
+    lore: 'Seine Schuppen enthalten ein so starkes Gift, dass Forscher nach seiner Untersuchung sieben neue Chemikalien benannt haben.',
     evolutionStages: ['Venomscale', 'Toxidrak', 'Venenomoth'],
   },
   ironhide: {
@@ -118,7 +118,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['metal_crush', 'aegis', 'earthquake', 'iron_wall'],
     trait: 'Tough',
     breedCompatibility: ['pebblor', 'crystaldrake'],
-    lore: 'A war machine that gained sentience after absorbing the wills of a thousand fallen knights.',
+    lore: 'Eine Kriegsmaschine, die ein Bewusstsein erlangte, nachdem sie den Willen tausend gefallener Ritter aufgesogen hatte.',
     evolutionStages: ['Ironhide', 'Steelguard', 'Titanius'],
   },
   psychoveil: {
@@ -130,7 +130,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['psy_blast', 'shadow_strike', 'holy_ray', 'void_tear'],
     trait: 'Echo',
     breedCompatibility: ['cosmolord', 'timewyrm'],
-    lore: 'Psychoveil feeds on nightmares. Those who sleep near it often wake with no memory of their dreams — or themselves.',
+    lore: 'Psychoveil ernährt sich von Albträumen. Wer in seiner Nähe schläft, erwacht oft ohne Erinnerung an seine Träume — oder an sich selbst.',
     evolutionStages: ['Psychoveil', 'Mindshade', 'Psyoverlord'],
   },
   blazecroc: {
@@ -142,7 +142,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['inferno', 'rock_slam', 'flame_tempest', 'battle_roar'],
     trait: 'Berserk',
     breedCompatibility: ['venomscale', 'angelfire'],
-    lore: 'Born in the gladiatorial pits of a lost empire, Blazecroc has never known defeat. It fights even in its sleep.',
+    lore: 'Geboren in den Gladiatorengruben eines verlorenen Imperiums, hat Blazecroc nie eine Niederlage erlebt. Es kämpft sogar im Schlaf.',
     evolutionStages: ['Blazecroc', 'Emberknight', 'Infernodrake'],
   },
   glaciara: {
@@ -154,7 +154,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['blizzard', 'tidal_wave', 'permafrost_nova', 'healing_spring'],
     trait: 'Tough',
     breedCompatibility: ['frostpaw', 'aquapup'],
-    lore: 'A glacier that walked out of the arctic sea. Scientists believe Glaciara is 10,000 years old and still growing.',
+    lore: 'Ein Gletscher, der aus dem Polarmeer an Land stieg. Forscher glauben, Glaciara sei 10.000 Jahre alt und wachse immer noch.',
     evolutionStages: ['Glaciara', 'Frostqueen', 'Glacialord'],
   },
   stormbeak: {
@@ -166,7 +166,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['thunderbolt', 'tornado', 'thunderstorm', 'tempest_gale'],
     trait: 'Swift',
     breedCompatibility: ['voltkit', 'zephyrling'],
-    lore: 'Stormbeak was born inside a hurricane. It navigates by lightning bolt and roosted on the eye of every great storm in history.',
+    lore: 'Stormbeak wurde in einem Hurrikan geboren. Es navigiert anhand von Blitzen und hat im Auge jedes großen Sturms der Geschichte gerastet.',
     evolutionStages: ['Stormbeak', 'Cyclonewing', 'Stormgod'],
   },
   voidspecter: {
@@ -178,7 +178,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['void_tear', 'shadow_strike', 'soul_drain', 'psy_blast'],
     trait: 'Mania',
     breedCompatibility: ['shadowfox', 'timewyrm'],
-    lore: 'It slipped through a crack between universes. Voidspecter does not actually exist in this dimension — you just think you see it.',
+    lore: 'Es schlüpfte durch einen Riss zwischen den Universen. Voidspecter existiert in dieser Dimension eigentlich gar nicht — du glaubst nur, es zu sehen.',
     evolutionStages: ['Voidspecter', 'Riftwraith', 'Voidlord'],
   },
   angelfire: {
@@ -190,7 +190,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['holy_ray', 'inferno', 'judgment_day', 'divine_renewal'],
     trait: 'Guardian',
     breedCompatibility: ['luminos', 'blazecroc'],
-    lore: 'A seraph cast out of the celestial realm for refusing to judge mortals. Now it fights alongside them, burning away evil with holy fire.',
+    lore: 'Ein Seraph, verstoßen aus dem Himmelsreich, weil er sich weigerte, über Sterbliche zu richten. Nun kämpft er an ihrer Seite und brennt das Böse mit heiligem Feuer fort.',
     evolutionStages: ['Angelfire', 'Seraphflame', 'Celestiarch'],
   },
   crystaldrake: {
@@ -202,7 +202,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['crystal_spear', 'metal_crush', 'blizzard', 'rock_slam'],
     trait: 'Tough',
     breedCompatibility: ['pebblor', 'ironhide'],
-    lore: 'A dragon whose body crystallized after sleeping in a gemstone mine for an eon. Its scales are now priceless — and unbreakable.',
+    lore: 'Ein Drache, dessen Körper kristallisierte, nachdem er ein Zeitalter lang in einer Edelsteinmine schlief. Seine Schuppen sind nun unbezahlbar — und unzerbrechlich.',
     evolutionStages: ['Crystaldrake', 'Gemwyrm', 'Prismadragon'],
   },
   timewyrm: {
@@ -214,7 +214,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['time_stop', 'void_tear', 'psy_blast', 'glitch_burst'],
     trait: 'Echo',
     breedCompatibility: ['cosmolord', 'voidspecter'],
-    lore: 'Timewyrm exists simultaneously at the beginning and end of all things. It has already seen how your story ends — and says nothing.',
+    lore: 'Timewyrm existiert zugleich am Anfang und am Ende aller Dinge. Es weiß schon, wie deine Geschichte endet — und schweigt.',
     evolutionStages: ['Timewyrm', 'Chronoserpent', 'Aeonsovereign'],
   },
   glitchfiend: {
@@ -226,7 +226,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['glitch_burst', 'void_tear', 'shadow_strike', 'soul_drain'],
     trait: 'Mania',
     breedCompatibility: ['shadowfox', 'voidspecter'],
-    lore: 'A corruption in the world\'s code that gained awareness. Glitchfiend cannot be fully perceived — your eyes slide off its true form.',
+    lore: 'Ein Fehler im Code der Welt, der ein Bewusstsein erlangt hat. Glitchfiend lässt sich nie ganz erfassen — dein Blick rutscht an seiner wahren Gestalt ab.',
     evolutionStages: ['Glitchfiend', 'Corruptus', 'Errorlord'],
   },
   cosmolord: {
@@ -238,7 +238,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['void_tear', 'holy_ray', 'galaxy_storm', 'void_collapse'],
     trait: 'Lucky',
     breedCompatibility: ['timewyrm', 'luminos'],
-    lore: 'It is the universe dreaming of itself. Cosmolord was present at the first star\'s birth and will witness the last one\'s death. It has chosen you — for reasons unknown.',
+    lore: 'Es ist das Universum, das von sich selbst träumt. Cosmolord war bei der Geburt des ersten Sterns dabei und wird den Tod des letzten erleben. Es hat dich erwählt — aus unbekannten Gründen.',
     evolutionStages: ['Cosmolord', 'Galaxarch', 'Omnisovereign'],
   },
 
@@ -252,7 +252,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['void_tear', 'shadow_strike', 'rift_rend', 'soul_drain'],
     trait: 'Swift',
     breedCompatibility: ['shadowfox', 'voidspecter'],
-    lore: 'The first thing to crawl out of the Rift. A Riftling is a hole in the world that learned to walk — small, curious, and slowly unravelling everything it touches.',
+    lore: 'Das Erste, was aus dem Riss kroch. Ein Riftling ist ein Loch in der Welt, das laufen gelernt hat — klein, neugierig und dabei, alles aufzulösen, was es berührt.',
     evolutionStages: ['Riftling', 'Riftstalker', 'Riftmaw'],
   },
   cinderwarden: {
@@ -264,7 +264,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['holy_ray', 'inferno', 'ember', 'crystal_spear'],
     trait: 'Guardian',
     breedCompatibility: ['angelfire', 'flameling'],
-    lore: 'A keeper who walked into the Rift to seal it and came back burning with holy fire. The Cinderwarden stands between the corruption and everything you love.',
+    lore: 'Ein Wächter, der in den Riss ging, um ihn zu versiegeln, und brennend vor heiligem Feuer zurückkehrte. Der Cinderwarden steht zwischen der Verderbnis und allem, was du liebst.',
     evolutionStages: ['Cinderwarden', 'Emberbastion', 'Dawnsentinel'],
   },
   glitchspawn: {
@@ -276,7 +276,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['glitch_burst', 'static_overload', 'void_tear', 'shadow_strike'],
     trait: 'Mania',
     breedCompatibility: ['glitchfiend', 'voltkit'],
-    lore: 'A monster the Glitch half-finished. Glitchspawn flickers between forms, never sure which one is real — and neither are you.',
+    lore: 'Ein Monster, das der Glitch nur halb fertiggestellt hat. Glitchspawn flackert zwischen Gestalten und weiß nie, welche echt ist — und du auch nicht.',
     evolutionStages: ['Glitchspawn', 'Fracturefiend', 'Nullbeast'],
   },
   chronomoth: {
@@ -288,7 +288,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['time_stop', 'tornado', 'gust', 'psy_blast'],
     trait: 'Echo',
     breedCompatibility: ['timewyrm', 'zephyrling'],
-    lore: 'It beats its wings once a century, and a century passes. The Chronomoth drifted out of the Rift carrying yesterdays that never happened.',
+    lore: 'Es schlägt einmal im Jahrhundert mit den Flügeln, und ein Jahrhundert vergeht. Die Chronomoth trieb aus dem Riss heraus, beladen mit Gestern, die nie geschehen sind.',
     evolutionStages: ['Chronomoth', 'Aeonwing', 'Eternalux'],
   },
   hollowking: {
@@ -300,7 +300,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     availableMoveIds: ['void_tear', 'glitch_burst', 'soul_drain', 'shadow_strike'],
     trait: 'Berserk',
     breedCompatibility: ['voidspecter', 'glitchfiend'],
-    lore: 'When the Rift first opened, something on the other side was already wearing a crown. The Hollowking remembers a kingdom that the Glitch erased — and wants it back.',
+    lore: 'Als sich der Riss zum ersten Mal öffnete, trug etwas auf der anderen Seite bereits eine Krone. Der Hollowking erinnert sich an ein Königreich, das der Glitch ausgelöscht hat — und will es zurück.',
     evolutionStages: ['Hollowking', 'Voidmonarch', 'Oblivion Sovereign'],
   },
   // ═══════════════════════════════════════════════════════════════════════════
@@ -311,7 +311,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 280, attack: 100, defense: 110, speed: 80, energy: 100 },
     availableMoveIds: ['ember', 'quake', 'rock_slam', 'inferno'],
     trait: 'Fireproof', breedCompatibility: ['pebblor', 'flameling'],
-    lore: 'Born inside a cooling lava flow, Magmite\'s shell grows harder with each heating. It sleeps inside active volcanoes.',
+    lore: 'Geboren in einem erkaltenden Lavastrom, wird Magmites Panzer mit jeder Erhitzung härter. Es schläft in aktiven Vulkanen.',
     evolutionStages: ['Magmite', 'Lavacrag', 'Volcanoth'],
   },
   puffcloud: {
@@ -319,7 +319,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 260, attack: 110, defense: 70, speed: 125, energy: 100 },
     availableMoveIds: ['gust', 'aquajet', 'spark', 'tornado'],
     trait: 'Swift', breedCompatibility: ['zephyrling', 'stormbeak'],
-    lore: 'A wisp of sky that gained consciousness high in the atmosphere. It rains gently when happy and storms violently when sad.',
+    lore: 'Ein Hauch Himmel, der hoch oben in der Atmosphäre ein Bewusstsein erlangte. Ist es glücklich, regnet es sanft — ist es traurig, tobt ein Sturm.',
     evolutionStages: ['Puffcloud', 'Cumulus', 'Stormcloud'],
   },
   shroomling: {
@@ -327,7 +327,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 290, attack: 100, defense: 105, speed: 90, energy: 100 },
     availableMoveIds: ['thorn_whip', 'regrowth', 'venom_fang', 'briar_storm'],
     trait: 'None', breedCompatibility: ['venomscale', 'pebblor'],
-    lore: 'A tiny mushroom creature that releases spores when frightened. The spores cause vivid hallucinations for three days.',
+    lore: 'Ein winziges Pilzwesen, das bei Angst Sporen freisetzt. Die Sporen lösen drei Tage lang lebhafte Halluzinationen aus.',
     evolutionStages: ['Shroomling', 'Mycelord', 'Sporeking'],
   },
   sandcrawler: {
@@ -335,7 +335,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 330, attack: 105, defense: 125, speed: 75, energy: 100 },
     availableMoveIds: ['sand_blast', 'quake', 'rock_slam', 'crystal_spear'],
     trait: 'Tough', breedCompatibility: ['pebblor', 'ironhide'],
-    lore: 'A desert creature with crystallized sand armor. It swims through dunes as easily as a fish through water.',
+    lore: 'Ein Wüstenwesen mit einem Panzer aus kristallisiertem Sand. Es schwimmt so mühelos durch Dünen wie ein Fisch durchs Wasser.',
     evolutionStages: ['Sandcrawler', 'Dunestrider', 'Desertlord'],
   },
   bellbat: {
@@ -343,7 +343,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 270, attack: 115, defense: 80, speed: 115, energy: 100 },
     availableMoveIds: ['sonic_boom', 'gust', 'spark', 'tornado'],
     trait: 'Lucky', breedCompatibility: ['zephyrling', 'voltkit'],
-    lore: 'Every wingbeat produces a crystal-clear tone. Colonies of Bellbat create natural symphonies heard for miles.',
+    lore: 'Jeder Flügelschlag erzeugt einen glasklaren Ton. Bellbat-Kolonien erschaffen natürliche Sinfonien, die man meilenweit hört.',
     evolutionStages: ['Bellbat', 'Resonwing', 'Choruswarden'],
   },
   copperpaw: {
@@ -351,7 +351,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 310, attack: 110, defense: 130, speed: 75, energy: 100 },
     availableMoveIds: ['metal_crush', 'rock_slam', 'quake', 'spark'],
     trait: 'Tough', breedCompatibility: ['ironhide', 'crystaldrake'],
-    lore: 'Its paws are made of solid copper ore. Ancient smiths worshipped it as the source of all metalwork.',
+    lore: 'Seine Pfoten bestehen aus massivem Kupfererz. Alte Schmiede verehrten es als Ursprung aller Metallkunst.',
     evolutionStages: ['Copperpaw', 'Ironpaw', 'Titanpaw'],
   },
   mistyfin: {
@@ -359,7 +359,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 290, attack: 108, defense: 88, speed: 112, energy: 100 },
     availableMoveIds: ['aquajet', 'gust', 'frost_bite', 'tidal_wave'],
     trait: 'Swift', breedCompatibility: ['aquapup', 'zephyrling'],
-    lore: 'Half aquatic, half aerial, Mistyfin leaps between ocean waves and clouds with equal ease.',
+    lore: 'Halb Wasser-, halb Luftwesen, springt Mistyfin mühelos zwischen Meereswellen und Wolken hin und her.',
     evolutionStages: ['Mistyfin', 'Spraybird', 'Oceanwing'],
   },
   demonkit: {
@@ -367,7 +367,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 295, attack: 125, defense: 85, speed: 100, energy: 100 },
     availableMoveIds: ['demon_slash', 'ember', 'shadow_strike', 'hellfire'],
     trait: 'Berserk', breedCompatibility: ['shadowfox', 'flameling'],
-    lore: 'A juvenile demon that escaped from a minor infernal realm. It is surprisingly playful — until cornered.',
+    lore: 'Ein junger Dämon, der aus einem kleinen Höllenreich entkommen ist. Er ist überraschend verspielt — bis man ihn in die Enge treibt.',
     evolutionStages: ['Demonkit', 'Hellpup', 'Demonarch'],
   },
   puglist: {
@@ -375,7 +375,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 320, attack: 120, defense: 100, speed: 90, energy: 100 },
     availableMoveIds: ['combat_rush', 'provoke', 'lacerate', 'finishing_blow'],
     trait: 'None', breedCompatibility: ['blazecroc', 'ironhide'],
-    lore: 'A natural-born fighter with fists of stone. It trains from birth, never resting until it has beaten every challenger.',
+    lore: 'Ein geborener Kämpfer mit Fäusten aus Stein. Er trainiert seit seiner Geburt und ruht nicht, bis er jeden Herausforderer besiegt hat.',
     evolutionStages: ['Puglist', 'Brawlrak', 'Combatking'],
   },
   prismwing: {
@@ -383,7 +383,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 275, attack: 112, defense: 98, speed: 100, energy: 100 },
     availableMoveIds: ['crystal_spear', 'gust', 'holy_ray', 'blizzard'],
     trait: 'None', breedCompatibility: ['crystaldrake', 'luminos'],
-    lore: 'Its wings refract light into dazzling rainbows. Prismwing is considered an omen of good fortune in many cultures.',
+    lore: 'Seine Flügel brechen das Licht zu schillernden Regenbögen. In vielen Kulturen gilt Prismwing als Glücksbote.',
     evolutionStages: ['Prismwing', 'Gembird', 'Crystalphoenix'],
   },
   glacierpup: {
@@ -391,7 +391,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 305, attack: 108, defense: 115, speed: 88, energy: 100 },
     availableMoveIds: ['frost_bite', 'aquajet', 'blizzard', 'gust'],
     trait: 'None', breedCompatibility: ['frostpaw', 'glaciara'],
-    lore: 'Found sliding down glaciers for fun. Glacierpup can lower the temperature of a room simply by entering it.',
+    lore: 'Man findet es, wie es zum Spaß Gletscher hinunterrutscht. Glacierpup kühlt einen Raum ab, sobald es ihn betritt.',
     evolutionStages: ['Glacierpup', 'Iciclaw', 'Frostmaw'],
   },
   lightfly: {
@@ -399,7 +399,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 265, attack: 105, defense: 82, speed: 122, energy: 100 },
     availableMoveIds: ['holy_ray', 'gust', 'spark', 'divine_light'],
     trait: 'Lucky', breedCompatibility: ['luminos', 'angelfire'],
-    lore: 'A firefly that absorbed pure starlight. Its glow heals minor wounds and banishes nightmares.',
+    lore: 'Ein Glühwürmchen, das reines Sternenlicht aufgesogen hat. Sein Leuchten heilt kleine Wunden und vertreibt Albträume.',
     evolutionStages: ['Lightfly', 'Radiantwing', 'Starlancer'],
   },
   demonpup: {
@@ -407,7 +407,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 300, attack: 118, defense: 90, speed: 95, energy: 100 },
     availableMoveIds: ['demon_slash', 'shadow_strike', 'ember', 'soul_drain'],
     trait: 'None', breedCompatibility: ['demonkit', 'shadowfox'],
-    lore: 'Often mistaken for a normal puppy until its tiny horns grow in. It sneezes fire when excited.',
+    lore: 'Oft für einen gewöhnlichen Welpen gehalten, bis ihm die kleinen Hörner wachsen. Wenn es aufgeregt ist, niest es Feuer.',
     evolutionStages: ['Demonpup', 'Hellhound', 'Devilarch'],
   },
 
@@ -419,7 +419,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 310, attack: 138, defense: 90, speed: 118, energy: 100 },
     availableMoveIds: ['shadow_strike', 'psy_blast', 'soul_drain', 'void_tear'],
     trait: 'Echo', breedCompatibility: ['psychoveil', 'shadowfox'],
-    lore: 'It feeds on forgotten memories. Those near Hauntwhisper wake with gaps in their past they can never explain.',
+    lore: 'Es ernährt sich von vergessenen Erinnerungen. Wer Hauntwhisper nahekommt, erwacht mit Lücken in der Vergangenheit, die er nie erklären kann.',
     evolutionStages: ['Hauntwhisper', 'Specter', 'Phantomlord'],
   },
   thornback: {
@@ -427,7 +427,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 295, attack: 128, defense: 112, speed: 100, energy: 100 },
     availableMoveIds: ['thorn_whip', 'venom_fang', 'briar_storm', 'rock_slam'],
     trait: 'None', breedCompatibility: ['venomscale', 'shroomling'],
-    lore: 'Its thorns inject a paralytic toxin derived from ancient rainforest plants. Scientists seek it to develop antidotes.',
+    lore: 'Seine Dornen spritzen ein lähmendes Gift aus uralten Regenwaldpflanzen. Forscher suchen es, um Gegengifte zu entwickeln.',
     evolutionStages: ['Thornback', 'Briarserpent', 'Poisontree'],
   },
   cindergolem: {
@@ -435,7 +435,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 370, attack: 125, defense: 145, speed: 65, energy: 100 },
     availableMoveIds: ['ember', 'rock_slam', 'quake', 'inferno'],
     trait: 'Tough', breedCompatibility: ['magmite', 'pebblor'],
-    lore: 'A golem forged in the heart of a dying star that crashed to earth. Every step scorches the ground beneath it.',
+    lore: 'Ein Golem, geschmiedet im Herzen eines sterbenden Sterns, der auf die Erde stürzte. Jeder Schritt versengt den Boden unter ihm.',
     evolutionStages: ['Cindergolem', 'Ashcolosus', 'Magmawall'],
   },
   aquawitch: {
@@ -443,7 +443,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 300, attack: 140, defense: 95, speed: 115, energy: 100 },
     availableMoveIds: ['arcane_blast', 'aquajet', 'tidal_wave', 'spell_surge'],
     trait: 'Lucky', breedCompatibility: ['aquapup', 'psychoveil'],
-    lore: 'A sorceress who merged with the ocean in her quest for immortality. She now controls tides with a whisper.',
+    lore: 'Eine Zauberin, die auf der Suche nach Unsterblichkeit mit dem Ozean verschmolz. Heute lenkt sie die Gezeiten mit einem Flüstern.',
     evolutionStages: ['Aquawitch', 'Tidalsorceress', 'Oceanarch'],
   },
   sandshark: {
@@ -451,7 +451,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 320, attack: 142, defense: 100, speed: 120, energy: 100 },
     availableMoveIds: ['sand_blast', 'quake', 'dune_crush', 'rock_slam'],
     trait: 'Swift', breedCompatibility: ['sandcrawler', 'pebblor'],
-    lore: 'It hunts by sensing vibrations in sand. An entire oasis can vanish overnight after a Sandshark sets up den.',
+    lore: 'Er jagt, indem er Erschütterungen im Sand spürt. Ganze Oasen können über Nacht verschwinden, wenn sich ein Sandshark dort niederlässt.',
     evolutionStages: ['Sandshark', 'Drakejaws', 'Sandsovereign'],
   },
   sonicbat: {
@@ -459,7 +459,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 285, attack: 135, defense: 85, speed: 140, energy: 100 },
     availableMoveIds: ['sonic_boom', 'gust', 'tornado', 'resonance'],
     trait: 'Swift', breedCompatibility: ['bellbat', 'zephyrling'],
-    lore: 'Its echolocation range extends to 50 kilometres. Sonicbat navigates entire continents without ever opening its eyes.',
+    lore: 'Seine Echoortung reicht 50 Kilometer weit. Sonicbat durchquert ganze Kontinente, ohne je die Augen zu öffnen.',
     evolutionStages: ['Sonicbat', 'Reverbwing', 'Soundquake'],
   },
   marbleguard: {
@@ -467,7 +467,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 370, attack: 118, defense: 155, speed: 65, energy: 100 },
     availableMoveIds: ['metal_crush', 'crystal_spear', 'rock_slam', 'quake'],
     trait: 'Guardian', breedCompatibility: ['ironhide', 'crystaldrake'],
-    lore: 'Ancient statues that came to life after absorbing a millennium of prayers. Marbleguard is immovable when protecting something it loves.',
+    lore: 'Uralte Statuen, die zum Leben erwachten, nachdem sie tausend Jahre lang Gebete aufgenommen hatten. Beschützt Marbleguard etwas, das es liebt, ist es nicht zu bewegen.',
     evolutionStages: ['Marbleguard', 'Crystalsentinel', 'Gemsovereign'],
   },
   devilhorn: {
@@ -475,7 +475,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 335, attack: 148, defense: 90, speed: 108, energy: 100 },
     availableMoveIds: ['demon_slash', 'inferno', 'hellfire', 'soul_drain'],
     trait: 'Berserk', breedCompatibility: ['demonkit', 'blazecroc'],
-    lore: 'Its horns conduct hellfire. Ancient texts warn that even looking at Devilhorn directly can sear your retinas.',
+    lore: 'Seine Hörner leiten Höllenfeuer. Alte Schriften warnen, dass schon ein direkter Blick auf Devilhorn die Netzhaut versengen kann.',
     evolutionStages: ['Devilhorn', 'Hellwarden', 'Demonfury'],
   },
   plantwhip: {
@@ -483,7 +483,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 300, attack: 138, defense: 100, speed: 112, energy: 100 },
     availableMoveIds: ['thorn_whip', 'venom_fang', 'briar_storm', 'soul_drain'],
     trait: 'Mania', breedCompatibility: ['thornback', 'venomscale'],
-    lore: 'When harmed, Plantwhip releases pheromones that drive it into a frenzy. An injured one is ten times as dangerous.',
+    lore: 'Wird Plantwhip verletzt, setzt es Duftstoffe frei, die es in Raserei versetzen. Ein verwundetes Exemplar ist zehnmal so gefährlich.',
     evolutionStages: ['Plantwhip', 'Vinemaniac', 'Forestfury'],
   },
   cobrapoison: {
@@ -491,7 +491,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 295, attack: 140, defense: 100, speed: 118, energy: 100 },
     availableMoveIds: ['venom_fang', 'combat_rush', 'soul_drain', 'finishing_blow'],
     trait: 'None', breedCompatibility: ['venomscale', 'puglist'],
-    lore: 'A fighting cobra that coats its striking fist in venom before every match. It has never lost a tournament.',
+    lore: 'Eine kämpfende Kobra, die vor jedem Duell ihre Schlagfaust mit Gift überzieht. Sie hat noch nie ein Turnier verloren.',
     evolutionStages: ['Cobrapoison', 'Venomlancer', 'Toxicknight'],
   },
   cosmicpup: {
@@ -499,7 +499,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 310, attack: 130, defense: 100, speed: 120, energy: 100 },
     availableMoveIds: ['cosmic_ray', 'gust', 'psy_blast', 'void_tear'],
     trait: 'Lucky', breedCompatibility: ['cosmolord', 'luminos'],
-    lore: 'A fragment of a nebula that condensed into a puppy. Stardust trails from its paws wherever it walks.',
+    lore: 'Ein Stück Nebel, das sich zu einem Welpen verdichtet hat. Wo es läuft, zieht es eine Spur aus Sternenstaub hinter sich her.',
     evolutionStages: ['Cosmicpup', 'Starborn', 'Nebulawyrm'],
   },
   riftwalker: {
@@ -507,7 +507,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 305, attack: 132, defense: 98, speed: 125, energy: 100 },
     availableMoveIds: ['void_tear', 'time_stop', 'shadow_strike', 'psy_blast'],
     trait: 'Echo', breedCompatibility: ['timewyrm', 'voidspecter'],
-    lore: 'It walks between seconds, existing briefly in adjacent moments simultaneously. Its true form is impossible to photograph.',
+    lore: 'Es wandelt zwischen den Sekunden und existiert kurz in mehreren Momenten zugleich. Seine wahre Gestalt lässt sich unmöglich fotografieren.',
     evolutionStages: ['Riftwalker', 'Chronorift', 'Temporalvoid'],
   },
   holybird: {
@@ -515,7 +515,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 315, attack: 120, defense: 115, speed: 130, energy: 100 },
     availableMoveIds: ['divine_light', 'holy_ray', 'gust', 'tornado'],
     trait: 'Guardian', breedCompatibility: ['luminos', 'angelfire'],
-    lore: 'It nests at the top of the world\'s highest mountains where angels pass. Its feathers are said to grant one wish.',
+    lore: 'Es nistet auf den Gipfeln der höchsten Berge der Welt, wo Engel vorbeiziehen. Man sagt, seine Federn erfüllen einen Wunsch.',
     evolutionStages: ['Holybird', 'Sanctiwing', 'Divinearch'],
   },
   magmatoad: {
@@ -523,7 +523,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 330, attack: 132, defense: 108, speed: 88, energy: 100 },
     availableMoveIds: ['ember', 'venom_fang', 'inferno', 'soul_drain'],
     trait: 'None', breedCompatibility: ['magmite', 'venomscale'],
-    lore: 'A toad that mutated near a volcanic hot spring. Its skin secretes lava-hot venom that dissolves metal.',
+    lore: 'Eine Kröte, die nahe einer vulkanischen heißen Quelle mutierte. Ihre Haut sondert lavaheißes Gift ab, das Metall auflöst.',
     evolutionStages: ['Magmatoad', 'Venomvolcano', 'Lavabeast'],
   },
   tidalseal: {
@@ -531,7 +531,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 340, attack: 118, defense: 132, speed: 92, energy: 100 },
     availableMoveIds: ['aquajet', 'frost_bite', 'blizzard', 'tidal_wave'],
     trait: 'None', breedCompatibility: ['aquapup', 'glaciara'],
-    lore: 'It surfs on towering walls of sea ice. Tidalseal can lower an ocean\'s temperature by 10 degrees simply by entering it.',
+    lore: 'Es surft auf turmhohen Wänden aus Meereis. Tidalseal senkt die Temperatur eines Ozeans um 10 Grad, sobald es hineinspringt.',
     evolutionStages: ['Tidalseal', 'Frostwave', 'Icewhale'],
   },
   magicspark: {
@@ -539,7 +539,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 290, attack: 142, defense: 88, speed: 122, energy: 100 },
     availableMoveIds: ['arcane_blast', 'spark', 'thunderbolt', 'spell_surge'],
     trait: 'Lucky', breedCompatibility: ['voltkit', 'psychoveil'],
-    lore: 'A wizard\'s familiar struck by lightning that absorbed both magical and electrical power. It casts spells involuntarily.',
+    lore: 'Der Vertraute eines Zauberers, vom Blitz getroffen, der magische und elektrische Kraft zugleich aufnahm. Es wirkt Zauber ganz unwillkürlich.',
     evolutionStages: ['Magicspark', 'Spellbolt', 'Arcanelightning'],
   },
   combatbird: {
@@ -547,7 +547,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 305, attack: 138, defense: 88, speed: 138, energy: 100 },
     availableMoveIds: ['combat_rush', 'gust', 'tornado', 'finishing_blow'],
     trait: 'Swift', breedCompatibility: ['puglist', 'zephyrling'],
-    lore: 'It trained under the wind itself. Combatbird\'s aerial strikes are so fast they create sonic booms.',
+    lore: 'Es wurde vom Wind selbst ausgebildet. Combatbirds Luftangriffe sind so schnell, dass sie Überschallknalle erzeugen.',
     evolutionStages: ['Combatbird', 'Strikewing', 'Battlegale'],
   },
 
@@ -559,7 +559,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 345, attack: 162, defense: 95, speed: 118, energy: 100 },
     availableMoveIds: ['demon_slash', 'shadow_strike', 'soul_drain', 'hellfire'],
     trait: 'Berserk', breedCompatibility: ['devilhorn', 'shadowfox'],
-    lore: 'A demon forged into a living blade. It was sealed in a cursed scabbard for 500 years and is furious about it.',
+    lore: 'Ein Dämon, zu einer lebenden Klinge geschmiedet. Er war 500 Jahre lang in einer verfluchten Scheide versiegelt und ist darüber äußerst wütend.',
     evolutionStages: ['Demonblade', 'Hellsword', 'Abyssalblade'],
   },
   sandqueen: {
@@ -567,7 +567,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 370, attack: 140, defense: 148, speed: 92, energy: 100 },
     availableMoveIds: ['sand_blast', 'crystal_spear', 'dune_crush', 'rock_slam'],
     trait: 'Tough', breedCompatibility: ['sandcrawler', 'crystaldrake'],
-    lore: 'The ruler of a vast underground desert realm made of compressed gemstone. Her crown is a crystallized sandstorm.',
+    lore: 'Die Herrscherin eines riesigen unterirdischen Wüstenreichs aus gepresstem Edelstein. Ihre Krone ist ein kristallisierter Sandsturm.',
     evolutionStages: ['Sandqueen', 'Desertgem', 'Crystaldesert'],
   },
   thundervine: {
@@ -575,7 +575,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 330, attack: 155, defense: 100, speed: 125, energy: 100 },
     availableMoveIds: ['thunderbolt', 'thorn_whip', 'spark', 'briar_storm'],
     trait: 'Echo', breedCompatibility: ['voltkit', 'shroomling'],
-    lore: 'A carnivorous vine that learned to conduct electricity. It lures prey with sparkling bioluminescent flowers.',
+    lore: 'Eine fleischfressende Ranke, die gelernt hat, Strom zu leiten. Sie lockt Beute mit funkelnden, leuchtenden Blüten an.',
     evolutionStages: ['Thundervine', 'Lightningroot', 'Stormbramble'],
   },
   mirrorwitch: {
@@ -583,7 +583,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 335, attack: 150, defense: 108, speed: 122, energy: 100 },
     availableMoveIds: ['arcane_blast', 'holy_ray', 'divine_light', 'spell_surge'],
     trait: 'Lucky', breedCompatibility: ['aquawitch', 'luminos'],
-    lore: 'She reflects spells back at their casters. In a thousand years of magical duels, she has lost exactly zero.',
+    lore: 'Sie wirft Zauber auf ihre Wirker zurück. In tausend Jahren magischer Duelle hat sie genau null verloren.',
     evolutionStages: ['Mirrorwitch', 'Prismsorceress', 'Lightarch'],
   },
   ironchamp: {
@@ -591,7 +591,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 390, attack: 148, defense: 158, speed: 75, energy: 100 },
     availableMoveIds: ['combat_rush', 'metal_crush', 'rock_slam', 'finishing_blow'],
     trait: 'None', breedCompatibility: ['puglist', 'ironhide'],
-    lore: 'Champion of the Steel Arena for 20 consecutive years. Its iron fists have shattered diamond — by accident.',
+    lore: '20 Jahre in Folge Champion der Stahlarena. Seine Eisenfäuste haben schon Diamant zertrümmert — aus Versehen.',
     evolutionStages: ['Ironchamp', 'Steelbrawler', 'Metaloverlord'],
   },
   soundwave: {
@@ -599,7 +599,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 320, attack: 158, defense: 90, speed: 138, energy: 100 },
     availableMoveIds: ['sonic_boom', 'thunderbolt', 'resonance', 'tornado'],
     trait: 'Mania', breedCompatibility: ['sonicbat', 'voltkit'],
-    lore: 'Its screech can crack a mountain. When critically injured, Soundwave lets out a blast that has woken the dead.',
+    lore: 'Sein Kreischen kann einen Berg spalten. Schwer verletzt stößt Soundwave einen Schrei aus, der schon Tote geweckt hat.',
     evolutionStages: ['Soundwave', 'Resonancebeast', 'Sonicgod'],
   },
   frostfiend: {
@@ -607,7 +607,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 345, attack: 152, defense: 112, speed: 108, energy: 100 },
     availableMoveIds: ['frost_bite', 'demon_slash', 'blizzard', 'hellfire'],
     trait: 'None', breedCompatibility: ['frostpaw', 'devilhorn'],
-    lore: 'A demon banished to the arctic that adapted and thrived. Its hellfire froze into glacial claws colder than absolute zero.',
+    lore: 'Ein in die Arktis verbannter Dämon, der sich anpasste und dort gedieh. Sein Höllenfeuer gefror zu Gletscherklauen, kälter als der absolute Nullpunkt.',
     evolutionStages: ['Frostfiend', 'Glacierdevil', 'Hellfrost'],
   },
   voidbloom: {
@@ -615,7 +615,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 330, attack: 150, defense: 105, speed: 118, energy: 100 },
     availableMoveIds: ['void_tear', 'thorn_whip', 'soul_drain', 'briar_storm'],
     trait: 'Echo', breedCompatibility: ['voidspecter', 'thornback'],
-    lore: 'A flower that bloomed at the edge of existence and absorbed void energy. Its petals are made of condensed nothingness.',
+    lore: 'Eine Blume, die am Rand der Existenz erblühte und Leerenenergie aufsog. Ihre Blütenblätter bestehen aus verdichtetem Nichts.',
     evolutionStages: ['Voidbloom', 'Nullflower', 'Abyssflora'],
   },
   cosmobird: {
@@ -623,7 +623,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 325, attack: 148, defense: 98, speed: 142, energy: 100 },
     availableMoveIds: ['cosmic_ray', 'gust', 'tornado', 'star_collapse'],
     trait: 'Swift', breedCompatibility: ['cosmicpup', 'zephyrling'],
-    lore: 'A celestial bird that migrates between galaxies. It leaves trails of stardust visible from Earth as shooting stars.',
+    lore: 'Ein Himmelsvogel, der zwischen Galaxien hin- und herzieht. Seine Spuren aus Sternenstaub sieht man von der Erde aus als Sternschnuppen.',
     evolutionStages: ['Cosmobird', 'Galaxywing', 'Universestrike'],
   },
   terraangel: {
@@ -631,7 +631,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 390, attack: 135, defense: 148, speed: 88, energy: 100 },
     availableMoveIds: ['divine_light', 'quake', 'rock_slam', 'holy_judgment'],
     trait: 'Guardian', breedCompatibility: ['pebblor', 'angelfire'],
-    lore: 'An angel who chose to be born from stone rather than light, to better understand and protect the mortal world.',
+    lore: 'Ein Engel, der lieber aus Stein als aus Licht geboren werden wollte, um die Welt der Sterblichen besser zu verstehen und zu schützen.',
     evolutionStages: ['Terraangel', 'Stoneguardian', 'Earthseraph'],
   },
   toxicwitch: {
@@ -639,7 +639,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 315, attack: 155, defense: 100, speed: 118, energy: 100 },
     availableMoveIds: ['arcane_blast', 'venom_fang', 'spell_surge', 'soul_drain'],
     trait: 'None', breedCompatibility: ['aquawitch', 'venomscale'],
-    lore: 'She brews potions that dissolve any known substance. Her grimoire is written in ink made from 13 rare toxins.',
+    lore: 'Sie braut Tränke, die jede bekannte Substanz auflösen. Ihr Zauberbuch ist mit Tinte aus 13 seltenen Giften geschrieben.',
     evolutionStages: ['Toxicwitch', 'Venomsorceress', 'Poisonarch'],
   },
   ghostclock: {
@@ -647,7 +647,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 320, attack: 148, defense: 102, speed: 128, energy: 100 },
     availableMoveIds: ['time_stop', 'shadow_strike', 'void_tear', 'soul_drain'],
     trait: 'Echo', breedCompatibility: ['timewyrm', 'shadowfox'],
-    lore: 'A grandfather clock possessed by the ghost of a watchmaker who refused to die. It stops time for everyone except itself.',
+    lore: 'Eine Standuhr, besessen vom Geist eines Uhrmachers, der sich weigerte zu sterben. Sie hält die Zeit für alle an — außer für sich selbst.',
     evolutionStages: ['Ghostclock', 'Timeshade', 'Chronophantom'],
   },
   diamondlion: {
@@ -655,7 +655,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 380, attack: 145, defense: 155, speed: 95, energy: 100 },
     availableMoveIds: ['crystal_spear', 'divine_light', 'holy_ray', 'blizzard'],
     trait: 'Tough', breedCompatibility: ['crystaldrake', 'luminos'],
-    lore: 'A lion whose mane crystallized into diamond after exposure to concentrated sunlight. Its roar shatters glass for miles.',
+    lore: 'Ein Löwe, dessen Mähne unter gebündeltem Sonnenlicht zu Diamant kristallisierte. Sein Brüllen lässt meilenweit Glas zerspringen.',
     evolutionStages: ['Diamondlion', 'Gemkingmane', 'Crystalrex'],
   },
   glitchbot: {
@@ -663,7 +663,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 340, attack: 162, defense: 120, speed: 128, energy: 100 },
     availableMoveIds: ['glitch_burst', 'metal_crush', 'spark', 'thunderbolt'],
     trait: 'Mania', breedCompatibility: ['glitchfiend', 'ironhide'],
-    lore: 'A robot that suffered a catastrophic software error and became sentient. It cannot be turned off — it tried.',
+    lore: 'Ein Roboter, der nach einem katastrophalen Softwarefehler ein Bewusstsein erlangte. Er lässt sich nicht abschalten — er hat es versucht.',
     evolutionStages: ['Glitchbot', 'Errorunit', 'Corruptmachine'],
   },
   sandstrike: {
@@ -671,7 +671,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 325, attack: 155, defense: 95, speed: 140, energy: 100 },
     availableMoveIds: ['sand_blast', 'gust', 'tornado', 'dune_crush'],
     trait: 'Swift', breedCompatibility: ['sandcrawler', 'zephyrling'],
-    lore: 'Born inside a desert hurricane, Sandstrike moves so fast it creates its own sandstorms wherever it runs.',
+    lore: 'Geboren in einem Wüstenorkan, ist Sandstrike so schnell, dass es überall, wo es läuft, eigene Sandstürme erzeugt.',
     evolutionStages: ['Sandstrike', 'Dusthurricane', 'Sandsovereign'],
   },
 
@@ -683,7 +683,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 430, attack: 168, defense: 118, speed: 112, energy: 100 },
     availableMoveIds: ['demon_slash', 'inferno', 'shadow_strike', 'hellfire'],
     trait: 'Berserk', breedCompatibility: ['devilhorn', 'shadowfox'],
-    lore: 'The supreme general of a forgotten infernal army. Archfiend won wars by making its enemies too terrified to fight.',
+    lore: 'Der oberste General eines vergessenen Höllenheers. Archfiend gewann Kriege, indem es seine Feinde zu verängstigt zum Kämpfen machte.',
     evolutionStages: ['Archfiend', 'Infernalcommander', 'Hellsovereign'],
   },
   astraldrak: {
@@ -691,7 +691,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 445, attack: 148, defense: 168, speed: 98, energy: 100 },
     availableMoveIds: ['cosmic_ray', 'crystal_spear', 'star_collapse', 'blizzard'],
     trait: 'Tough', breedCompatibility: ['crystaldrake', 'cosmolord'],
-    lore: 'A dragon that hatched from a meteorite. Its crystalline scales contain compressed stardust older than the solar system.',
+    lore: 'Ein Drache, der aus einem Meteoriten schlüpfte. Seine kristallinen Schuppen enthalten verdichteten Sternenstaub, älter als das Sonnensystem.',
     evolutionStages: ['Astraldrak', 'Meteorwyrm', 'Cosmosdragon'],
   },
   chronodancer: {
@@ -699,7 +699,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 400, attack: 158, defense: 122, speed: 148, energy: 100 },
     availableMoveIds: ['time_stop', 'gust', 'tornado', 'void_tear'],
     trait: 'Swift', breedCompatibility: ['timewyrm', 'zephyrling'],
-    lore: 'It dances between moments. Chronodancer can replay the same second thousands of times, perfecting every movement.',
+    lore: 'Es tanzt zwischen den Momenten. Chronodancer kann dieselbe Sekunde tausendfach wiederholen und jede Bewegung vervollkommnen.',
     evolutionStages: ['Chronodancer', 'Tempowarden', 'Timelord'],
   },
   voidwitch: {
@@ -707,7 +707,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 410, attack: 165, defense: 115, speed: 128, energy: 100 },
     availableMoveIds: ['void_tear', 'arcane_blast', 'soul_drain', 'spell_surge'],
     trait: 'Mania', breedCompatibility: ['voidspecter', 'aquawitch'],
-    lore: 'She cast a spell so powerful it tore a hole in reality. Now she lives in the void she created, pulling power from nothing.',
+    lore: 'Sie wirkte einen so mächtigen Zauber, dass er ein Loch in die Wirklichkeit riss. Nun lebt sie in der Leere, die sie selbst erschuf, und schöpft Kraft aus dem Nichts.',
     evolutionStages: ['Voidwitch', 'Nullsorceress', 'Voidarch'],
   },
   echosovereign: {
@@ -715,7 +715,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 415, attack: 162, defense: 128, speed: 132, energy: 100 },
     availableMoveIds: ['sonic_boom', 'thunderbolt', 'resonance', 'glitch_burst'],
     trait: 'Echo', breedCompatibility: ['soundwave', 'stormbeak'],
-    lore: 'Every sound ever made echoes inside it. Echosovereign can replay any sound in history with perfect fidelity.',
+    lore: 'Jeder Klang, der je erklang, hallt in ihm wider. Echosovereign kann jedes Geräusch der Geschichte originalgetreu wiedergeben.',
     evolutionStages: ['Echosovereign', 'Resonanceking', 'Soundemperor'],
   },
   forestarch: {
@@ -723,7 +723,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 440, attack: 148, defense: 162, speed: 95, energy: 100 },
     availableMoveIds: ['thorn_whip', 'divine_light', 'holy_ray', 'briar_storm'],
     trait: 'Guardian', breedCompatibility: ['thornback', 'luminos'],
-    lore: 'The sovereign of all forests, born when the first tree touched sunlight. Every tree on earth is an extension of its mind.',
+    lore: 'Der Herrscher aller Wälder, geboren, als der erste Baum das Sonnenlicht berührte. Jeder Baum der Welt ist ein Teil seines Geistes.',
     evolutionStages: ['Forestarch', 'Treeancient', 'Worldtree'],
   },
   dunecolos: {
@@ -731,7 +731,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 450, attack: 152, defense: 168, speed: 82, energy: 100 },
     availableMoveIds: ['sand_blast', 'metal_crush', 'dune_crush', 'rock_slam'],
     trait: 'Tough', breedCompatibility: ['sandqueen', 'ironhide'],
-    lore: 'A colossus of compressed desert sand and raw iron ore. Dunecolos was worshipped as the god of the desert for millennia.',
+    lore: 'Ein Koloss aus gepresstem Wüstensand und rohem Eisenerz. Dunecolos wurde jahrtausendelang als Gott der Wüste verehrt.',
     evolutionStages: ['Dunecolos', 'Irondesert', 'Sandtitan'],
   },
   arcanewyrm: {
@@ -739,7 +739,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 420, attack: 168, defense: 130, speed: 115, energy: 100 },
     availableMoveIds: ['arcane_blast', 'psy_blast', 'void_tear', 'spell_surge'],
     trait: 'Echo', breedCompatibility: ['psychoveil', 'mirrorwitch'],
-    lore: 'An ancient dragon that mastered every form of sorcery. It speaks 10,000 spells simultaneously at full volume.',
+    lore: 'Ein uralter Drache, der jede Form der Zauberei gemeistert hat. Er spricht 10.000 Zauber gleichzeitig — in voller Lautstärke.',
     evolutionStages: ['Arcanewyrm', 'Spelldrak', 'Magicdragonsovereign'],
   },
   blazechamp: {
@@ -747,7 +747,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 425, attack: 170, defense: 128, speed: 118, energy: 100 },
     availableMoveIds: ['combat_rush', 'inferno', 'metal_crush', 'finishing_blow'],
     trait: 'Berserk', breedCompatibility: ['blazecroc', 'puglist'],
-    lore: 'The undefeated champion of the Flame Colosseum. Its fists burn hot enough to melt any armor, and it never tires.',
+    lore: 'Der ungeschlagene Champion des Flammenkolosseums. Seine Fäuste glühen heiß genug, um jede Rüstung zu schmelzen, und er wird nie müde.',
     evolutionStages: ['Blazechamp', 'Infernoboxer', 'Flamelord'],
   },
   celesticrystal: {
@@ -755,7 +755,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 440, attack: 150, defense: 170, speed: 98, energy: 100 },
     availableMoveIds: ['crystal_spear', 'divine_light', 'holy_judgment', 'blizzard'],
     trait: 'Guardian', breedCompatibility: ['crystaldrake', 'angelfire'],
-    lore: 'An angel whose body crystallized during a divine war. Now a living prism, it refracts holy light into weapons.',
+    lore: 'Ein Engel, dessen Körper in einem göttlichen Krieg kristallisierte. Als lebendes Prisma bricht er heiliges Licht zu Waffen.',
     evolutionStages: ['Celesticrystal', 'Holygemstone', 'Angelcrystal'],
   },
   plaguewraith: {
@@ -763,7 +763,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 415, attack: 162, defense: 115, speed: 122, energy: 100 },
     availableMoveIds: ['shadow_strike', 'venom_fang', 'soul_drain', 'void_tear'],
     trait: 'None', breedCompatibility: ['shadowfox', 'venomscale'],
-    lore: 'A specter of a plague doctor who performed unethical experiments and refused to die. Its touch withers living things.',
+    lore: 'Das Gespenst eines Pestdoktors, der skrupellose Experimente durchführte und sich weigerte zu sterben. Seine Berührung lässt Lebendiges verdorren.',
     evolutionStages: ['Plaguewraith', 'Pestilenceghost', 'Blight'],
   },
   oceandrake: {
@@ -771,7 +771,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 435, attack: 155, defense: 140, speed: 118, energy: 100 },
     availableMoveIds: ['tidal_wave', 'cosmic_ray', 'star_collapse', 'aquajet'],
     trait: 'Lucky', breedCompatibility: ['aquapup', 'cosmolord'],
-    lore: 'A sea serpent infused with cosmic energy when a star fell into the ocean. It navigates by starlight from the deep-sea floor.',
+    lore: 'Eine Seeschlange, die kosmische Energie aufnahm, als ein Stern ins Meer stürzte. Vom Tiefseegrund aus navigiert sie nach dem Sternenlicht.',
     evolutionStages: ['Oceandrake', 'Depthswyrm', 'Cosmicserpent'],
   },
 
@@ -783,7 +783,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 490, attack: 172, defense: 148, speed: 138, energy: 100 },
     availableMoveIds: ['cosmic_ray', 'divine_light', 'star_collapse', 'void_tear'],
     trait: 'Lucky', breedCompatibility: ['cosmolord', 'luminos'],
-    lore: 'The alpha wolf of a celestial pack that hunts across galaxies. When Starwolf howls, new stars are born.',
+    lore: 'Der Leitwolf eines himmlischen Rudels, das durch Galaxien jagt. Wenn Starwolf heult, werden neue Sterne geboren.',
     evolutionStages: ['Starwolf', 'Novapack', 'Galaxyalpha'],
   },
   ironbreaker: {
@@ -791,7 +791,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 510, attack: 168, defense: 168, speed: 100, energy: 100 },
     availableMoveIds: ['combat_rush', 'quake', 'metal_crush', 'finishing_blow'],
     trait: 'Tough', breedCompatibility: ['ironhide', 'puglist'],
-    lore: 'The living embodiment of war. Ironbreaker has fought every battle in history simultaneously, on both sides.',
+    lore: 'Die lebende Verkörperung des Krieges. Ironbreaker hat jede Schlacht der Geschichte gleichzeitig geschlagen — auf beiden Seiten.',
     evolutionStages: ['Ironbreaker', 'Warcolosus', 'Combattitan'],
   },
   emberphenix: {
@@ -799,7 +799,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 480, attack: 178, defense: 145, speed: 138, energy: 100 },
     availableMoveIds: ['time_stop', 'inferno', 'ember', 'void_tear'],
     trait: 'Echo', breedCompatibility: ['timewyrm', 'angelfire'],
-    lore: 'A phoenix that dies and is reborn at exactly the same moment in time, living the same second of rebirth for eternity.',
+    lore: 'Ein Phönix, der im selben Augenblick stirbt und wiedergeboren wird und so dieselbe Sekunde der Wiedergeburt ewig erlebt.',
     evolutionStages: ['Emberphenix', 'Tempophenix', 'Aeternalphenix'],
   },
   voidknight: {
@@ -807,7 +807,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 475, attack: 180, defense: 148, speed: 128, energy: 100 },
     availableMoveIds: ['void_tear', 'shadow_strike', 'soul_drain', 'glitch_burst'],
     trait: 'Mania', breedCompatibility: ['voidspecter', 'shadowfox'],
-    lore: 'A knight who pledged allegiance to the void itself. When injured enough, it enters a state of pure, unstoppable fury.',
+    lore: 'Ein Ritter, der der Leere selbst die Treue schwor. Ist er schwer genug verwundet, verfällt er in reine, unaufhaltsame Raserei.',
     evolutionStages: ['Voidknight', 'Nullguardian', 'Abyssalchampion'],
   },
   greenwyvern: {
@@ -815,7 +815,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 495, attack: 165, defense: 160, speed: 118, energy: 100 },
     availableMoveIds: ['thorn_whip', 'quake', 'briar_storm', 'holy_ray'],
     trait: 'Guardian', breedCompatibility: ['thornback', 'pebblor'],
-    lore: 'The guardian of all life. Greenwyvern planted the first forest and weeps crystalline tears when a species goes extinct.',
+    lore: 'Der Hüter allen Lebens. Greenwyvern pflanzte den ersten Wald und weint kristallene Tränen, wenn eine Art ausstirbt.',
     evolutionStages: ['Greenwyvern', 'Lifewarden', 'Naturesovereign'],
   },
   viperking: {
@@ -823,7 +823,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 470, attack: 176, defense: 138, speed: 142, energy: 100 },
     availableMoveIds: ['sand_blast', 'venom_fang', 'dune_crush', 'soul_drain'],
     trait: 'None', breedCompatibility: ['sandshark', 'venomscale'],
-    lore: 'A desert serpent so massive it can swallow cities. Its venom can kill a mountain. Oases form where its tears fall.',
+    lore: 'Eine Wüstenschlange, so gewaltig, dass sie Städte verschlingen kann. Ihr Gift tötet einen Berg. Wo ihre Tränen fallen, entstehen Oasen.',
     evolutionStages: ['Viperking', 'Desertconstrictor', 'Sandserpent'],
   },
   echomaster: {
@@ -831,7 +831,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 485, attack: 175, defense: 148, speed: 132, energy: 100 },
     availableMoveIds: ['sonic_boom', 'cosmic_ray', 'resonance', 'star_collapse'],
     trait: 'Echo', breedCompatibility: ['soundwave', 'cosmolord'],
-    lore: 'The first note ever played in the universe, given form. Echomaster is the origin and destination of all sound.',
+    lore: 'Der erste Ton, der je im Universum erklang, in Gestalt gebracht. Echomaster ist Ursprung und Ziel aller Klänge.',
     evolutionStages: ['Echomaster', 'Primordialsound', 'Universalchord'],
   },
   archwizard: {
@@ -839,7 +839,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 480, attack: 178, defense: 145, speed: 130, energy: 100 },
     availableMoveIds: ['arcane_blast', 'divine_light', 'spell_surge', 'holy_judgment'],
     trait: 'Lucky', breedCompatibility: ['mirrorwitch', 'luminos'],
-    lore: 'They achieved every magical rank simultaneously. Archwizard once cast a spell that reorganised the periodic table of elements.',
+    lore: 'Er erreichte jeden magischen Rang zugleich. Archwizard wirkte einmal einen Zauber, der das Periodensystem neu ordnete.',
     evolutionStages: ['Archwizard', 'Grandsorceror', 'Spellgod'],
   },
 
@@ -851,7 +851,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 490, attack: 208, defense: 130, speed: 148, energy: 100 },
     availableMoveIds: ['shadow_strike', 'void_tear', 'demon_slash', 'hellfire'],
     trait: 'Berserk', breedCompatibility: ['voidknight', 'shadowfox'],
-    lore: 'The sovereign of the abyss who rules three layers of the underworld simultaneously. Its true form has no name in any language.',
+    lore: 'Der Herrscher des Abgrunds, der drei Ebenen der Unterwelt gleichzeitig regiert. Seine wahre Gestalt hat in keiner Sprache einen Namen.',
     evolutionStages: ['Abyssalking', 'Voidemperor', 'Primordialruin'],
   },
   prismphenix: {
@@ -859,7 +859,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 478, attack: 192, defense: 148, speed: 142, energy: 100 },
     availableMoveIds: ['crystal_spear', 'inferno', 'divine_light', 'holy_judgment'],
     trait: 'Guardian', breedCompatibility: ['crystaldrake', 'angelfire'],
-    lore: 'A phoenix whose flames crystallized into rainbow fire. Its rebirth shatters all darkness within 100 miles.',
+    lore: 'Ein Phönix, dessen Flammen zu Regenbogenfeuer kristallisierten. Seine Wiedergeburt zerschlägt jede Dunkelheit im Umkreis von 100 Meilen.',
     evolutionStages: ['Prismphenix', 'Gemflame', 'Crystalrebirth'],
   },
   chronodrake: {
@@ -867,7 +867,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 485, attack: 195, defense: 140, speed: 150, energy: 100 },
     availableMoveIds: ['time_stop', 'cosmic_ray', 'star_collapse', 'glitch_burst'],
     trait: 'Echo', breedCompatibility: ['timewyrm', 'cosmolord'],
-    lore: 'A dragon older than time who swam through the birth of the universe. It remembers when nothing existed and finds it peaceful.',
+    lore: 'Ein Drache, älter als die Zeit, der durch die Geburt des Universums schwamm. Er erinnert sich an das Nichts — und fand es friedlich.',
     evolutionStages: ['Chronodrake', 'Aeonserpent', 'Timegod'],
   },
   glitchgod: {
@@ -875,7 +875,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 475, attack: 210, defense: 122, speed: 152, energy: 100 },
     availableMoveIds: ['glitch_burst', 'void_tear', 'shadow_strike', 'psy_blast'],
     trait: 'Mania', breedCompatibility: ['glitchfiend', 'voidspecter'],
-    lore: 'A god that was patched out of existence but refused to uninstall. Glitchgod now overwrites reality wherever it walks.',
+    lore: 'Ein Gott, der per Patch aus der Existenz entfernt wurde, sich aber weigerte, sich deinstallieren zu lassen. Nun überschreibt Glitchgod die Wirklichkeit, wo immer es geht.',
     evolutionStages: ['Glitchgod', 'Corruptdivine', 'Errorgod'],
   },
   holychampion: {
@@ -883,7 +883,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 482, attack: 196, defense: 142, speed: 138, energy: 100 },
     availableMoveIds: ['combat_rush', 'divine_light', 'holy_judgment', 'finishing_blow'],
     trait: 'None', breedCompatibility: ['ironbreaker', 'angelfire'],
-    lore: 'Blessed by every divine order simultaneously. Holychampion fights for justice with such ferocity that even demons reconsider.',
+    lore: 'Von allen göttlichen Orden zugleich gesegnet. Holychampion kämpft mit solcher Inbrunst für Gerechtigkeit, dass selbst Dämonen ins Grübeln geraten.',
     evolutionStages: ['Holychampion', 'Divinewarrior', 'Sacredfist'],
   },
 
@@ -895,7 +895,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 570, attack: 180, defense: 188, speed: 102, energy: 100 },
     availableMoveIds: ['quake', 'metal_crush', 'crystal_spear', 'rock_slam'],
     trait: 'Tough', breedCompatibility: ['ironbreaker', 'crystaldrake'],
-    lore: 'It IS the earth. Every continent that has ever existed is a fragment of its ancient body. Terraemperor sleeps — and the world breathes.',
+    lore: 'Es IST die Erde. Jeder Kontinent, der je existierte, ist ein Bruchstück seines uralten Körpers. Terraemperor schläft — und die Welt atmet.',
     evolutionStages: ['Terraemperor', 'Planetcore', 'Worldsoul'],
   },
   etherqueen: {
@@ -903,7 +903,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 555, attack: 182, defense: 172, speed: 148, energy: 100 },
     availableMoveIds: ['arcane_blast', 'cosmic_ray', 'divine_light', 'spell_surge'],
     trait: 'Lucky', breedCompatibility: ['archwizard', 'cosmolord'],
-    lore: 'She weaves spells from the fabric of the cosmos. The Etherqueen has rewritten the laws of physics seven times for aesthetic reasons.',
+    lore: 'Sie webt Zauber aus dem Stoff des Kosmos. Die Etherqueen hat die Naturgesetze siebenmal umgeschrieben — aus ästhetischen Gründen.',
     evolutionStages: ['Etherqueen', 'Cosmicsorceress', 'Universalwitch'],
   },
   demonflare: {
@@ -911,7 +911,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 560, attack: 198, defense: 158, speed: 145, energy: 100 },
     availableMoveIds: ['inferno', 'demon_slash', 'cosmic_ray', 'hellfire'],
     trait: 'Berserk', breedCompatibility: ['abyssalking', 'cosmolord'],
-    lore: 'Born from the collision of a cosmic nova and an infernal explosion. Demonflare burns with a fire that consumes other fires.',
+    lore: 'Geboren aus dem Zusammenprall einer kosmischen Nova und einer höllischen Explosion. Demonflare brennt mit einem Feuer, das andere Feuer verschlingt.',
     evolutionStages: ['Demonflare', 'Cosmicdevil', 'Infernalgod'],
   },
   voidruler: {
@@ -919,7 +919,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 565, attack: 195, defense: 162, speed: 148, energy: 100 },
     availableMoveIds: ['void_tear', 'time_stop', 'shadow_strike', 'glitch_burst'],
     trait: 'Mania', breedCompatibility: ['voidknight', 'timewyrm'],
-    lore: 'The ruler of the space between moments and between worlds. When Voidruler is wounded, it becomes something far worse.',
+    lore: 'Der Herrscher über den Raum zwischen den Momenten und zwischen den Welten. Wird Voidruler verwundet, wird es zu etwas weit Schlimmerem.',
     evolutionStages: ['Voidruler', 'Temporalking', 'Nullsovereign'],
   },
   primalsound: {
@@ -927,7 +927,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 550, attack: 192, defense: 158, speed: 155, energy: 100 },
     availableMoveIds: ['sonic_boom', 'glitch_burst', 'cosmic_ray', 'resonance'],
     trait: 'Echo', breedCompatibility: ['echomaster', 'glitchgod'],
-    lore: 'The first sound ever heard in the universe — the Big Bang — given form. Primalsound\'s whisper can collapse stars.',
+    lore: 'Der erste Klang, der je im Universum zu hören war — der Urknall —, in Gestalt gebracht. Primalsounds Flüstern kann Sterne kollabieren lassen.',
     evolutionStages: ['Primalsound', 'Universeecho', 'Bigbangsovereign'],
   },
 
@@ -939,7 +939,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 640, attack: 215, defense: 168, speed: 145, energy: 100 },
     availableMoveIds: ['inferno', 'quake', 'void_tear', 'rock_slam'],
     trait: 'Berserk', breedCompatibility: ['terraemperor', 'demonflare'],
-    lore: 'When three apocalypses converged, they formed Worldshatter. It has ended seven civilisations and considers itself a gardener.',
+    lore: 'Als drei Apokalypsen zusammentrafen, entstand Worldshatter. Es hat sieben Zivilisationen beendet und hält sich für einen Gärtner.',
     evolutionStages: ['Worldshatter', 'Cataclysmlord', 'Armageddon'],
   },
   lightgod: {
@@ -947,7 +947,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 620, attack: 195, defense: 185, speed: 158, energy: 100 },
     availableMoveIds: ['divine_light', 'holy_ray', 'cosmic_ray', 'holy_judgment'],
     trait: 'Guardian', breedCompatibility: ['etherqueen', 'cosmolord'],
-    lore: 'The embodiment of all light and benevolence. Lightgod has never attacked first in all of history. It has never needed to.',
+    lore: 'Die Verkörperung allen Lichts und aller Güte. Lightgod hat in der ganzen Geschichte nie zuerst angegriffen. Es musste nie.',
     evolutionStages: ['Lightgod', 'Transcendantlux', 'Absolutelight'],
   },
   abyssmother: {
@@ -955,7 +955,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 635, attack: 210, defense: 172, speed: 148, energy: 100 },
     availableMoveIds: ['shadow_strike', 'void_tear', 'soul_drain', 'hellfire'],
     trait: 'Mania', breedCompatibility: ['abyssalking', 'voidruler'],
-    lore: 'The mother of all darkness, who gave birth to the void itself. When Abyssmother is wounded, she births new demons from her pain.',
+    lore: 'Die Mutter aller Dunkelheit, die die Leere selbst gebar. Wird Abyssmother verwundet, gebiert sie aus ihrem Schmerz neue Dämonen.',
     evolutionStages: ['Abyssmother', 'Primordialvoid', 'Infinitedark'],
   },
   timeless: {
@@ -963,7 +963,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 615, attack: 200, defense: 178, speed: 162, energy: 100 },
     availableMoveIds: ['time_stop', 'glitch_burst', 'crystal_spear', 'void_tear'],
     trait: 'Echo', breedCompatibility: ['chronodrake', 'glitchgod'],
-    lore: 'It exists outside of time entirely. Timeless has lived through every possible future and past and still found it boring.',
+    lore: 'Es existiert völlig außerhalb der Zeit. Timeless hat jede mögliche Zukunft und Vergangenheit durchlebt und fand sie trotzdem langweilig.',
     evolutionStages: ['Timeless', 'Eternalbeing', 'Beyondtime'],
   },
   allmight: {
@@ -971,7 +971,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 650, attack: 205, defense: 180, speed: 148, energy: 100 },
     availableMoveIds: ['quake', 'inferno', 'tidal_wave', 'rock_slam'],
     trait: 'Lucky', breedCompatibility: ['terraemperor', 'cosmolord'],
-    lore: 'The union of earth, fire, and sea. Allmight is the source of all physical elements and considers itself the original monster. It is correct.',
+    lore: 'Die Vereinigung von Erde, Feuer und Meer. Allmight ist der Ursprung aller physischen Elemente und hält sich für das erste Monster. Es hat recht.',
     evolutionStages: ['Allmight', 'Primordialforce', 'Absolutepower'],
   },
 
@@ -984,7 +984,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 270, attack: 110, defense: 80, speed: 105, energy: 50 },
     availableMoveIds: ['flame_burst', 'ember', 'cinder_rain', 'scorch'],
     trait: 'None', breedCompatibility: [],
-    lore: 'A kitten with ember-hot paws that accidentally scorches every surface it walks on.',
+    lore: 'Ein Kätzchen mit glutheißen Pfoten, das versehentlich jede Fläche versengt, über die es läuft.',
     evolutionStages: ['Emberpaw', 'Scorchjaw', 'Infernoclaw'] as [string, string, string],
   },
   aquafin: {
@@ -993,7 +993,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 300, attack: 95, defense: 105, speed: 100, energy: 50 },
     availableMoveIds: ['water_pulse', 'aquajet', 'mist_veil', 'bubble_beam'],
     trait: 'Swift', breedCompatibility: [],
-    lore: 'A fish-like creature that shoots pressurised water jets as a greeting.',
+    lore: 'Ein fischähnliches Wesen, das zur Begrüßung Hochdruck-Wasserstrahlen verschießt.',
     evolutionStages: ['Aquafin', 'Wavescale', 'Tidewyrm'] as [string, string, string],
   },
   zaprat: {
@@ -1002,7 +1002,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 255, attack: 125, defense: 68, speed: 128, energy: 50 },
     availableMoveIds: ['static_field', 'spark', 'zap_dash', 'volt_strike'],
     trait: 'Swift', breedCompatibility: [],
-    lore: 'A tiny rodent that absorbs static electricity from carpets and furniture.',
+    lore: 'Ein winziges Nagetier, das statische Elektrizität aus Teppichen und Möbeln aufsaugt.',
     evolutionStages: ['Zaprat', 'Voltmouse', 'Thunderrat'] as [string, string, string],
   },
   stoneling: {
@@ -1011,7 +1011,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 360, attack: 100, defense: 128, speed: 72, energy: 50 },
     availableMoveIds: ['pebble_shot', 'quake', 'mudslide', 'tremor'],
     trait: 'Tough', breedCompatibility: [],
-    lore: 'A walking pebble that grows bigger by absorbing minerals from the soil.',
+    lore: 'Ein laufender Kiesel, der wächst, indem er Mineralien aus dem Boden aufnimmt.',
     evolutionStages: ['Stoneling', 'Rockite', 'Bouldrak'] as [string, string, string],
   },
   windwhistle: {
@@ -1020,7 +1020,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 258, attack: 108, defense: 72, speed: 130, energy: 50 },
     availableMoveIds: ['breeze_slash', 'gust', 'air_cutter', 'razor_wind'],
     trait: 'Swift', breedCompatibility: [],
-    lore: 'A small creature that hums as it runs, riding air currents to gain speed.',
+    lore: 'Ein kleines Wesen, das beim Laufen summt und auf Luftströmungen Tempo aufnimmt.',
     evolutionStages: ['Windwhistle', 'Galesprout', 'Tempestling'] as [string, string, string],
   },
   snowfluff: {
@@ -1029,7 +1029,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 295, attack: 105, defense: 112, speed: 88, energy: 50 },
     availableMoveIds: ['ice_shard', 'frost_bite', 'cryo_pulse', 'snowstorm'],
     trait: 'None', breedCompatibility: [],
-    lore: 'A fluffy cub born in snowdrifts, whose fur is actually crystallised ice.',
+    lore: 'Ein flauschiges Junges aus Schneewehen, dessen Fell in Wahrheit aus kristallisiertem Eis besteht.',
     evolutionStages: ['Snowfluff', 'Slushbear', 'Glacierbeast'] as [string, string, string],
   },
   gloomite: {
@@ -1038,7 +1038,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 285, attack: 118, defense: 85, speed: 102, energy: 50 },
     availableMoveIds: ['dark_pulse', 'shadow_claw', 'void_shroud', 'shadow_strike'],
     trait: 'None', breedCompatibility: [],
-    lore: 'A shadowy sprite that hides under furniture and steals small shiny objects.',
+    lore: 'Ein schattenhafter Kobold, der sich unter Möbeln versteckt und kleine, glänzende Dinge stiehlt.',
     evolutionStages: ['Gloomite', 'Darksprite', 'Shadowlord'] as [string, string, string],
   },
   shimmerling: {
@@ -1047,7 +1047,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 260, attack: 102, defense: 80, speed: 120, energy: 50 },
     availableMoveIds: ['shimmer_slash', 'holy_ray', 'light_lance', 'radiant_burst'],
     trait: 'Lucky', breedCompatibility: [],
-    lore: 'Bioluminescent from birth, Shimmerling lights up dark caverns with its happy glow.',
+    lore: 'Von Geburt an leuchtend, erhellt Shimmerling dunkle Höhlen mit seinem fröhlichen Schein.',
     evolutionStages: ['Shimmerling', 'Glowborn', 'Radiantkin'] as [string, string, string],
   },
   rustling: {
@@ -1056,7 +1056,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 320, attack: 115, defense: 125, speed: 76, energy: 50 },
     availableMoveIds: ['rivet_shot', 'chrome_crush', 'iron_slam', 'metal_crush'],
     trait: 'Tough', breedCompatibility: [],
-    lore: 'Born in a junkyard, Rustling incorporates discarded metal scraps into its growing body.',
+    lore: 'In einem Schrottplatz geboren, baut Rustling ausrangierte Metallteile in seinen wachsenden Körper ein.',
     evolutionStages: ['Rustling', 'Ironling', 'Steelking'] as [string, string, string],
   },
   toxifrog: {
@@ -1065,7 +1065,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 278, attack: 112, defense: 90, speed: 108, energy: 50 },
     availableMoveIds: ['acid_spray', 'sludge_bomb', 'venom_fang', 'corrosive_bite'],
     trait: 'None', breedCompatibility: [],
-    lore: 'Secretes mild venom from its back. Considered annoying rather than dangerous — by those who survive the encounter.',
+    lore: 'Sondert ein mildes Gift über den Rücken ab. Gilt eher als lästig denn als gefährlich — bei denen, die die Begegnung überleben.',
     evolutionStages: ['Toxifrog', 'Venomtoad', 'Poisonknight'] as [string, string, string],
   },
   brawlfist: {
@@ -1074,7 +1074,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 315, attack: 122, defense: 98, speed: 92, energy: 50 },
     availableMoveIds: ['rapid_strikes', 'war_cry', 'combat_rush', 'sweep_kick'],
     trait: 'Berserk', breedCompatibility: [],
-    lore: 'Born with oversized fists and a need to use them. Brawlfist settles every argument the same way.',
+    lore: 'Geboren mit übergroßen Fäusten und dem Drang, sie zu benutzen. Brawlfist klärt jeden Streit auf dieselbe Weise.',
     evolutionStages: ['Brawlfist', 'Knucklehide', 'Punchking'] as [string, string, string],
   },
   spellflit: {
@@ -1083,7 +1083,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 262, attack: 115, defense: 78, speed: 118, energy: 50 },
     availableMoveIds: ['charm_wave', 'mana_bolt', 'arcane_blast', 'spell_bind'],
     trait: 'Lucky', breedCompatibility: [],
-    lore: 'A tiny spellcaster that casts spells accidentally when sneezing.',
+    lore: 'Ein winziger Zauberer, der beim Niesen versehentlich Zauber wirkt.',
     evolutionStages: ['Spellflit', 'Runekin', 'Arcaneborn'] as [string, string, string],
   },
   halocat: {
@@ -1092,7 +1092,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 272, attack: 105, defense: 88, speed: 112, energy: 50 },
     availableMoveIds: ['blessing_strike', 'seraph_strike', 'wing_slash', 'divine_light'],
     trait: 'Guardian', breedCompatibility: [],
-    lore: 'A small cat with a tiny glowing halo. It protects children from nightmares.',
+    lore: 'Eine kleine Katze mit einem winzigen leuchtenden Heiligenschein. Sie beschützt Kinder vor Albträumen.',
     evolutionStages: ['Halocat', 'Angelkitten', 'Sacredpaw'] as [string, string, string],
   },
   impling: {
@@ -1101,7 +1101,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 280, attack: 120, defense: 82, speed: 105, energy: 50 },
     availableMoveIds: ['abyssal_roar', 'brimstone', 'claw_rend', 'demon_slash'],
     trait: 'None', breedCompatibility: [],
-    lore: 'An imp that escaped through a crack in the underworld. It causes small mischief and regrets none of it.',
+    lore: 'Ein Kobold, der durch einen Spalt in der Unterwelt entkam. Er treibt kleine Streiche und bereut keinen davon.',
     evolutionStages: ['Impling', 'Deviling', 'Archimpling'] as [string, string, string],
   },
   sprigling: {
@@ -1110,7 +1110,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 285, attack: 98, defense: 102, speed: 98, energy: 50 },
     availableMoveIds: ['petal_burst', 'spore_cloud', 'leaf_storm', 'thorn_whip'],
     trait: 'None', breedCompatibility: [],
-    lore: 'A plant sprite that emerged from a garden after a magical rainfall.',
+    lore: 'Ein Pflanzengeist, der nach einem magischen Regen aus einem Garten spross.',
     evolutionStages: ['Sprigling', 'Blossomkin', 'Florafiend'] as [string, string, string],
   },
   sandmouse: {
@@ -1119,7 +1119,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 268, attack: 108, defense: 88, speed: 122, energy: 50 },
     availableMoveIds: ['mirage', 'quicksand', 'sand_blast', 'desert_fang'],
     trait: 'Swift', breedCompatibility: [],
-    lore: 'A desert mouse that hides from predators by becoming indistinguishable from sand.',
+    lore: 'Eine Wüstenmaus, die sich vor Räubern versteckt, indem sie vom Sand nicht mehr zu unterscheiden ist.',
     evolutionStages: ['Sandmouse', 'Dunemouse', 'Desertvole'] as [string, string, string],
   },
   chimekit: {
@@ -1128,7 +1128,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 265, attack: 112, defense: 78, speed: 118, energy: 50 },
     availableMoveIds: ['screech', 'shatter_note', 'sonic_boom', 'bass_drop'],
     trait: 'Echo', breedCompatibility: [],
-    lore: 'Its fur is made of resonant crystal fibres that ring like chimes in the wind.',
+    lore: 'Sein Fell besteht aus klingenden Kristallfasern, die im Wind wie Windspiele läuten.',
     evolutionStages: ['Chimekit', 'Bellpup', 'Resonancepaw'] as [string, string, string],
   },
   voidmite: {
@@ -1137,7 +1137,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 258, attack: 115, defense: 78, speed: 118, energy: 50 },
     availableMoveIds: ['nullify', 'null_wave', 'void_pulse', 'void_tear'],
     trait: 'None', breedCompatibility: [],
-    lore: 'A tiny creature born from a hole in reality. It casually walks through walls.',
+    lore: 'Ein winziges Wesen, geboren aus einem Loch in der Wirklichkeit. Es spaziert ganz beiläufig durch Wände.',
     evolutionStages: ['Voidmite', 'Nullpup', 'Voidstep'] as [string, string, string],
   },
 
@@ -1150,7 +1150,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 310, attack: 148, defense: 90, speed: 118, energy: 50 },
     availableMoveIds: ['lava_surge', 'scorch', 'pyroclasm', 'flame_burst'],
     trait: 'Berserk', breedCompatibility: [],
-    lore: 'A wolf whose howl ignites the night sky. Pyrowolf packs leave trails of burned forests.',
+    lore: 'Ein Wolf, dessen Heulen den Nachthimmel entzündet. Pyrowolf-Rudel hinterlassen Spuren verbrannter Wälder.',
     evolutionStages: ['Pyrowolf', 'Emberwolf', 'Volcanowolf'] as [string, string, string],
   },
   deeptide: {
@@ -1159,7 +1159,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 345, attack: 120, defense: 138, speed: 92, energy: 50 },
     availableMoveIds: ['torrent', 'hydro_blast', 'whirlpool', 'tidal_wave'],
     trait: 'Tough', breedCompatibility: [],
-    lore: 'Originates from the deepest ocean trench. The pressure of its birthplace hardened it beyond measure.',
+    lore: 'Stammt aus dem tiefsten Graben des Ozeans. Der Druck seines Geburtsorts hat es über alle Maßen gehärtet.',
     evolutionStages: ['Deeptide', 'Abysswave', 'Depthsovereign'] as [string, string, string],
   },
   voltfang: {
@@ -1168,7 +1168,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 298, attack: 152, defense: 85, speed: 130, energy: 50 },
     availableMoveIds: ['chain_lightning', 'thunderbolt', 'volt_strike', 'thunder_clap'],
     trait: 'Swift', breedCompatibility: [],
-    lore: 'Its fangs conduct electricity so efficiently it can kill by touching its teeth together.',
+    lore: 'Seine Reißzähne leiten Strom so gut, dass es töten kann, indem es die Zähne aufeinanderschlägt.',
     evolutionStages: ['Voltfang', 'Strikewolf', 'Lightningfang'] as [string, string, string],
   },
   mudbeast: {
@@ -1177,7 +1177,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 385, attack: 118, defense: 148, speed: 68, energy: 50 },
     availableMoveIds: ['mudslide', 'landslide', 'granite_fist', 'rock_slam'],
     trait: 'Tough', breedCompatibility: [],
-    lore: 'Born in primordial swamps, Mudbeast can reshape its form at will using ambient mud.',
+    lore: 'In urzeitlichen Sümpfen geboren, kann Mudbeast seine Gestalt mit dem Schlamm um sich herum beliebig formen.',
     evolutionStages: ['Mudbeast', 'Slogmonger', 'Mudsovereign'] as [string, string, string],
   },
   galestrike: {
@@ -1186,7 +1186,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 288, attack: 142, defense: 88, speed: 140, energy: 50 },
     availableMoveIds: ['whirlwind', 'jet_stream', 'cyclone', 'tornado'],
     trait: 'Swift', breedCompatibility: [],
-    lore: 'A creature that moves so fast it generates its own windstorm.',
+    lore: 'Ein Wesen, so schnell, dass es seinen eigenen Sturm erzeugt.',
     evolutionStages: ['Galestrike', 'Tempestclaw', 'Stormrider'] as [string, string, string],
   },
   glacewing: {
@@ -1195,7 +1195,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 320, attack: 128, defense: 128, speed: 100, energy: 50 },
     availableMoveIds: ['glacial_lance', 'frostwave', 'snowstorm', 'blizzard'],
     trait: 'None', breedCompatibility: [],
-    lore: 'A bird of living ice whose wingspan can span a frozen lake.',
+    lore: 'Ein Vogel aus lebendem Eis, dessen Flügelspanne einen zugefrorenen See überspannt.',
     evolutionStages: ['Glacewing', 'Frostbird', 'Glacialphoenix'] as [string, string, string],
   },
   duskfiend: {
@@ -1204,7 +1204,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 315, attack: 140, defense: 92, speed: 118, energy: 50 },
     availableMoveIds: ['nightmare', 'eclipse', 'abyss_strike', 'soul_drain'],
     trait: 'Mania', breedCompatibility: [],
-    lore: 'It appears at dusk and disappears at dawn. No one has ever seen it in daylight — or wants to.',
+    lore: 'Es erscheint in der Dämmerung und verschwindet im Morgengrauen. Niemand hat es je bei Tageslicht gesehen — oder will es.',
     evolutionStages: ['Duskfiend', 'Nightstalker', 'Darkwarden'] as [string, string, string],
   },
   holyhound: {
@@ -1213,7 +1213,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 330, attack: 118, defense: 125, speed: 108, energy: 50 },
     availableMoveIds: ['aurora_wave', 'solar_beam', 'photon_strike', 'holy_ray'],
     trait: 'Guardian', breedCompatibility: [],
-    lore: 'A sacred hound that guards the boundary between day and night.',
+    lore: 'Ein heiliger Hund, der die Grenze zwischen Tag und Nacht bewacht.',
     evolutionStages: ['Holyhound', 'Lightguard', 'Sacredhound'] as [string, string, string],
   },
   steelback: {
@@ -1222,7 +1222,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 365, attack: 125, defense: 148, speed: 70, energy: 50 },
     availableMoveIds: ['steel_storm', 'anvil_drop', 'blade_rain', 'metal_crush'],
     trait: 'Tough', breedCompatibility: [],
-    lore: 'Its back is a natural slab of living steel. Steelback can flatten cars by lying on them.',
+    lore: 'Sein Rücken ist eine natürliche Platte aus lebendem Stahl. Steelback kann Autos plattdrücken, indem es sich darauflegt.',
     evolutionStages: ['Steelback', 'Ironback', 'Titanback'] as [string, string, string],
   },
   viletoad: {
@@ -1231,7 +1231,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 305, attack: 135, defense: 100, speed: 110, energy: 50 },
     availableMoveIds: ['plague_cloud', 'neurotoxin', 'toxic_barrage', 'venom_fang'],
     trait: 'None', breedCompatibility: [],
-    lore: 'Excretes a different toxin from each of its 12 warts, each one worse than the last.',
+    lore: 'Jede ihrer 12 Warzen sondert ein anderes Gift ab, jedes schlimmer als das vorige.',
     evolutionStages: ['Viletoad', 'Plaguerider', 'Venomprince'] as [string, string, string],
   },
   grapplehide: {
@@ -1240,7 +1240,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 350, attack: 138, defense: 118, speed: 88, energy: 50 },
     availableMoveIds: ['ground_smash', 'power_punch', 'combo_breaker', 'finishing_blow'],
     trait: 'None', breedCompatibility: [],
-    lore: 'Its hide is as tough as a fighter\'s armour. Grapplehide wrestles mountains for exercise.',
+    lore: 'Seine Haut ist so zäh wie die Rüstung eines Kämpfers. Grapplehide ringt zum Training mit Bergen.',
     evolutionStages: ['Grapplehide', 'Lockdown', 'Grapplemaster'] as [string, string, string],
   },
   runefish: {
@@ -1249,7 +1249,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 295, attack: 145, defense: 95, speed: 118, energy: 50 },
     availableMoveIds: ['runic_blast', 'hex', 'spell_bind', 'arcane_blast'],
     trait: 'Echo', breedCompatibility: [],
-    lore: 'Ancient runes cover its scales. The runes rearrange themselves every hour to form new spells.',
+    lore: 'Uralte Runen bedecken seine Schuppen. Jede Stunde ordnen sie sich zu neuen Zaubern um.',
     evolutionStages: ['Runefish', 'Spellscale', 'Arcanefish'] as [string, string, string],
   },
   wingpriest: {
@@ -1258,7 +1258,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 325, attack: 122, defense: 118, speed: 122, energy: 50 },
     availableMoveIds: ['holy_smite', 'halo_crash', 'celestial_arrow', 'divine_light'],
     trait: 'Guardian', breedCompatibility: [],
-    lore: 'A winged priest devoted to celestial law. It recites divine texts in battle.',
+    lore: 'Ein geflügelter Priester, dem himmlischen Gesetz ergeben. Im Kampf rezitiert er göttliche Schriften.',
     evolutionStages: ['Wingpriest', 'Sacredwing', 'Angelarch'] as [string, string, string],
   },
   hellhorn: {
@@ -1267,7 +1267,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 318, attack: 145, defense: 95, speed: 112, energy: 50 },
     availableMoveIds: ['dark_pact', 'infernal_burst', 'demon_surge', 'hellfire'],
     trait: 'Berserk', breedCompatibility: [],
-    lore: 'Its horns are conduits for infernal fire. Any sound it makes echoes across the underworld.',
+    lore: 'Seine Hörner leiten höllisches Feuer. Jeder Laut, den es von sich gibt, hallt durch die Unterwelt.',
     evolutionStages: ['Hellhorn', 'Infernohorn', 'Demonlord'] as [string, string, string],
   },
   thornwyrm: {
@@ -1276,7 +1276,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 302, attack: 135, defense: 108, speed: 105, energy: 50 },
     availableMoveIds: ['vine_lash', 'overgrowth', 'root_bind', 'briar_storm'],
     trait: 'None', breedCompatibility: [],
-    lore: 'A serpent whose body is woven entirely from thorned vines. It sheds its old vines and regrows stronger ones.',
+    lore: 'Eine Schlange, deren Körper ganz aus Dornenranken gewoben ist. Sie wirft alte Ranken ab und lässt stärkere nachwachsen.',
     evolutionStages: ['Thornwyrm', 'Briardrake', 'Vinegod'] as [string, string, string],
   },
   dunebeast: {
@@ -1285,7 +1285,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 340, attack: 130, defense: 118, speed: 102, energy: 50 },
     availableMoveIds: ['dust_devil', 'buried_alive', 'sandstorm', 'dune_crush'],
     trait: 'Tough', breedCompatibility: [],
-    lore: 'A massive creature that swims through sand dunes like water. Its passage reshapes the desert.',
+    lore: 'Ein riesiges Wesen, das durch Sanddünen schwimmt wie durch Wasser. Wo es vorbeizieht, formt sich die Wüste neu.',
     evolutionStages: ['Dunebeast', 'Sandcolossus', 'Duneking'] as [string, string, string],
   },
   echoling: {
@@ -1294,7 +1294,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 288, attack: 138, defense: 88, speed: 132, energy: 50 },
     availableMoveIds: ['thunder_song', 'sonic_wave', 'harmonic_blast', 'resonance'],
     trait: 'Echo', breedCompatibility: [],
-    lore: 'Any sound it hears is stored and amplified. Echoling can repeat any sound at triple the original volume.',
+    lore: 'Jeder Klang, den es hört, wird gespeichert und verstärkt. Echoling kann jedes Geräusch in dreifacher Lautstärke wiederholen.',
     evolutionStages: ['Echoling', 'Resoncat', 'Soundlord'] as [string, string, string],
   },
   abysscrawler: {
@@ -1303,7 +1303,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 308, attack: 138, defense: 95, speed: 118, energy: 50 },
     availableMoveIds: ['void_lance', 'entropy', 'obliterate', 'void_tear'],
     trait: 'Mania', breedCompatibility: [],
-    lore: 'A creature that crawls along the edges of reality. Scientists cannot agree on whether it exists.',
+    lore: 'Ein Wesen, das an den Rändern der Wirklichkeit entlangkriecht. Forscher sind sich uneins, ob es überhaupt existiert.',
     evolutionStages: ['Abysscrawler', 'Riftwalker', 'Nullbeast'] as [string, string, string],
   },
 
@@ -1316,7 +1316,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 360, attack: 162, defense: 108, speed: 118, energy: 50 },
     availableMoveIds: ['pyroclasm', 'ocean_crush', 'lava_surge', 'torrent'],
     trait: 'Berserk', breedCompatibility: [],
-    lore: 'Born where a volcano erupted into the sea, Lavashark is immune to both extremes of temperature.',
+    lore: 'Geboren, wo ein Vulkan ins Meer ausbrach, ist Lavashark gegen beide Temperaturextreme immun.',
     evolutionStages: ['Lavashark', 'Steamwyrm', 'Magmadepths'] as [string, string, string],
   },
   boltroot: {
@@ -1325,7 +1325,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 355, attack: 148, defense: 128, speed: 108, energy: 50 },
     availableMoveIds: ['chain_lightning', 'stone_edge', 'overcharge', 'tremor'],
     trait: 'Echo', breedCompatibility: [],
-    lore: 'Its roots conduct lightning directly into the earth, summoning seismic shocks.',
+    lore: 'Seine Wurzeln leiten Blitze direkt in die Erde und rufen seismische Erschütterungen hervor.',
     evolutionStages: ['Boltroot', 'Thunderearth', 'Stormstone'] as [string, string, string],
   },
   frostgale: {
@@ -1334,7 +1334,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 338, attack: 152, defense: 110, speed: 140, energy: 50 },
     availableMoveIds: ['ice_age', 'cyclone', 'glacial_lance', 'whirlwind'],
     trait: 'Swift', breedCompatibility: [],
-    lore: 'Frost born in a blizzard-force gale. Its breath is a blinding ice storm that can shatter stone.',
+    lore: 'Frost, geboren in einem orkanartigen Sturm. Sein Atem ist ein blendender Eissturm, der Stein zerspringen lässt.',
     evolutionStages: ['Frostgale', 'Blizzardwing', 'Frostlord'] as [string, string, string],
   },
   voidling: {
@@ -1343,7 +1343,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 330, attack: 165, defense: 98, speed: 130, energy: 50 },
     availableMoveIds: ['singularity', 'reality_rend', 'void_lance', 'brain_storm'],
     trait: 'Mania', breedCompatibility: [],
-    lore: 'A fragment of the void that developed a mind. It picks apart reality and psyches equally.',
+    lore: 'Ein Bruchstück der Leere, das einen Verstand entwickelt hat. Es zerlegt Wirklichkeit und Psyche gleichermaßen.',
     evolutionStages: ['Voidling', 'Nullpsyche', 'Voidmind'] as [string, string, string],
   },
   cosmoglitch: {
@@ -1352,7 +1352,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 342, attack: 158, defense: 105, speed: 138, energy: 50 },
     availableMoveIds: ['supernova', 'system_crash', 'cosmic_ray', 'glitch_burst'],
     trait: 'Mania', breedCompatibility: [],
-    lore: 'The universe has a bug, and this is it. Cosmoglitch corrupts star systems by orbiting them.',
+    lore: 'Das Universum hat einen Bug — und das ist er. Cosmoglitch korrumpiert Sternensysteme, indem es sie umkreist.',
     evolutionStages: ['Cosmoglitch', 'Starcrash', 'Universerror'] as [string, string, string],
   },
   crystalwitch: {
@@ -1361,7 +1361,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 335, attack: 155, defense: 125, speed: 118, energy: 50 },
     availableMoveIds: ['crystal_storm', 'grand_sorcery', 'prism_beam', 'runic_blast'],
     trait: 'Lucky', breedCompatibility: [],
-    lore: 'A sorceress who replaced her bones with enchanted crystals. Her spells refract into multiple simultaneous strikes.',
+    lore: 'Eine Zauberin, die ihre Knochen durch verzauberte Kristalle ersetzte. Ihre Zauber brechen sich zu mehreren gleichzeitigen Treffern.',
     evolutionStages: ['Crystalwitch', 'Gemsorceress', 'Crystalmagus'] as [string, string, string],
   },
   angelfire2: {
@@ -1370,7 +1370,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 350, attack: 158, defense: 115, speed: 112, energy: 50 },
     availableMoveIds: ['divine_storm', 'sun_flare', 'halo_crash', 'pyroclasm'],
     trait: 'Guardian', breedCompatibility: [],
-    lore: 'A seraph whose wings ignited during the celestial war. It never extinguished them.',
+    lore: 'Ein Seraph, dessen Flügel im himmlischen Krieg Feuer fingen. Er hat sie nie gelöscht.',
     evolutionStages: ['Seraphburn', 'Holycinder', 'Blazeseraph'] as [string, string, string],
   },
   venomspecter: {
@@ -1379,7 +1379,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 325, attack: 155, defense: 102, speed: 128, energy: 50 },
     availableMoveIds: ['plague_cloud', 'eclipse', 'venom_storm', 'soul_drain'],
     trait: 'None', breedCompatibility: [],
-    lore: 'A ghost that learned to concentrate its rage into lethal venom. Its bite is invisible and always fatal.',
+    lore: 'Ein Geist, der lernte, seinen Zorn zu tödlichem Gift zu bündeln. Sein Biss ist unsichtbar und immer tödlich.',
     evolutionStages: ['Venomspecter', 'Plagueghoul', 'Poisonspecter'] as [string, string, string],
   },
   timerune: {
@@ -1388,7 +1388,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 330, attack: 152, defense: 108, speed: 130, energy: 50 },
     availableMoveIds: ['time_warp', 'runic_blast', 'chrono_blast', 'grand_sorcery'],
     trait: 'Echo', breedCompatibility: [],
-    lore: 'Ancient runes that exist outside of time. Timerune can rewrite the history of any spell cast near it.',
+    lore: 'Uralte Runen, die außerhalb der Zeit existieren. Timerune kann die Geschichte jedes Zaubers umschreiben, der in seiner Nähe gewirkt wird.',
     evolutionStages: ['Timerune', 'Chronoglyph', 'Temporewrite'] as [string, string, string],
   },
   combatdemon: {
@@ -1397,7 +1397,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 370, attack: 160, defense: 112, speed: 115, energy: 50 },
     availableMoveIds: ['ground_smash', 'infernal_burst', 'ultimate_punch', 'demon_surge'],
     trait: 'Berserk', breedCompatibility: [],
-    lore: 'A demon that rejected dark magic and mastered physical combat. It is banned from every tournament.',
+    lore: 'Ein Dämon, der dunkle Magie ablehnte und den Nahkampf meisterte. Er ist von jedem Turnier ausgeschlossen.',
     evolutionStages: ['Combatdemon', 'Hellbrawler', 'Demonarena'] as [string, string, string],
   },
   lightningplant: {
@@ -1406,7 +1406,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 332, attack: 152, defense: 105, speed: 128, energy: 50 },
     availableMoveIds: ['plasma_beam', 'overgrowth', 'chain_lightning', 'natures_wrath'],
     trait: 'None', breedCompatibility: [],
-    lore: 'It photosynthesizes lightning instead of sunlight. Its leaves crackle constantly with static.',
+    lore: 'Es betreibt Photosynthese mit Blitzen statt mit Sonnenlicht. Seine Blätter knistern ständig vor Elektrizität.',
     evolutionStages: ['Lightningplant', 'Sparkflora', 'Thundergarden'] as [string, string, string],
   },
   sandghost: {
@@ -1415,7 +1415,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 318, attack: 148, defense: 100, speed: 135, energy: 50 },
     availableMoveIds: ['scorching_sands', 'eclipse', 'dust_devil', 'void_shroud'],
     trait: 'None', breedCompatibility: [],
-    lore: 'The ghost of a desert wanderer who refused to stop moving. Sandghost haunts dunes, visible only as a shimmer.',
+    lore: 'Der Geist eines Wüstenwanderers, der sich weigerte, stehen zu bleiben. Sandghost spukt durch die Dünen, nur als Flimmern sichtbar.',
     evolutionStages: ['Sandghost', 'Desertspecter', 'Dunewraith'] as [string, string, string],
   },
   prismvoid: {
@@ -1424,7 +1424,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 330, attack: 148, defense: 122, speed: 120, energy: 50 },
     availableMoveIds: ['crystal_storm', 'obliterate', 'diamond_drill', 'entropy'],
     trait: 'Echo', breedCompatibility: [],
-    lore: 'A crystal that absorbed void energy until it became partially transparent to reality.',
+    lore: 'Ein Kristall, der so viel Leerenenergie aufsog, bis er für die Wirklichkeit teilweise durchsichtig wurde.',
     evolutionStages: ['Prismvoid', 'Nullcrystal', 'Voidgem'] as [string, string, string],
   },
   metalgolem: {
@@ -1433,7 +1433,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 400, attack: 140, defense: 168, speed: 72, energy: 50 },
     availableMoveIds: ['titanfall', 'ground_zero', 'anvil_drop', 'stone_edge'],
     trait: 'Tough', breedCompatibility: [],
-    lore: 'A golem fused with raw ore veins. Metalgolem grows heavier and harder every century.',
+    lore: 'Ein Golem, mit rohen Erzadern verschmolzen. Metalgolem wird mit jedem Jahrhundert schwerer und härter.',
     evolutionStages: ['Metalgolem', 'Orecolossus', 'Titangolem'] as [string, string, string],
   },
   mirrorshade: {
@@ -1442,7 +1442,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 335, attack: 152, defense: 118, speed: 125, energy: 50 },
     availableMoveIds: ['photon_strike', 'abyss_strike', 'solar_beam', 'dark_torrent'],
     trait: 'None', breedCompatibility: [],
-    lore: 'Half blinding light, half absolute darkness. Mirrorshade is the embodiment of contrast.',
+    lore: 'Halb blendendes Licht, halb absolute Dunkelheit. Mirrorshade ist die Verkörperung des Kontrasts.',
     evolutionStages: ['Mirrorshade', 'Duskdawn', 'Contrastknight'] as [string, string, string],
   },
   psychobeast: {
@@ -1451,7 +1451,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 360, attack: 162, defense: 108, speed: 118, energy: 50 },
     availableMoveIds: ['mind_crush', 'ultimate_punch', 'brain_storm', 'combo_breaker'],
     trait: 'Berserk', breedCompatibility: [],
-    lore: 'Uses psychic power to enhance every physical blow. Its punches arrive before they are thrown.',
+    lore: 'Verstärkt jeden Schlag mit Psi-Kraft. Seine Hiebe treffen, bevor sie überhaupt geschlagen werden.',
     evolutionStages: ['Psychobeast', 'Mindbreaker', 'Psyfighter'] as [string, string, string],
   },
   soundcrystal: {
@@ -1460,7 +1460,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 325, attack: 150, defense: 128, speed: 112, energy: 50 },
     availableMoveIds: ['harmonic_blast', 'crystal_storm', 'silence', 'prism_beam'],
     trait: 'Echo', breedCompatibility: [],
-    lore: 'A crystal formation tuned to resonate at the exact frequency of destruction.',
+    lore: 'Eine Kristallformation, gestimmt auf genau die Frequenz der Zerstörung.',
     evolutionStages: ['Soundcrystal', 'Resonancegem', 'Sonicprism'] as [string, string, string],
   },
   aquapsycho: {
@@ -1469,7 +1469,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 340, attack: 148, defense: 118, speed: 122, energy: 50 },
     availableMoveIds: ['ocean_crush', 'telekinetic_slam', 'reality_rend', 'whirlpool'],
     trait: 'Echo', breedCompatibility: [],
-    lore: 'A psychic sea creature that controls ocean currents with its mind. Every storm it creates is intentional.',
+    lore: 'Ein Psi-Meereswesen, das Meeresströmungen mit dem Geist lenkt. Jeder Sturm, den es erzeugt, ist Absicht.',
     evolutionStages: ['Tidalmind', 'Oceanthought', 'Depthsovermind'] as [string, string, string],
   },
   timewarden: {
@@ -1478,7 +1478,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 345, attack: 145, defense: 128, speed: 128, energy: 50 },
     availableMoveIds: ['time_shatter', 'sacred_arrow', 'past_echo', 'aurora_wave'],
     trait: 'Guardian', breedCompatibility: [],
-    lore: 'A guardian who exists to protect the flow of time. It arrests anyone trying to change history.',
+    lore: 'Ein Wächter, der existiert, um den Fluss der Zeit zu schützen. Er verhaftet jeden, der versucht, die Geschichte zu ändern.',
     evolutionStages: ['Timewarden', 'Chronoguard', 'Temporalsentinel'] as [string, string, string],
   },
   demonmage: {
@@ -1487,7 +1487,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 330, attack: 162, defense: 100, speed: 125, energy: 50 },
     availableMoveIds: ['arcane_storm', 'demon_surge', 'hex', 'hellfire'],
     trait: 'None', breedCompatibility: [],
-    lore: 'A demon who studied every school of magic and graduated at the top of every class it attended against their will.',
+    lore: 'Ein Dämon, der jede Schule der Magie studierte und in jeder Klasse Jahrgangsbester wurde — sehr zum Unmut der Lehrer.',
     evolutionStages: ['Demonmage', 'Hellsorceror', 'Arcanedemon'] as [string, string, string],
   },
 
@@ -1500,7 +1500,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 415, attack: 172, defense: 148, speed: 110, energy: 50 },
     availableMoveIds: ['magma_pillar', 'titanfall', 'pyroclasm', 'steel_storm'],
     trait: 'Berserk', breedCompatibility: [],
-    lore: 'A dragon whose metallic scales glow red-hot. Infernodrake forges weapons by breathing on ore.',
+    lore: 'Ein Drache, dessen metallische Schuppen rotglühend leuchten. Infernodrake schmiedet Waffen, indem es Erz anhaucht.',
     evolutionStages: ['Infernodrake', 'Blazecolosus', 'Volcanoknight'] as [string, string, string],
   },
   voidtitan: {
@@ -1509,7 +1509,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 460, attack: 155, defense: 172, speed: 88, energy: 50 },
     availableMoveIds: ['singularity', 'ground_zero', 'entropy', 'landslide'],
     trait: 'Tough', breedCompatibility: [],
-    lore: 'A titan whose body is threaded with void rifts. Everything it touches slowly erodes to nothing.',
+    lore: 'Ein Titan, dessen Körper von Leerenrissen durchzogen ist. Alles, was er berührt, zerfällt langsam zu nichts.',
     evolutionStages: ['Voidtitan', 'Nullcolosus', 'Voidearth'] as [string, string, string],
   },
   cosmicwarden: {
@@ -1518,7 +1518,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 445, attack: 158, defense: 162, speed: 108, energy: 50 },
     availableMoveIds: ['supernova', 'divine_storm', 'comet_crash', 'celestial_arrow'],
     trait: 'Guardian', breedCompatibility: [],
-    lore: 'An angel appointed by the cosmos itself to guard the balance between creation and destruction.',
+    lore: 'Ein Engel, vom Kosmos selbst ernannt, um das Gleichgewicht zwischen Schöpfung und Zerstörung zu wahren.',
     evolutionStages: ['Cosmicwarden', 'Galaxyguardian', 'Celestialarch'] as [string, string, string],
   },
   glitchwyrm: {
@@ -1527,7 +1527,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 420, attack: 175, defense: 125, speed: 148, energy: 50 },
     availableMoveIds: ['overflow', 'plasma_beam', 'system_crash', 'overcharge'],
     trait: 'Mania', breedCompatibility: [],
-    lore: 'A serpent made of corrupted code. Its body generates electromagnetic interference in every system nearby.',
+    lore: 'Eine Schlange aus korrumpiertem Code. Ihr Körper stört jedes System in der Nähe mit elektromagnetischen Interferenzen.',
     evolutionStages: ['Glitchwyrm', 'Errordrake', 'Crashgod'] as [string, string, string],
   },
   poisondragon: {
@@ -1536,7 +1536,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 430, attack: 168, defense: 135, speed: 118, energy: 50 },
     availableMoveIds: ['venom_storm', 'sun_flare', 'plague_cloud', 'pyroclasm'],
     trait: 'None', breedCompatibility: [],
-    lore: 'A dragon whose fire burns with lethal toxins. Its breath both burns and poisons simultaneously.',
+    lore: 'Ein Drache, dessen Feuer mit tödlichen Giften brennt. Sein Atem verbrennt und vergiftet zugleich.',
     evolutionStages: ['Poisondragon', 'Venomflame', 'Toxicinferno'] as [string, string, string],
   },
   icegolem: {
@@ -1545,7 +1545,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 455, attack: 152, defense: 180, speed: 85, energy: 50 },
     availableMoveIds: ['ice_age', 'ground_zero', 'absolute_zero', 'granite_fist'],
     trait: 'Tough', breedCompatibility: [],
-    lore: 'A colossus carved from a glacier and animated by ancient earth magic. It cannot be melted — it re-freezes instantly.',
+    lore: 'Ein Koloss, aus einem Gletscher gehauen und von uralter Erdmagie belebt. Er lässt sich nicht schmelzen — er gefriert sofort wieder.',
     evolutionStages: ['Icegolem', 'Frostcolosus', 'Glacialtitan'] as [string, string, string],
   },
   stormwyrm: {
@@ -1554,7 +1554,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 410, attack: 165, defense: 128, speed: 152, energy: 50 },
     availableMoveIds: ['hurricane_force', 'plasma_beam', 'cyclone', 'overcharge'],
     trait: 'Swift', breedCompatibility: [],
-    lore: 'Born in the eye of a permanent superstorm. Stormwyrm is the reason the storm has never ceased.',
+    lore: 'Geboren im Auge eines ewigen Supersturms. Stormwyrm ist der Grund, warum der Sturm nie aufgehört hat.',
     evolutionStages: ['Stormwyrm', 'Tempestdrake', 'Thundertempest'] as [string, string, string],
   },
   shadowsorcerer: {
@@ -1563,7 +1563,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 415, attack: 170, defense: 128, speed: 130, energy: 50 },
     availableMoveIds: ['dark_torrent', 'grand_sorcery', 'eclipse', 'arcane_storm'],
     trait: 'None', breedCompatibility: [],
-    lore: 'A sorcerer consumed by the dark magic they studied. Now they ARE the dark magic, and they know every spell.',
+    lore: 'Ein Zauberer, verzehrt von der dunklen Magie, die er studierte. Nun IST er die dunkle Magie — und kennt jeden Zauber.',
     evolutionStages: ['Shadowsorcerer', 'Darkmagus', 'Voidarch'] as [string, string, string],
   },
   plantdragon: {
@@ -1572,7 +1572,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 445, attack: 155, defense: 158, speed: 105, energy: 50 },
     availableMoveIds: ['natures_wrath', 'ocean_crush', 'overgrowth', 'torrent'],
     trait: 'Guardian', breedCompatibility: [],
-    lore: 'An ancient forest dragon that emerged from a primordial rainforest. It commands both plant and water with equal authority.',
+    lore: 'Ein uralter Walddrache aus einem urzeitlichen Regenwald. Er gebietet über Pflanzen und Wasser mit gleicher Macht.',
     evolutionStages: ['Plantdragon', 'Forestwyrm', 'Natureleviathan'] as [string, string, string],
   },
   cosmicmage: {
@@ -1581,7 +1581,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 420, attack: 168, defense: 132, speed: 128, energy: 50 },
     availableMoveIds: ['supernova', 'mind_break', 'galaxy_wave', 'reality_rend'],
     trait: 'Echo', breedCompatibility: [],
-    lore: 'A psychic entity that perceives the entire cosmos as its mind. It thinks in galaxies.',
+    lore: 'Ein Psi-Wesen, das den gesamten Kosmos als seinen Geist wahrnimmt. Es denkt in Galaxien.',
     evolutionStages: ['Cosmicmage', 'Universalpsychic', 'Omnimindsovereign'] as [string, string, string],
   },
   sandwarden: {
@@ -1590,7 +1590,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 440, attack: 158, defense: 162, speed: 98, energy: 50 },
     availableMoveIds: ['scorching_sands', 'crystal_storm', 'buried_alive', 'diamond_drill'],
     trait: 'Tough', breedCompatibility: [],
-    lore: 'A desert guardian whose body is half sand, half crystal. When it sleeps, it becomes an ordinary rock formation.',
+    lore: 'Ein Wüstenwächter, halb aus Sand, halb aus Kristall. Wenn er schläft, wird er zu einer gewöhnlichen Felsformation.',
     evolutionStages: ['Sandwarden', 'Crystaldune', 'Gemsovereign'] as [string, string, string],
   },
   metalangel: {
@@ -1599,7 +1599,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 450, attack: 162, defense: 175, speed: 100, energy: 50 },
     availableMoveIds: ['titanfall', 'divine_storm', 'steel_storm', 'celestial_arrow'],
     trait: 'Guardian', breedCompatibility: [],
-    lore: 'An angel who traded wings of feathers for wings of steel. It never feels pain and never stops protecting.',
+    lore: 'Ein Engel, der seine Federflügel gegen Flügel aus Stahl tauschte. Er spürt nie Schmerz und hört nie auf zu beschützen.',
     evolutionStages: ['Metalangel', 'Steelseraph', 'Ironangel'] as [string, string, string],
   },
   soundwyrm: {
@@ -1608,7 +1608,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 408, attack: 165, defense: 125, speed: 148, energy: 50 },
     availableMoveIds: ['silence', 'hurricane_force', 'harmonic_blast', 'thunder_song'],
     trait: 'Swift', breedCompatibility: [],
-    lore: 'A dragon made entirely of sound waves. It can shatter mountains by choosing the right frequency.',
+    lore: 'Ein Drache, ganz aus Schallwellen. Mit der richtigen Frequenz kann er Berge zerschmettern.',
     evolutionStages: ['Soundwyrm', 'Sonicdrake', 'Resonancedragon'] as [string, string, string],
   },
   glacialangel: {
@@ -1617,7 +1617,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 435, attack: 152, defense: 168, speed: 105, energy: 50 },
     availableMoveIds: ['absolute_zero', 'celestial_arrow', 'ice_age', 'holy_smite'],
     trait: 'Guardian', breedCompatibility: [],
-    lore: 'An angel exiled to the polar wastes who became one with the eternal winter. Its touch brings absolute cold.',
+    lore: 'Ein in die Polarwüste verbannter Engel, der eins mit dem ewigen Winter wurde. Seine Berührung bringt absolute Kälte.',
     evolutionStages: ['Glacialangel', 'Frostseraph', 'Divineblizzard'] as [string, string, string],
   },
   psycosmos: {
@@ -1626,7 +1626,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 415, attack: 170, defense: 130, speed: 135, energy: 50 },
     availableMoveIds: ['mind_break', 'meteor_shower', 'telekinetic_slam', 'supernova'],
     trait: 'Echo', breedCompatibility: [],
-    lore: 'Its mind spans the visible universe. Every star in the sky is a thought it has already forgotten.',
+    lore: 'Sein Geist umspannt das sichtbare Universum. Jeder Stern am Himmel ist ein Gedanke, den es längst vergessen hat.',
     evolutionStages: ['Psycosmos', 'Cosmicpsyche', 'Universalmind'] as [string, string, string],
   },
   combatdragon: {
@@ -1635,7 +1635,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 448, attack: 175, defense: 150, speed: 112, energy: 50 },
     availableMoveIds: ['ultimate_punch', 'magma_pillar', 'ground_smash', 'ground_zero'],
     trait: 'Berserk', breedCompatibility: [],
-    lore: 'The apex predator of every arena it has entered. Combatdragon trains by fighting tectonic plates.',
+    lore: 'Das Spitzenraubtier jeder Arena, die es je betreten hat. Combatdragon trainiert, indem es gegen Kontinentalplatten kämpft.',
     evolutionStages: ['Combatdragon', 'Battlecolosus', 'Warlorddragon'] as [string, string, string],
   },
   toxicelf: {
@@ -1644,7 +1644,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 420, attack: 162, defense: 132, speed: 132, energy: 50 },
     availableMoveIds: ['natures_wrath', 'venom_storm', 'plague_cloud', 'root_bind'],
     trait: 'Mania', breedCompatibility: [],
-    lore: 'An ancient forest spirit corrupted by industrial pollution. It now poisons the very soil it once protected.',
+    lore: 'Ein uralter Waldgeist, verdorben durch Industrieabfälle. Nun vergiftet er genau den Boden, den er einst beschützte.',
     evolutionStages: ['Toxicelf', 'Venomspirit', 'Blightelf'] as [string, string, string],
   },
   demoncrystal: {
@@ -1653,7 +1653,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 428, attack: 165, defense: 165, speed: 102, energy: 50 },
     availableMoveIds: ['demon_surge', 'crystal_storm', 'infernal_burst', 'diamond_drill'],
     trait: 'None', breedCompatibility: [],
-    lore: 'A demon imprisoned in crystal for a thousand years. When the crystal cracked, both were released.',
+    lore: 'Ein Dämon, tausend Jahre in Kristall gefangen. Als der Kristall zersprang, wurden beide befreit.',
     evolutionStages: ['Demoncrystal', 'Hellgem', 'Infernalcrystal'] as [string, string, string],
   },
 
@@ -1666,7 +1666,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 492, attack: 172, defense: 155, speed: 135, energy: 50 },
     availableMoveIds: ['absolute_zero', 'singularity', 'ice_age', 'obliterate'],
     trait: 'Mania', breedCompatibility: [],
-    lore: 'Born at the point where the void meets absolute zero. Nothing survives contact with it — matter simply stops existing.',
+    lore: 'Geboren an dem Punkt, wo die Leere auf den absoluten Nullpunkt trifft. Nichts übersteht die Berührung — Materie hört einfach auf zu existieren.',
     evolutionStages: ['Frostvoid', 'Nullblizzard', 'Voidzero'] as [string, string, string],
   },
   cosmicfire: {
@@ -1675,7 +1675,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 485, attack: 182, defense: 148, speed: 142, energy: 50 },
     availableMoveIds: ['supernova', 'magma_pillar', 'sun_flare', 'comet_crash'],
     trait: 'Berserk', breedCompatibility: [],
-    lore: 'A living star that fell to earth and refused to cool. It burns at 15 million degrees and considers that warm.',
+    lore: 'Ein lebender Stern, der auf die Erde fiel und sich weigerte abzukühlen. Er brennt mit 15 Millionen Grad und findet das angenehm warm.',
     evolutionStages: ['Cosmicfire', 'Stellarflame', 'Solartyrant'] as [string, string, string],
   },
   thunderemperor: {
@@ -1684,7 +1684,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 505, attack: 175, defense: 155, speed: 158, energy: 50 },
     availableMoveIds: ['plasma_beam', 'hurricane_force', 'ocean_crush', 'chain_lightning'],
     trait: 'Swift', breedCompatibility: [],
-    lore: 'The ruler of all storms. Thunderemperor declares war on any weather system that occurs without its permission.',
+    lore: 'Der Herrscher aller Stürme. Thunderemperor erklärt jedem Wetter den Krieg, das ohne seine Erlaubnis aufzieht.',
     evolutionStages: ['Thunderemperor', 'Stormsovereign', 'Stormgod'] as [string, string, string],
   },
   shadowlord: {
@@ -1693,7 +1693,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 488, attack: 178, defense: 152, speed: 148, energy: 50 },
     availableMoveIds: ['dark_torrent', 'time_shatter', 'eclipse', 'chrono_blast'],
     trait: 'Echo', breedCompatibility: [],
-    lore: 'It rules the shadow of every moment in history. Shadowlord is darkest precisely at noon.',
+    lore: 'Es herrscht über den Schatten jedes Moments der Geschichte. Shadowlord ist ausgerechnet zur Mittagszeit am dunkelsten.',
     evolutionStages: ['Shadowlord', 'Nightemperor', 'Darketernity'] as [string, string, string],
   },
   metalking: {
@@ -1702,7 +1702,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 498, attack: 180, defense: 168, speed: 130, energy: 50 },
     availableMoveIds: ['titanfall', 'ultimate_punch', 'anvil_drop', 'ground_smash'],
     trait: 'Tough', breedCompatibility: [],
-    lore: 'The king of all metals. Metalking forged itself from every ore in the earth and has never lost a duel.',
+    lore: 'Der König aller Metalle. Metalking schmiedete sich selbst aus jedem Erz der Erde und hat nie ein Duell verloren.',
     evolutionStages: ['Metalking', 'Steelmonarch', 'Titanemperor'] as [string, string, string],
   },
   plantgod: {
@@ -1711,7 +1711,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 493, attack: 170, defense: 162, speed: 128, energy: 50 },
     availableMoveIds: ['natures_wrath', 'solar_beam', 'overgrowth', 'sacred_arrow'],
     trait: 'Guardian', breedCompatibility: [],
-    lore: 'The god of all growing things. Where Plantgod rests, forests emerge overnight.',
+    lore: 'Der Gott allen Wachstums. Wo Plantgod ruht, entstehen über Nacht Wälder.',
     evolutionStages: ['Plantgod', 'Worldseed', 'Naturedivine'] as [string, string, string],
   },
   voidseraph: {
@@ -1720,7 +1720,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 484, attack: 175, defense: 155, speed: 140, energy: 50 },
     availableMoveIds: ['singularity', 'divine_storm', 'obliterate', 'celestial_arrow'],
     trait: 'None', breedCompatibility: [],
-    lore: 'An angel that descended into the void to understand nothingness — and returned changed beyond recognition.',
+    lore: 'Ein Engel, der in die Leere hinabstieg, um das Nichts zu verstehen — und bis zur Unkenntlichkeit verändert zurückkehrte.',
     evolutionStages: ['Voidseraph', 'Nullangel', 'Abyssalseraph'] as [string, string, string],
   },
   glitchtime: {
@@ -1729,7 +1729,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 478, attack: 180, defense: 148, speed: 162, energy: 50 },
     availableMoveIds: ['overflow', 'time_shatter', 'system_crash', 'chrono_blast'],
     trait: 'Mania', breedCompatibility: [],
-    lore: 'A corruption in the timeline itself. Glitchtime repeats moments, skips others, and occasionally erases them entirely.',
+    lore: 'Ein Fehler in der Zeitlinie selbst. Glitchtime wiederholt Momente, überspringt andere und löscht manche ganz aus.',
     evolutionStages: ['Glitchtime', 'Temporalerror', 'Timecrash'] as [string, string, string],
   },
   sandphoenix: {
@@ -1738,7 +1738,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 476, attack: 178, defense: 148, speed: 148, energy: 50 },
     availableMoveIds: ['scorching_sands', 'magma_pillar', 'sun_flare', 'buried_alive'],
     trait: 'Lucky', breedCompatibility: [],
-    lore: 'A phoenix reborn in the desert, made of superheated sand instead of flame. Each death reshapes the dunes.',
+    lore: 'Ein Phönix, in der Wüste wiedergeboren, aus glühend heißem Sand statt aus Flammen. Jeder Tod formt die Dünen neu.',
     evolutionStages: ['Sandphoenix', 'Dustrebirth', 'Desertsun'] as [string, string, string],
   },
   soundgod: {
@@ -1747,7 +1747,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 482, attack: 176, defense: 150, speed: 155, energy: 50 },
     availableMoveIds: ['silence', 'plasma_beam', 'harmonic_blast', 'thunder_song'],
     trait: 'Echo', breedCompatibility: [],
-    lore: 'The embodiment of sound itself. When Soundgod speaks, it uses every frequency simultaneously.',
+    lore: 'Die Verkörperung des Klangs selbst. Wenn Soundgod spricht, nutzt es alle Frequenzen zugleich.',
     evolutionStages: ['Soundgod', 'Resonancesovereign', 'Soniceternal'] as [string, string, string],
   },
   poisonking: {
@@ -1756,7 +1756,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 479, attack: 174, defense: 152, speed: 140, energy: 50 },
     availableMoveIds: ['venom_storm', 'dark_torrent', 'plague_cloud', 'eclipse'],
     trait: 'None', breedCompatibility: [],
-    lore: 'The ruler of all venomous things. Poisonking\'s mere presence causes flowers to wilt and metal to corrode.',
+    lore: 'Der Herrscher über alles Giftige. Schon Poisonkings bloße Anwesenheit lässt Blumen welken und Metall rosten.',
     evolutionStages: ['Poisonking', 'Toxicemperor', 'Venomrealm'] as [string, string, string],
   },
   psychomage: {
@@ -1765,7 +1765,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 483, attack: 178, defense: 150, speed: 145, energy: 50 },
     availableMoveIds: ['mind_break', 'grand_sorcery', 'reality_rend', 'arcane_storm'],
     trait: 'Echo', breedCompatibility: [],
-    lore: 'A mage who fused psychic and arcane power. Psychomage attacks your thoughts and your body simultaneously.',
+    lore: 'Ein Magier, der Psi- und arkane Kraft vereinte. Psychomage greift deine Gedanken und deinen Körper zugleich an.',
     evolutionStages: ['Psychomage', 'Mindsorceror', 'Psyarch'] as [string, string, string],
   },
 
@@ -1778,7 +1778,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 525, attack: 198, defense: 162, speed: 168, energy: 50 },
     availableMoveIds: ['supernova', 'magma_pillar', 'solar_beam', 'sun_flare'],
     trait: 'Lucky', breedCompatibility: [],
-    lore: 'A unicorn born inside a star. Its horn focuses cosmic fire into a beam that rearranges atomic structures.',
+    lore: 'Ein Einhorn, geboren in einem Stern. Sein Horn bündelt kosmisches Feuer zu einem Strahl, der Atomstrukturen neu ordnet.',
     evolutionStages: ['Pyrounicorn', 'Stellarhorn', 'Cosmicunicorn'] as [string, string, string],
   },
   voidgiant: {
@@ -1787,7 +1787,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 545, attack: 188, defense: 218, speed: 105, energy: 50 },
     availableMoveIds: ['singularity', 'ground_zero', 'titanfall', 'entropy'],
     trait: 'Tough', breedCompatibility: [],
-    lore: 'A colossus made of earth, steel, and void. Three forces that should cancel each other out — they didn\'t.',
+    lore: 'Ein Koloss aus Erde, Stahl und Leere. Drei Kräfte, die sich eigentlich aufheben müssten — taten sie aber nicht.',
     evolutionStages: ['Voidgiant', 'Nullcolossal', 'Abyssalcolosus'] as [string, string, string],
   },
   timeseraph: {
@@ -1796,7 +1796,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 518, attack: 195, defense: 165, speed: 175, energy: 50 },
     availableMoveIds: ['time_shatter', 'divine_storm', 'celestial_arrow', 'chrono_blast'],
     trait: 'Guardian', breedCompatibility: [],
-    lore: 'The angel tasked with maintaining the flow of time. When Time Seraph is injured, paradoxes form.',
+    lore: 'Der Engel, der den Fluss der Zeit aufrechterhält. Wird Time Seraph verletzt, entstehen Paradoxa.',
     evolutionStages: ['Timeseraph', 'Chronoangel', 'Eternaldivine'] as [string, string, string],
   },
   glitchdemigod: {
@@ -1805,7 +1805,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 535, attack: 205, defense: 148, speed: 178, energy: 50 },
     availableMoveIds: ['overflow', 'mind_break', 'system_crash', 'supernova'],
     trait: 'Mania', breedCompatibility: [],
-    lore: 'A divine corruption that spread across the cosmos. Glitchdemigod has broken the laws of three different universes.',
+    lore: 'Eine göttliche Verderbnis, die sich über den Kosmos ausbreitete. Glitchdemigod hat die Gesetze dreier verschiedener Universen gebrochen.',
     evolutionStages: ['Glitchdemigod', 'Universecrash', 'Cosmicerror'] as [string, string, string],
   },
   ironsovereign: {
@@ -1814,7 +1814,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 555, attack: 200, defense: 215, speed: 118, energy: 50 },
     availableMoveIds: ['titanfall', 'ultimate_punch', 'ground_zero', 'anvil_drop'],
     trait: 'Tough', breedCompatibility: [],
-    lore: 'The sovereign of all physical force. Ironsovereign once stopped a meteor with its palm — because it was annoyed.',
+    lore: 'Der Herrscher über alle physische Kraft. Ironsovereign hielt einmal einen Meteor mit der Handfläche auf — weil er genervt war.',
     evolutionStages: ['Ironsovereign', 'Metalmonarch', 'Ironeternal'] as [string, string, string],
   },
   poisonvoid: {
@@ -1823,7 +1823,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 520, attack: 208, defense: 152, speed: 158, energy: 50 },
     availableMoveIds: ['venom_storm', 'singularity', 'plague_cloud', 'dark_torrent'],
     trait: 'None', breedCompatibility: [],
-    lore: 'A void entity that absorbed every poison in existence. Contact with it makes matter itself want to cease.',
+    lore: 'Ein Leerenwesen, das jedes Gift der Existenz aufgesogen hat. Bei Berührung will die Materie selbst aufhören zu sein.',
     evolutionStages: ['Poisonvoid', 'Nulltoxin', 'Abyssalvenom'] as [string, string, string],
   },
   stormseraph: {
@@ -1832,7 +1832,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 512, attack: 198, defense: 160, speed: 182, energy: 50 },
     availableMoveIds: ['plasma_beam', 'hurricane_force', 'divine_storm', 'celestial_arrow'],
     trait: 'Swift', breedCompatibility: [],
-    lore: 'An angel that channels the fury of every storm. Stormseraph\'s wings generate lightning with each beat.',
+    lore: 'Ein Engel, der die Wut jedes Sturms kanalisiert. Jeder Schlag von Stormseraphs Flügeln erzeugt Blitze.',
     evolutionStages: ['Stormseraph', 'Lightningangel', 'Divinetemspest'] as [string, string, string],
   },
 
@@ -1845,7 +1845,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 580, attack: 208, defense: 200, speed: 158, energy: 50 },
     availableMoveIds: ['absolute_zero', 'singularity', 'dark_torrent', 'ice_age'],
     trait: 'Mania', breedCompatibility: [],
-    lore: 'At the floor of the void, where not even light escapes, the temperature dropped to absolute zero — and Iceabyss was born.',
+    lore: 'Am Grund der Leere, wo nicht einmal Licht entkommt, sank die Temperatur auf den absoluten Nullpunkt — und Iceabyss wurde geboren.',
     evolutionStages: ['Iceabyss', 'Nullblizzard', 'Frozeternal'] as [string, string, string],
   },
   firesovereign: {
@@ -1854,7 +1854,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 568, attack: 220, defense: 188, speed: 165, energy: 50 },
     availableMoveIds: ['magma_pillar', 'demon_surge', 'supernova', 'sun_flare'],
     trait: 'Berserk', breedCompatibility: [],
-    lore: 'The sovereign of all fire in the cosmos. Firesovereign is the reason stars exist — it got bored one day.',
+    lore: 'Der Herrscher über alles Feuer im Kosmos. Firesovereign ist der Grund, warum es Sterne gibt — ihm war eines Tages langweilig.',
     evolutionStages: ['Firesovereign', 'Cosmicflame', 'Infernalgod'] as [string, string, string],
   },
   timevoid: {
@@ -1863,7 +1863,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 572, attack: 212, defense: 196, speed: 175, energy: 50 },
     availableMoveIds: ['time_shatter', 'singularity', 'mind_break', 'chrono_blast'],
     trait: 'Echo', breedCompatibility: [],
-    lore: 'Where time ends, where the void begins, where thought ceases — that is where Timevoid was born.',
+    lore: 'Wo die Zeit endet, wo die Leere beginnt, wo das Denken aufhört — dort wurde Timevoid geboren.',
     evolutionStages: ['Timevoid', 'Nullchrono', 'Temporalabysss'] as [string, string, string],
   },
   naturegod: {
@@ -1872,7 +1872,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 565, attack: 205, defense: 210, speed: 155, energy: 50 },
     availableMoveIds: ['natures_wrath', 'ground_zero', 'ocean_crush', 'overgrowth'],
     trait: 'Guardian', breedCompatibility: [],
-    lore: 'The god of all natural things. Naturegod once saved an ecosystem by simply waking up and looking at it.',
+    lore: 'Der Gott alles Natürlichen. Naturegod rettete einmal ein ganzes Ökosystem, indem es einfach aufwachte und es ansah.',
     evolutionStages: ['Naturegod', 'Worldspirit', 'Primordiallife'] as [string, string, string],
   },
 
@@ -1885,7 +1885,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 748, attack: 265, defense: 245, speed: 220, energy: 50 },
     availableMoveIds: ['singularity', 'magma_pillar', 'supernova', 'dark_torrent'],
     trait: 'Berserk', breedCompatibility: [],
-    lore: 'When the void tried to consume a star, the star refused. What emerged from that battle burns eternally in nothingness.',
+    lore: 'Als die Leere einen Stern verschlingen wollte, weigerte sich der Stern. Was aus diesem Kampf hervorging, brennt ewig im Nichts.',
     evolutionStages: ['Voidfire', 'Nullflame', 'Cosmicabyssal'] as [string, string, string],
   },
   timecrystal: {
@@ -1894,7 +1894,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 722, attack: 252, defense: 268, speed: 198, energy: 50 },
     availableMoveIds: ['time_shatter', 'crystal_storm', 'absolute_zero', 'sacred_arrow'],
     trait: 'Guardian', breedCompatibility: [],
-    lore: 'A crystal formed at the exact moment time began, capturing the first instant of existence inside its lattice forever.',
+    lore: 'Ein Kristall, entstanden im exakten Moment, als die Zeit begann, und hält den ersten Augenblick der Existenz für immer in seinem Gitter fest.',
     evolutionStages: ['Timecrystal', 'Chronogem', 'Eternalprisma'] as [string, string, string],
   },
   ultimatechaos: {
@@ -1903,7 +1903,7 @@ export const MONSTER_DEFS: Record<string, MonsterDef> = {
     baseStats: { hp: 735, attack: 278, defense: 238, speed: 208, energy: 50 },
     availableMoveIds: ['overflow', 'demon_surge', 'mind_break', 'system_crash'],
     trait: 'Mania', breedCompatibility: [],
-    lore: 'The physical embodiment of chaos across all three planes of reality: the digital, the infernal, and the psychic. It has no name in any stable language.',
+    lore: 'Die körperliche Verkörperung des Chaos auf allen drei Ebenen der Wirklichkeit: der digitalen, der höllischen und der psychischen. In keiner stabilen Sprache hat es einen Namen.',
     evolutionStages: ['Ultimatechaos', 'Primalchaos', 'Absolutechaos'] as [string, string, string],
   },
 };

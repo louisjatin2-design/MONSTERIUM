@@ -96,7 +96,7 @@ export function addReadyPrompt(scene: Phaser.Scene, x: number, y: number, label 
 }
 
 /**
- * Large, animated result banner ("PERFECT! (98%)" etc.). Pops in with a quick
+ * Large, animated result banner („PERFEKT! (98%)“ usw.). Pops in with a quick
  * scale bounce so the outcome of the attack is unmistakable.
  */
 export function addResultBanner(scene: Phaser.Scene, x: number, y: number, text: string, color: string) {
@@ -117,8 +117,8 @@ export function addResultBanner(scene: Phaser.Scene, x: number, y: number, text:
 }
 
 /** Picks the colour/label for a 0–100 score, shared by every minigame. */
-export function scoreVerdict(score: number, weakLabel = 'MISS!') {
-  const label = score >= 90 ? 'PERFECT!' : score >= 70 ? 'GREAT!' : score >= 40 ? 'OK' : weakLabel;
+export function scoreVerdict(score: number, weakLabel = 'DANEBEN!') {
+  const label = score >= 90 ? 'PERFEKT!' : score >= 70 ? 'SUPER!' : score >= 40 ? 'OK' : weakLabel;
   const color = score >= 80 ? '#5dff5d' : score >= 50 ? '#ffc23d' : '#ff5a5a';
   return { label, color };
 }

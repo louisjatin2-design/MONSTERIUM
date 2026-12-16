@@ -9,6 +9,7 @@ import { EventBus, GameEvents } from '@game/EventBus';
 import { HelpButton } from './HelpButton';
 import { IslandsContent } from './IslandsPanel';
 import '../styles/global.css';
+import { elementLabel, elementsLabel, rarityLabel } from '@data/labels';
 
 interface ShopPanelProps {
   onClose: () => void;
@@ -56,7 +57,7 @@ export function ShopPanel({ onClose, onStartPlacement }: ShopPanelProps) {
         return {
           id: 'egg_common_' + id,
           name: `🥚 ${def.name} Ei`,
-          description: `Ein Common ${def.elements.join('/')} Monster-Ei. Landet im Lager.`,
+          description: `Ein gewöhnliches ${elementsLabel(def.elements, '/')}-Monster-Ei. Landet im Lager.`,
           goldCost: cost,
           action: (s: ReturnType<typeof useGameStore.getState>) => {
             if (s.spendGold(cost)) s.addEgg(id, 30);
@@ -70,7 +71,7 @@ export function ShopPanel({ onClose, onStartPlacement }: ShopPanelProps) {
       return {
         id: 'monster_' + id,
         name: `🥚 ${def.name} Ei`,
-        description: `Ein ${def.rarity} ${def.elements.join('/')} Monster-Ei. Landet im Lager.`,
+        description: `${elementsLabel(def.elements, '/')}-Monster-Ei (${rarityLabel(def.rarity)}). Landet im Lager.`,
         diamondCost: cost,
         action: (s: ReturnType<typeof useGameStore.getState>) => { if (s.spendDiamonds(cost)) s.addEgg(id, 30); },
       } as ShopItem;
@@ -199,7 +200,7 @@ function BuildTab({ gold, onStartPlacement }: { gold: number; onStartPlacement: 
               <div style={{ fontSize: 11, color: '#666', marginTop: 4 }}>
                 Größe: {def.tilesW}×{def.tilesH}
                 {def.buildTimeSec > 0 && ` · Bauzeit: ${def.buildTimeSec}s`}
-                {def.linkedElement && ` · Element: ${def.linkedElement}`}
+                {def.linkedElement && ` · Element: ${elementLabel(def.linkedElement)}`}
               </div>
               {locked && (
                 <div style={{ fontSize: 11, color: '#ff9955', marginTop: 4, fontWeight: 700 }}>

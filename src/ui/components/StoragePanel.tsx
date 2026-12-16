@@ -8,6 +8,7 @@ import { calculateEggSellValue, calculateSellValue } from '@systems/EconomySyste
 import { EventBus, GameEvents } from '@game/EventBus';
 import { HelpButton } from './HelpButton';
 import '../styles/global.css';
+import { elementsLabel, rarityLabel } from '@data/labels';
 
 interface StoragePanelProps { onClose: () => void; }
 
@@ -111,11 +112,11 @@ export function StoragePanel({ onClose }: StoragePanelProps) {
                     <div style={{ fontWeight: 'bold', fontSize: 13 }}>
                       {m.isUnique ? '✨ ' : ''}{m.name ?? def.name}
                       <span className="rarity-badge" style={{ background: RARITY_COLORS[def.rarity], color: '#000', marginLeft: 6 }}>
-                        {def.rarity}
+                        {rarityLabel(def.rarity)}
                       </span>
                     </div>
                     <div style={{ fontSize: 11, color: '#999', marginTop: 2 }}>
-                      Lv {m.level}{(m.rankStars ?? 0) > 0 ? ` · ${'★'.repeat(m.rankStars ?? 0)}` : ''} · {def.elements.join('/')}
+                      Lv {m.level}{(m.rankStars ?? 0) > 0 ? ` · ${'★'.repeat(m.rankStars ?? 0)}` : ''} · {elementsLabel(def.elements, '/')}
                     </div>
                   </div>
 
@@ -169,11 +170,11 @@ export function StoragePanel({ onClose }: StoragePanelProps) {
                     <div style={{ fontWeight: 'bold', fontSize: 13 }}>
                       {egg.isUnique ? '✨ ' : ''}{def.name}
                       <span className="rarity-badge" style={{ background: RARITY_COLORS[def.rarity], color: '#000', marginLeft: 6 }}>
-                        {def.rarity}
+                        {rarityLabel(def.rarity)}
                       </span>
                     </div>
                     <div style={{ fontSize: 11, color: '#999', marginTop: 2 }}>
-                      {def.elements.join('/')} · Brutzeit ~{hatchMin} min
+                      {elementsLabel(def.elements, '/')} · Brutzeit ~{hatchMin} min
                     </div>
                   </div>
 

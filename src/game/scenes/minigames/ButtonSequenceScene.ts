@@ -181,7 +181,7 @@ export class ButtonSequenceScene extends Phaser.Scene {
     const score = Math.floor((correct / this.sequenceLength) * 100);
 
     const width = DESIGN_W, height = DESIGN_H;
-    const label = score >= 90 ? 'PERFECT!' : score >= 70 ? 'GREAT!' : score >= 40 ? 'OK' : 'MISS!';
+    const label = score >= 90 ? 'PERFEKT!' : score >= 70 ? 'SUPER!' : score >= 40 ? 'OK' : 'DANEBEN!';
     const color = score >= 80 ? '#5dff5d' : score >= 50 ? '#ffc23d' : '#ff5a5a';
 
     addResultBanner(this, width / 2, height / 2 - 130, `${label} (${score}%)`, color);

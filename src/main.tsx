@@ -45,7 +45,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: string |
           textAlign: 'center',
         }}>
           <div style={{ fontSize: 32, marginBottom: 16 }}>⚠️</div>
-          <div style={{ fontSize: 18, color: '#ff4444', marginBottom: 12 }}>MONSTERIUM failed to start</div>
+          <div style={{ fontSize: 18, color: '#ff4444', marginBottom: 12 }}>MONSTERIUM konnte nicht starten</div>
           <div style={{ fontSize: 12, color: '#888', maxWidth: 480, wordBreak: 'break-word' }}>
             {this.state.error}
           </div>

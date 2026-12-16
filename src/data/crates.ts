@@ -6,6 +6,7 @@ import { ALL_MONSTER_IDS, MONSTER_DEFS } from '@data/monsters';
 import { RARITY_RANK } from '@data/rarities';
 import { ARMOR_DEFS } from '@data/armor';
 import { MATERIALS } from '@data/armor';
+import { rarityLabel } from '@data/labels';
 
 export interface CrateDef {
   id: string;
@@ -108,7 +109,7 @@ export function rollCrate(crate: CrateDef): CrateReward {
         return rank >= lo && rank <= hi;
       });
       const id = pick(pool) ?? ALL_MONSTER_IDS[0];
-      return { kind: 'egg', eggDefId: id, label: `🥚 ${MONSTER_DEFS[id]?.name ?? id} (${MONSTER_DEFS[id]?.rarity})` };
+      return { kind: 'egg', eggDefId: id, label: `🥚 ${MONSTER_DEFS[id]?.name ?? id} (${rarityLabel(MONSTER_DEFS[id]?.rarity)})` };
     }
   }
 }

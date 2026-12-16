@@ -7,6 +7,7 @@ import type { MonsterDef } from '@gtypes/game';
 import { TRAITS } from '@data/traits';
 import { getMonsterFaction, getFactionLoreTitle, FACTION_LABELS } from '@data/factions';
 import { RARITY_RANK } from '@data/rarities';
+import { elementsLabel, rarityLabel, stageLabel } from '@data/labels';
 
 export interface BestiaryEntry {
   title: string;
@@ -35,7 +36,7 @@ export function getBestiaryEntries(def: MonsterDef, progress: number): BestiaryE
     {
       threshold: 1,
       title: 'Sichtungsbericht',
-      text: `Element: ${def.elements.join(' / ')}. Fraktion: ${FACTION_LABELS[faction]} `
+      text: `Element: ${elementsLabel(def.elements)}. Fraktion: ${FACTION_LABELS[faction]} `
         + `(${getFactionLoreTitle(def)}).`,
     },
     {
@@ -53,13 +54,13 @@ export function getBestiaryEntries(def: MonsterDef, progress: number): BestiaryE
     {
       threshold: 15,
       title: 'Gefahreneinschätzung',
-      text: `Seltenheit ${def.rarity} · Gefahrenstufe ${DANGER[Math.min(rank, DANGER.length - 1)]}. `
+      text: `Seltenheit ${rarityLabel(def.rarity)} · Gefahrenstufe ${DANGER[Math.min(rank, DANGER.length - 1)]}. `
         + (rank >= 4 ? 'Eindämmung dringend empfohlen.' : 'Unter kontrollierter Beobachtung.'),
     },
     {
       threshold: 30,
       title: 'Vollständige Akte',
-      text: `Entwicklungslinie: ${def.evolutionStages.join(' → ')}.`
+      text: `Entwicklungslinie: ${def.evolutionStages.map(stageLabel).join(' → ')}.`
         + (def.breedCompatibility.length ? ` Zuchtpartner bekannt: ${def.breedCompatibility.length}.` : ''),
     },
   ];

@@ -22,6 +22,7 @@ import { ARMOR_DEFS, MATERIALS, getArmorBonus } from '@data/armor';
 import { HelpButton } from './HelpButton';
 import { Monster3DViewer } from './Monster3DViewer';
 import '../styles/global.css';
+import { elementLabel, elementsLabel, rarityLabel, stageLabel, MINIGAME_LABELS } from '@data/labels';
 
 interface Props {
   instanceId: string;
@@ -134,17 +135,17 @@ export function MonsterInstanceDetail({ instanceId, onClose }: Props) {
   const evoReady = isEvolutionReady(monster);
   const nextStage = getNextEvolutionStage(monster.stage);
 
-  // ── MBCC-Dossier-Metadaten (Vorbild: Minos-Bureau-Akte) ──────────────────
+  // ── Akten-Metadaten des Monster-Kontrollamts (AMK) ──────────────────────
   const rank = RARITY_RANK[def.rarity];
-  const dangerLabels = ['LOW', 'GUARDED', 'ELEVATED', 'HIGH', 'SEVERE', 'CRITICAL', 'OMEGA'];
+  const dangerLabels = ['NIEDRIG', 'BEOBACHTET', 'ERHÖHT', 'HOCH', 'ERNST', 'KRITISCH', 'OMEGA'];
   const dangerLevel = dangerLabels[Math.min(rank, dangerLabels.length - 1)];
-  // Stabile UID aus der defId (Platzhalter-Schema MBCC-S-XXXX).
-  const uid = `MBCC-S-${hashCode(monster.defId).toString(16).toUpperCase().padStart(4, '0').slice(0, 4)}`;
+  // Stabile UID aus der defId (Schema AMK-S-XXXX).
+  const uid = `AMK-S-${hashCode(monster.defId).toString(16).toUpperCase().padStart(4, '0').slice(0, 4)}`;
   const faction = getMonsterFaction(def);
-  const factionStatus = faction === 'Evil' ? 'Containment Advised'
-    : faction === 'Good' ? 'Cooperative' : 'Under Review';
+  const factionStatus = faction === 'Evil' ? 'Eindämmung empfohlen'
+    : faction === 'Good' ? 'Kooperativ' : 'In Prüfung';
   // Beobachtungs-Notiz aus Trait + Seltenheit zusammengesetzt (Platzhalter-Lore).
-  const observation = `Die Kreatur (${def.rarity}) zeigt ${TRAITS[def.trait]?.name ?? 'unbekannte'}-Verhalten. `
+  const observation = `Die Kreatur (${rarityLabel(def.rarity)}) zeigt ${TRAITS[def.trait]?.name ?? 'unbekannte'}-Verhalten. `
     + (rank >= 4
       ? 'Potenzial unkalkulierbar — höchste Vorsicht geboten.'
       : 'Reaktionen auf Reize werden weiter dokumentiert.');
@@ -166,25 +167,25 @@ export function MonsterInstanceDetail({ instanceId, onClose }: Props) {
         rightOffset={14}
       />
 
-      {/* ── Kopfzeile: Bureau + Geheim-Tags + Barcode ───────────────── */}
+      {/* ── Kopfzeile: Amt + Geheim-Tags + Barcode ─────────────────── */}
       <div className="dossier-top">
         <div className="dossier-org">
           <div className="dossier-seal">◈</div>
           <div>
-            <div className="dossier-org-name">MINOS BUREAU OF CRISIS CONTROL</div>
-            <div className="dossier-org-sub">MBCC</div>
+            <div className="dossier-org-name">AMT FÜR MONSTER-KONTROLLE</div>
+            <div className="dossier-org-sub">AMK</div>
           </div>
         </div>
         <div>
           <div className="dossier-tags">
-            <span className="dossier-tag-red">CLASSIFIED</span>
-            <span className="dossier-tag-mut">  ·  CONFIDENTIAL</span>
+            <span className="dossier-tag-red">GEHEIM</span>
+            <span className="dossier-tag-mut">  ·  VERTRAULICH</span>
           </div>
           <div className="dossier-barcode" />
           <div className="dossier-uid-top" style={{ textAlign: 'right' }}>{uid}</div>
           <div className="dossier-status" style={{ marginTop: 6 }}>
             <div>Status: <b>{factionStatus}</b></div>
-            <div>Danger Level: <span className="danger">{dangerLevel}</span></div>
+            <div>Gefahrenstufe: <span className="danger">{dangerLevel}</span></div>
           </div>
         </div>
       </div>
@@ -195,12 +196,12 @@ export function MonsterInstanceDetail({ instanceId, onClose }: Props) {
         <div className="dossier-doc">
           <div className="dossier-name">
             {(monster.name ?? def.name).toUpperCase()}
-            <span className="sub">{monster.stage}</span>
+            <span className="sub">{stageLabel(monster.stage)}</span>
           </div>
           <div className="dossier-stars" title={`${monster.rankStars ?? 0}/${MAX_RANK_STARS} Sterne`}>
             {'★'.repeat(monster.rankStars ?? 0)}{'☆'.repeat(MAX_RANK_STARS - (monster.rankStars ?? 0))}
             <span style={{ color: '#7d8694', marginLeft: 10, letterSpacing: 0 }}>
-              Lv {monster.level} / {maxLevel} · {def.rarity}
+              Lv {monster.level} / {maxLevel} · {rarityLabel(def.rarity)}
             </span>
           </div>
           <span className="dossier-code">{uid}</span>
@@ -210,15 +211,15 @@ export function MonsterInstanceDetail({ instanceId, onClose }: Props) {
             <div className="dossier-chip">
               <div className="dossier-chip-ico accent">{ELEMENT_EMOJI[def.elements[0]] ?? '✦'}</div>
               <div>
-                <div className="dossier-chip-main">{def.elements.join(' / ').toUpperCase()}</div>
+                <div className="dossier-chip-main">{elementsLabel(def.elements).toUpperCase()}</div>
                 <div className="dossier-chip-sub">Element</div>
               </div>
             </div>
             <div className="dossier-chip">
               <div className="dossier-chip-ico">{FACTION_EMOJI[faction]}</div>
               <div>
-                <div className="dossier-chip-main">{monster.stage.toUpperCase()}</div>
-                <div className="dossier-chip-sub">Stage</div>
+                <div className="dossier-chip-main">{stageLabel(monster.stage).toUpperCase()}</div>
+                <div className="dossier-chip-sub">Stufe</div>
               </div>
             </div>
           </div>
@@ -320,7 +321,7 @@ export function MonsterInstanceDetail({ instanceId, onClose }: Props) {
             <div style={{ background: 'rgba(0,0,0,0.3)', borderRadius: 6, padding: 12, marginBottom: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                 <span style={{ fontSize: 12, color: '#ccc' }}>
-                  {atMaxLevel ? 'MAX LEVEL' : `Fortschritt zu Lv ${monster.level + 1}`}
+                  {atMaxLevel ? 'MAX-LEVEL' : `Fortschritt zu Lv ${monster.level + 1}`}
                 </span>
                 <span style={{ fontSize: 11, color: '#888' }}>{feedsDone}/4</span>
               </div>
@@ -341,7 +342,7 @@ export function MonsterInstanceDetail({ instanceId, onClose }: Props) {
               {monster.level >= ELEMENT_FOOD_LEVEL && Object.keys(efCost).length > 0 && (
                 <div style={{ fontSize: 11, color: efOk ? '#9fd' : '#ff9a9a', textAlign: 'center', marginTop: 8 }}>
                   {ELEMENT_FOOD_EMOJI} Element-Futter pro Fütterung:{' '}
-                  {Object.entries(efCost).map(([el, q]) => `${el} ${elementFood[el] ?? 0}/${q}`).join(', ')}
+                  {Object.entries(efCost).map(([el, q]) => `${elementLabel(el)} ${elementFood[el] ?? 0}/${q}`).join(', ')}
                   {!efOk && ' — baue/verbessere die Element-Tempel, um mehr zu produzieren.'}
                 </div>
               )}
@@ -490,10 +491,10 @@ export function MonsterInstanceDetail({ instanceId, onClose }: Props) {
 
       {/* ── Fußzeile ──────────────────────────────────────────────── */}
       <div className="dossier-foot">
-        <span className="arch">▲ CONFIDENTIAL ARCHIVES ▲▲</span>
+        <span className="arch">▲ VERTRAULICHES ARCHIV ▲▲</span>
         <span className="uid">
           UID: <b>{uid}</b>
-          <small>INFORMATION NOT TO BE DISCLOSED</small>
+          <small>WEITERGABE UNTERSAGT</small>
         </span>
       </div>
     </div>
@@ -593,7 +594,7 @@ function ArmorTab({ instanceId }: { instanceId: string }) {
               </div>
               <button className="btn btn-gold" style={{ fontSize: 11, padding: '4px 8px' }}
                 disabled={!canCraft}
-                onClick={() => craftArmor(a.id)}>Craften</button>
+                onClick={() => craftArmor(a.id)}>Herstellen</button>
             </div>
             <div style={{ fontSize: 10, color: '#bbb', marginTop: 4 }}>
               Kosten: 🪙 {a.craft.gold}  ·  {matLabel}
@@ -648,7 +649,7 @@ function MoveRow({ move, open, onToggle, lockedLabel, action }: {
           {lockedLabel && <span style={{ fontSize: 10, color: '#888', marginLeft: 6 }}>🔒 {lockedLabel}</span>}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 11, color }}>{move.element} · {move.power}×</span>
+          <span style={{ fontSize: 11, color }}>{elementLabel(move.element)} · {move.power}×</span>
           {action && (
             <button className={`btn ${action.cls}`} style={{ padding: '2px 8px', fontSize: 10 }}
               disabled={action.disabled}
@@ -694,10 +695,4 @@ const ELEMENT_EMOJI: Record<string, string> = {
 };
 const FACTION_EMOJI: Record<Faction, string> = { Good: '😇', Evil: '😈', Neutral: '⚖️' };
 
-const MINIGAME_LABELS: Record<string, string> = {
-  TimingBar: 'Timing-Leiste',
-  AimClick: 'Ziel-Klick',
-  ButtonSequence: 'Tasten-Folge',
-  MashButton: 'Mash',
-  SwipePath: 'Pfad ziehen',
-};
+

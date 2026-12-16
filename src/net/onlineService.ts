@@ -14,6 +14,7 @@ import type {
 import { AUCTION_SELLER_CUT } from './types';
 import { buildSelfProfile, getSelfId, getSelfName } from './profile';
 import { SupabaseOnlineService } from './supabaseService';
+import { isGuestSession } from '@store/authStore';
 import {
   PVP_START_RATING, ratingDelta, applyRatingDelta, buildDefaultDefenseTeam, makeBotOpponent,
 } from './pvp';
@@ -280,8 +281,15 @@ class LocalOnlineService implements OnlineService {
 }
 
 let instance: OnlineService | null = null;
+let guestInstance: OnlineService | null = null;
 
 export function getOnlineService(): OnlineService {
+  // Gäste spielen ohne Konto/Datenbank → immer der lokale Offline-Modus mit
+  // simulierten Gegnern, auch wenn ein Supabase-Backend konfiguriert ist.
+  if (isGuestSession()) {
+    if (!guestInstance) guestInstance = new LocalOnlineService();
+    return guestInstance;
+  }
   if (instance) return instance;
   const env = (import.meta as any).env ?? {};
   const url: string | undefined = env.VITE_SUPABASE_URL;
