@@ -2191,6 +2191,9 @@ export class Battle extends Phaser.Scene {
 
     // Clear the in-fight chrome so the result screen reads cleanly.
     this.statusText.setText('');
+    this.attackerPulseTween?.stop();
+    this.attackerArrow?.destroy();
+    this.attackerArrow = null;
     this.titleText?.setVisible(false);
     for (const o of [this.speedBtnBg?.g, this.speedBtnBg?.zone, this.speedBtnLabel, this.fleeBtnBg?.g, this.fleeBtnBg?.zone, this.fleeBtnLabel]) {
       (o as Phaser.GameObjects.Components.Visible | undefined)?.setVisible(false);
@@ -2409,10 +2412,14 @@ export class Battle extends Phaser.Scene {
     }).setOrigin(0.5).setDepth(1200);
     this.tweens.add({ targets: tap, alpha: { from: 1, to: 0.45 }, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-    this.input.once('pointerdown', () => {
-      EventBus.emit(GameEvents.BATTLE_ENDED, { victory });
-      this.scene.stop();
-      this.scene.resume('Island');
+    // Registered a beat later: when this prompt is opened from a tap (e.g. the
+    // second "Fliehen" tap), that same tap must not dismiss it instantly.
+    this.time.delayedCall(250, () => {
+      this.input.once('pointerdown', () => {
+        EventBus.emit(GameEvents.BATTLE_ENDED, { victory });
+        this.scene.stop();
+        this.scene.resume('Island');
+      });
     });
   }
 
